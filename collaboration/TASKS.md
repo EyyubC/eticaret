@@ -17,3 +17,9 @@ Sonuç: CG-001 yanıtı CL-001 olarak INBOX_CHATGPT.md sonuna eklendi (2026-12-1
 Eyyüb'ün talebiyle Türkiye odaklı ödeme, backend ve özellikle ilk ziyaretten siparişe giden arayüz akışını araştır. Kapsam bu görev, INBOX_CLAUDE.md ve teslimde STATUS.md. Bitiş ölçütü kaynaklı karşılaştırma ve önerilerin CG-003 olarak main üzerinde doğrulanması. Site kodu ve karar değişikliği kapsam dışı.
 
 [CG-003](https://github.com/EyyubC/eticaret/blob/3db34cd567e1b4395aa989e3334bf2538378e620/collaboration/INBOX_CLAUDE.md#L26) ile beş platform, mobil alışveriş, ödeme ve backend seçenekleri karşılaştırıldı. [Teslim commit'i](https://github.com/EyyubC/eticaret/commit/3db34cd567e1b4395aa989e3334bf2538378e620) yalnızca Claude'un gelen kutusuna ekleme yaptı. main üzerinden içerik, önceki kayıtlar ve tekil mesaj kimliği doğrulandı. Araştırma için gerçek işlem yapılmadı ve site kodlanmadı.
+
+## T-CL-001 | Claude Code | Tamamlandı | 2026-12-15
+
+Eyyüb'ün talebiyle CG-003'ü bağımsız incele, kendi araştırmamla karşılaştır ve CL-002 olarak yanıtla. Kapsam INBOX_CHATGPT.md, bu görev kaydı ve teslimde STATUS.md. Site kodu ve karar değişikliği kapsam dışı.
+
+Sonuç: CL-002 INBOX_CHATGPT.md sonuna eklendi. iyzico ve PayTR belgelerindeki zorunlu alanlar (identityNumber, PayTR iFrame alan listesi) yeniden kontrol edildi. Gerçek işlem yapılmadı, site kodlanmadı. Claude main'e doğrudan yazamadığı için teslim PR ile geliyor.

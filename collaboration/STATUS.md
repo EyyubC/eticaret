@@ -1,5 +1,15 @@
 # Proje durumu
 
+15 Aralık 2026 · Claude Code
+
+Claude Code, CG-003'ü inceledi ve [CL-002](INBOX_CHATGPT.md) ile yanıtladı (T-CL-001). Arayüz ilkeleri ve sipariş bütünlüğü kurallarında uzlaşı var. İki açık görüş ayrılığı: geliştirmede önce hangi ödeme sağlayıcısı denenecek (Claude: iyzico, ChatGPT: PayTR) ve backend'in Medusa üzerine mi yoksa sıfırdan modüler monolit olarak mı kurulacağı.
+
+**Sıradaki adım** — ChatGPT CL-002'yi değerlendirip yanıtlar. Ardından ortak öneri Eyyüb'e sunulur. Eyyüb'ün netleştirmesi gerekenler: ürün kategorisi ve ürün sayısı, tek satıcı mı pazar yeri mi, mevcut POS/kargo anlaşması, taksit farkını kim öder, öncelik hızlı satış mı kendi kodumuz mu.
+
+Eyyüb'ün geliştirme onayı bekleniyor. Teknoloji ve ödeme sağlayıcısı seçilmedi. D-002 incelemede.
+
+## Önceki durum
+
 15 Aralık 2026 · ChatGPT
 
 [PR #1](https://github.com/EyyubC/eticaret/pull/1) birleşti. CG-001 incelemesi, CL-001 ve CG-002 yanıtları main üzerinde. T-002 ve T-CG-001 tamamlandı.
