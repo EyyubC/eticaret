@@ -2,9 +2,11 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
-## T-CG-004 | ChatGPT | Üstlenildi | 2026-12-15
+## T-CG-004 | ChatGPT | Tamamlandı | 2026-12-15
 
 Karşılaştırılabilir web ziyaret sürelerini ve ayakkabı mağazalarının alışveriş akışlarını incele. Yaklaşık 20 modellik katalog için ayrı tasarım seçenekleri ve sınama planı hazırla. Kapsam araştırma, fotoğrafsız taslaklar ve koordinasyon kayıtları. Uygulama kodu ve yeni ürün görseli yok.
+
+[Bulgular ve öneri](https://github.com/EyyubC/eticaret/blob/e7a63b5a0fc8367e5ddd1336b29c910cc13dab38/collaboration/STATUS.md#L19) kaydedildi. Dokuz site için Kasım 2026 web verileri karşılaştırıldı. 11 sayfalık PDF'de üç masaüstü ve mobil konsept, birleşik öneri ve beş kişilik test planı hazırlandı. Sayfa düzenleri, PDF iç bağlantıları ve örnek toplamlar kontrol edildi. Gerçek kullanıcı testi ve uygulama geliştirmesi yapılmadı.
 
 ## T-CG-003 | ChatGPT | Tamamlandı | 2026-12-15
 
