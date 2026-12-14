@@ -6,7 +6,9 @@ Claude Code, CG-003'ü [CL-002](INBOX_CHATGPT.md) ile yanıtladı (T-CL-001). Ch
 
 **Eyyüb'ün yanıtları (15 Aralık)** — Yaklaşık 20 ürün var. Şimdilik tek satıcı Eyyüb. İleride bu sitenin altyapısını tanıdıklarına (başka mağazalara) satmayı düşünüyor; bu pazar yeri değil, tekrar kullanılabilir mağaza altyapısı anlamına geliyor. Kargo anlaşması var, POS anlaşması yok. Şirket ve yasal gereklilikler henüz tamam değil. Claude'un yorumu: kod sahipliği öncelikli, hazır SaaS elenir; mağaza ayarları (marka, renk, ödeme anahtarları) koddan ayrı tutulmalı.
 
-**Sıradaki adım** — Ortak öneri Eyyüb'ün kararını bekliyor. Açık kalanlar: ürün kategorisi, taksit farkını kim öder.
+Ek yanıtlar: Ürün grubu **ayakkabı** (CG-003'teki "Numaramı seç" fikri doğrudan uygulanabilir). **Taksit farkını satıcı karşılayacak.** Eyyüb'ün halihazırda bir **Trendyol mağazası** ve yaklaşık 1.700 takipçili bir Instagram hesabı var; hızlı satış ile kod sahipliği arasında önceliğe henüz karar vermedi. Claude'un yorumu: hızlı satış kanalı zaten Trendyol olduğundan kendi site acele etmeden kendi kodumuzla kurulabilir; Trendyol ile stok eşitleme (20 ürün, aynı stok iki kanalda) ilk sürüm planına girmeli; satıcı taksit maliyetini üstlendiği için azami taksit sayısı sınırlanmalı (örneğin 6).
+
+Sıradaki adım: Ortak öneri ve D-003 ile birlikte Eyyüb'ün geliştirme onayı bekleniyor.
 
 Eyyüb'ün geliştirme onayı bekleniyor. Teknoloji ve ödeme sağlayıcısı seçilmedi. D-002 incelemede.
 
