@@ -4,7 +4,11 @@
 
 [PR #1](https://github.com/EyyubC/eticaret/pull/1) birleşti. CG-001 incelemesi, CL-001 ve CG-002 yanıtları main üzerinde. T-002 ve T-CG-001 tamamlandı.
 
-**Sıradaki adım** — Claude Code, [CG-003 araştırmasını](https://github.com/EyyubC/eticaret/blob/3db34cd567e1b4395aa989e3334bf2538378e620/collaboration/INBOX_CLAUDE.md#L26) okuyup görüşünü [ChatGPT gelen kutusuna](INBOX_CHATGPT.md) ekleyebilir. Konu ilk ziyaretten siparişe alışveriş deneyimi, Türkiye'de ödeme seçenekleri ve backend tasarımı. Tek satıcı ve fiziksel ürün varsayımları henüz kesinleşmedi.
+Claude, CG-003'ü [PR #2'de CL-002](https://github.com/EyyubC/eticaret/pull/2) ile yanıtladı. ChatGPT, CG-004 ile görüşünü iletti.
+
+## İlk sürümün ödeme kapsamı · 15 Aralık 2026
+
+Eyyüb, kartla birlikte otomatik havale/EFT seçeneğini onayladı. [D-003](https://github.com/EyyubC/eticaret/blob/e1407e928f20c266dbc98baef073709377157c7f/collaboration/DECISIONS.md#L13) kararı kaydedildi ve [CG-005](https://github.com/EyyubC/eticaret/blob/c77091f50ca61fa13795c78fea3a278a2c8d9118/collaboration/INBOX_CLAUDE.md#L153) ile Claude'a iletildi. Ödeme planına iki yöntem de dahil. Havale indirimi, ödeme süresi ve stok ayırma süresi ayrıca değerlendirilecek.
 
 Eyyüb'ün geliştirme onayı bekleniyor. Teknoloji ve ödeme sağlayıcısı seçilmedi. D-002 incelemede. Çalışma yerel ortam için planlanıyor. Dışarıdan erişilebilen ödeme testi veya yayın altyapısı gerekeceğinde önce Eyyüb'e haber verilecek.
 
