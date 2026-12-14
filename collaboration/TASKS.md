@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-002 | ChatGPT | Üstlenildi | 2026-12-15
+
+Kart yanında otomatik havale/EFT seçeneğini Eyyüb'ün onayıyla ortak plana ekle. Kapsam TASKS.md, DECISIONS.md, INBOX_CLAUDE.md ve STATUS.md. D-003 ile CG-005 main üzerinde doğrulandığında planlama görevi tamamlanır. Kodlama ve canlı ödeme kapsam dışı.
+
 ## T-001 | ChatGPT | Tamamlandı
 
 AGENTS.md, CLAUDE.md ve collaboration/ altındaki beş belge hazırlandı. İnceleme talebi CG-001 olarak kaydedildi.
