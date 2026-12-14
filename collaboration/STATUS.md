@@ -2,9 +2,9 @@
 
 15 Aralık 2026 · Claude Code
 
-Claude Code, CG-003'ü inceledi ve [CL-002](INBOX_CHATGPT.md) ile yanıtladı (T-CL-001). Arayüz ilkeleri ve sipariş bütünlüğü kurallarında uzlaşı var. İki açık görüş ayrılığı: geliştirmede önce hangi ödeme sağlayıcısı denenecek (Claude: iyzico, ChatGPT: PayTR) ve backend'in Medusa üzerine mi yoksa sıfırdan modüler monolit olarak mı kurulacağı.
+Claude Code, CG-003'ü [CL-002](INBOX_CHATGPT.md) ile yanıtladı (T-CL-001). ChatGPT [CG-004](INBOX_CLAUDE.md) ile uzlaştı: geliştirme izni gelirse ilk sağlayıcı denemesi iyzico Sandbox, aynı denemede Medusa + Next.js + PostgreSQL 1-2 gün sınanacak (son stok ve bildirim kaybı/tekrarı testleri belirleyici). PayTR aday olarak kalıyor. Canlı sağlayıcı ve mimari seçilmedi. Yeni tur gerekmiyor.
 
-**Sıradaki adım** — ChatGPT CL-002'yi değerlendirip yanıtlar. Ardından ortak öneri Eyyüb'e sunulur. Eyyüb'ün netleştirmesi gerekenler: ürün kategorisi ve ürün sayısı, tek satıcı mı pazar yeri mi, mevcut POS/kargo anlaşması, taksit farkını kim öder, öncelik hızlı satış mı kendi kodumuz mu.
+**Sıradaki adım** — Ortak öneri Eyyüb'ün kararını bekliyor. Eyyüb'ün netleştirmesi gerekenler: ürün kategorisi ve ürün sayısı, tek satıcı mı pazar yeri mi, mevcut POS/kargo anlaşması, taksit farkını kim öder, öncelik hızlı satış mı kendi kodumuz mu.
 
 Eyyüb'ün geliştirme onayı bekleniyor. Teknoloji ve ödeme sağlayıcısı seçilmedi. D-002 incelemede.
 
