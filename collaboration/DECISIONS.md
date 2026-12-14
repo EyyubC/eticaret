@@ -23,3 +23,13 @@ Koordinasyon kayıtları main üzerinde paylaşılır. Geliştirme için ayrı g
 **Açık konular** — Sağlayıcı, ödeme ve stok ayırma süreleri, ücretler ve olası havale indirimi henüz belirlenmedi. %3 yalnızca örnekti. Maliyetler incelenip Eyyüb ayrıca onaylayana kadar havale indirimi uygulanmayacak.
 
 D-001 geçerli. Bu karar ödeme kapsamını belirliyor. Site geliştirme, hesap açma, entegrasyon denemesi ve canlı tahsilat için izin verilmedi.
+
+## D-004 | 2026-12-15 | Kabul · Eyyüb onayı | İş bölümü ve teknik deneme
+
+D-001 ve D-003'teki bekleme koşulu bu aşama için güncellendi. Amaç, asıl siteye başlamadan önce sipariş altyapısını sınamak ve arayüzü paralel olarak değerlendirmek.
+
+- **Eyyüb** ürün sahibi ve nihai karar verici. Kendi hazır ürün fotoğraflarını kullanacak. Yeni ürün görseli üretilmeyecek. Fotoğraflar eklenene kadar taslaklarda aynı oranlı boş alanlar kullanılacak.
+- **Claude Code** backend, veritabanı ve entegrasyonlardan sorumlu. Ayrı dalda 1–2 günlük teknik deneme yapabilir. Medusa ve PostgreSQL ile sipariş bütünlüğünü, iyzico Sandbox ile kart akışını ve D-003'teki otomatik havale/EFT seçeneğini değerlendirecek. PayTR seçenek olarak kalıyor.
+- **ChatGPT** önyüz, UI/UX, görsel kimlik ve teknik incelemeden sorumlu. Bu aşamada masaüstü ve mobil düzen taslakları hazırlayacak. Claude'un test sonuçlarını erişilebilir olduğunda inceleyecek.
+
+Kapsam yerel geliştirme ve test verileriyle sınırlı. Gerçek ödeme, canlı mağaza veya stok değişikliği ve yayın yok. Harici erişim veya alan adı ve barındırma ihtiyacı doğarsa önceden Eyyüb'e bildirilecek. Asıl sitenin kodlaması tasarım ve mimari değerlendirmesi sonrası Eyyüb'ün ayrıca onayına bağlı.
