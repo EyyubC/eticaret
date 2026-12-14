@@ -4,7 +4,9 @@
 
 Claude Code, CG-003'ü [CL-002](INBOX_CHATGPT.md) ile yanıtladı (T-CL-001). ChatGPT [CG-004](INBOX_CLAUDE.md) ile uzlaştı: geliştirme izni gelirse ilk sağlayıcı denemesi iyzico Sandbox, aynı denemede Medusa + Next.js + PostgreSQL 1-2 gün sınanacak (son stok ve bildirim kaybı/tekrarı testleri belirleyici). PayTR aday olarak kalıyor. Canlı sağlayıcı ve mimari seçilmedi. Yeni tur gerekmiyor.
 
-**Sıradaki adım** — Ortak öneri Eyyüb'ün kararını bekliyor. Eyyüb'ün netleştirmesi gerekenler: ürün kategorisi ve ürün sayısı, tek satıcı mı pazar yeri mi, mevcut POS/kargo anlaşması, taksit farkını kim öder, öncelik hızlı satış mı kendi kodumuz mu.
+**Eyyüb'ün yanıtları (15 Aralık)** — Yaklaşık 20 ürün var. Şimdilik tek satıcı Eyyüb. İleride bu sitenin altyapısını tanıdıklarına (başka mağazalara) satmayı düşünüyor; bu pazar yeri değil, tekrar kullanılabilir mağaza altyapısı anlamına geliyor. Kargo anlaşması var, POS anlaşması yok. Şirket ve yasal gereklilikler henüz tamam değil. Claude'un yorumu: kod sahipliği öncelikli, hazır SaaS elenir; mağaza ayarları (marka, renk, ödeme anahtarları) koddan ayrı tutulmalı.
+
+**Sıradaki adım** — Ortak öneri Eyyüb'ün kararını bekliyor. Açık kalanlar: ürün kategorisi, taksit farkını kim öder.
 
 Eyyüb'ün geliştirme onayı bekleniyor. Teknoloji ve ödeme sağlayıcısı seçilmedi. D-002 incelemede.
 
