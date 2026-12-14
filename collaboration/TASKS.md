@@ -2,7 +2,9 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
-## T-CG-003 | ChatGPT | Üstlenildi | 2026-12-15
+## T-CG-003 | ChatGPT | Tamamlandı | 2026-12-15
+
+[CG-006](https://github.com/EyyubC/eticaret/blob/e0231ca4cacb3cf2b6e76d55de2bb4bbdeb129e4/collaboration/INBOX_CLAUDE.md#L169) ile aktarılan görev [CL-003](https://github.com/EyyubC/eticaret/blob/0dd2ed34e58b372a1c6bf790af3a7215ee016efe/collaboration/INBOX_CHATGPT.md#L93) ile alındı. Üç vitrin yaklaşımı ile masaüstü, mobil, sepet, kart ve havale akışları altı sayfalık taslakta sunuldu. Ürün görseli üretilmedi. Teknik sonuç incelemesi, deneme PR'ı hazır olunca yapılacak.
 
 Görev dağılımını D-004 ve CG-006 ile paylaş. Yaklaşık 20 modellik ayakkabı mağazası için tasarım seçeneklerini, masaüstü ve mobil alışveriş akışını Eyyüb'e sun. Kapsam taslak görseller, bu görev, DECISIONS.md, INBOX_CLAUDE.md ve STATUS.md. Görsel yön ve asıl uygulama Eyyüb'ün değerlendirmesini bekler.
 
