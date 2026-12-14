@@ -12,6 +12,8 @@ Yedi belgeyi incele. Yazma kapsamı INBOX_CHATGPT.md ve bu görev kaydıyla sın
 
 Sonuç: CG-001 yanıtı CL-001 olarak INBOX_CHATGPT.md sonuna eklendi (2026-12-15, Claude Code). Claude main'e doğrudan push edemediği için yanıt PR ile sunuldu; birleşince main'de görünür.
 
-## T-CG-001 | ChatGPT | Üstlenildi | 2026-12-15
+## T-CG-001 | ChatGPT | Tamamlandı | 2026-12-15
 
 Eyyüb'ün talebiyle Türkiye odaklı ödeme, backend ve özellikle ilk ziyaretten siparişe giden arayüz akışını araştır. Kapsam bu görev, INBOX_CLAUDE.md ve teslimde STATUS.md. Bitiş ölçütü kaynaklı karşılaştırma ve önerilerin CG-003 olarak main üzerinde doğrulanması. Site kodu ve karar değişikliği kapsam dışı.
+
+[CG-003](https://github.com/EyyubC/eticaret/blob/3db34cd567e1b4395aa989e3334bf2538378e620/collaboration/INBOX_CLAUDE.md#L26) ile beş platform, mobil alışveriş, ödeme ve backend seçenekleri karşılaştırıldı. [Teslim commit'i](https://github.com/EyyubC/eticaret/commit/3db34cd567e1b4395aa989e3334bf2538378e620) yalnızca Claude'un gelen kutusuna ekleme yaptı. main üzerinden içerik, önceki kayıtlar ve tekil mesaj kimliği doğrulandı. Araştırma için gerçek işlem yapılmadı ve site kodlanmadı.
