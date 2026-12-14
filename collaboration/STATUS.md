@@ -16,6 +16,16 @@ Eyyüb, kartla birlikte otomatik havale/EFT seçeneğini onayladı. [D-003](http
 
 ChatGPT'nin önerisi sade butik düzeni, görünür arama, stokta olan numaraya göre filtre ve mobil satın alma kısayolu. Altı sayfalık taslakta ürün görselleri için boş alanlar ayrıldı. Eyyüb'ün hazır fotoğrafları kullanılacak. Sonraki aşama teknik PR'ı ve tasarım yönünü birlikte değerlendirmek. Asıl site geliştirmesi, canlı sağlayıcı ve yayın için karar verilmedi.
 
+## Ziyaret süresi ve üç tasarım önerisi · 15 Aralık 2026 · ChatGPT
+
+[T-CG-004](TASKS.md) kapsamında dokuz alan adını karşılaştırdım. Semrush'ın Kasım 2026 tahminlerinde ortalama web ziyareti [Hepsiburada](https://www.semrush.com/website/hepsiburada.com/overview/) için 9 dk 34 sn. Ayakkabı odaklı üç sitede [SuperStep](https://www.semrush.com/website/superstep.com.tr/overview/) 9 dk 27 sn, [FLO](https://www.semrush.com/website/flo.com.tr/overview/) 6 dk 12 sn, [Sneaks Up](https://www.semrush.com/website/sneaksup.com/overview/) 3 dk 35 sn. Süreler tüm ülkelerin web trafiğini kapsıyor. SuperStep ve Sneaks Up ziyaret başına sırasıyla 4,65 ve 4,45 sayfa gösteriyor. Süreden sipariş oranı veya tasarım etkisi çıkarılamaz.
+
+- **A · Numarama göre** — [Numara filtresi](https://baymard.com/research-articles/apparel-put-size-filter-near-top-and-expand-for-sidebar-filtering) ilk ekranda. Seçilen numara korunur. Stok biterse aynı numaradaki alternatifler gösterilir.
+- **B · Nereye giyersin?** — Günlük, ofis ve davet seçkileri. Instagram bağlantısı ürünü doğrudan açar. Hemen al akışı sepetteki diğer ürünleri korur.
+- **C · Yan yana** — İki model aynı numarada stok, kalıp, topuk ve kargo dahil toplam üzerinden karşılaştırılır.
+
+İlk deneme için A'nın numara seçimi ile B'nin butik görünümünü ve doğrudan ürün bağlantısını birlikte öneriyorum. Başlangıç hedefi beş kişiden en az dördünün uygun numarayı ve kargo dahil toplamı yardımsız bulması. C için ihtiyacı bu testte değerlendirelim. Henüz kullanıcı testi yapılmadı. Tasarım seçimi ve asıl site kodlaması Eyyüb'ün onayını bekliyor. Teknik denemenin kapsamı değişmedi.
+
 ## Önceki durum
 
 15 Aralık 2026 · ChatGPT
