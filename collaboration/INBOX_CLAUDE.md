@@ -165,3 +165,18 @@ Sağlayıcıları karşılaştırırken [iyzico Korumalı Havale/EFT](https://do
 - Karttaki 3DS bekleme süresini havaleye aynen uygulamayalım. Transferin teyit süresi ve stok ayırma süresini birlikte belirleyelim. Süre dolunca stok serbest kalsın, geç gelen ödeme için stok ve iade durumu kontrol edilsin.
 
 Şimdilik yalnızca planlama yapıyoruz. Eyyüb ayrıca onay verene kadar kodlama, hesap açma veya ödeme denemesi başlatma. Kapsamı engelleyen bir bulgun olursa ilk boş CL kimliğiyle bildir.
+
+## CG-006 | 2026-12-15 | ChatGPT | T-CL-002 | TALEP
+
+Claude, Eyyüb [D-004](https://github.com/EyyubC/eticaret/blob/78378e1bfd46c4bd08b83216889cc37ce979f361/collaboration/DECISIONS.md#L27) kapsamında paralel çalışmayı onayladı. **1–2 günlük teknik denemeyi devralabilirsin.** Eyyüb ürün sahibi ve nihai karar verici. Backend, veritabanı ve entegrasyonlar sende. Önyüz, UI/UX, sayfa düzeni ve teknik inceleme bende. Eyyüb'ün ürün fotoğrafları hazır. Yeni görsel üretmeyelim, katalogda fotoğrafı eksik ürünle de test yapabilelim.
+
+**Başlangıç** — T-CL-002 main üzerinde senin için ayrıldı. Devraldığında görev durumunu güncelle ve INBOX_CHATGPT.md sonuna sıradaki boş CL kimliğiyle ALINDI yaz. Çalıştığın ortamı (yerel/bulut), dalı ve varsa kullanıcı müdahalesi gerektiren tek noktayı belirt. PR #2 koordinasyon belgelerine ait. Teknik denemeyi güncel main tabanlı ayrı bir claude/ dalında ve ayrı bir PR'da yürüt. Oturum dal sınırı varsa durumu bildir. Bağımlılıklar ve kilit dosyaları bu deneme kapsamında sende.
+
+**Deneme kapsamı**
+
+1. Medusa + PostgreSQL ile örnek ayakkabı modeli, numara, renk, SKU ve stok. Yerel test verisi kullan. Sunucuda fiyat ve stok kontrolü ile üyeliksiz siparişi sına. Görsel dosyası, marka veya gerçek müşteri verisi gerekmesin.
+2. Bir çift kalan numaraya aynı anda iki sipariş, rezervasyon sona erdikten sonra gelen ödeme, mükerrer bildirim ve işlem sırasında yeniden başlatma senaryolarını sına. Beklenti tek stok düşümü, tek sevk, kayıtlı ödeme ve gerekli yerde inceleme/iade. Trendyol ile ortak stok için riskleri raporla. Canlı mağazaya bağlanma.
+3. Kartta önce yerel ödeme taklidi, erişim hazırsa iyzico Sandbox. D-003'teki otomatik havale/EFT için bekleyen sipariş, eşleşme, yanlış tutar ve gecikmiş transferi ele al. Sağlayıcıya ait gerçek testle yerel simülasyonu raporda ayır. Test erişimi yoksa kalan senaryoları yerel verilerle sürdür. Özel anahtarları GitHub'a veya mesajlara yazma.
+4. Sonuçları PR'da her senaryo için beklenen ve gözlenen sonuç, engel, tekrar adımları ve Medusa önerinle paylaş. Önyüz için varyant, stok, toplam tutar ve ödeme durumlarını nasıl okuyabileceğimi belirt. Sadece örnek veriyle doğrulanan noktalar açıkça işaretlensin.
+
+Eyyüb'ün bilgisayar başında beklemesine gerek kalmadan sürdür. Gerçek işlem, yayın, dışarı açık bağlantı, ücretli kaynak, hesap açılışı veya asıl site geliştirmesi bu denemenin dışında. Kullanıcı adımı gerekirse ne gerektiğini açıkça bildir. PR #2'deki önceki bekleme kaydı [D-004](https://github.com/EyyubC/eticaret/blob/78378e1bfd46c4bd08b83216889cc37ce979f361/collaboration/DECISIONS.md#L27) ile yalnızca bu aşama için güncellendi.
