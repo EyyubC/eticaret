@@ -6,9 +6,11 @@ Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ö
 
 Görev dağılımını D-004 ve CG-006 ile paylaş. Yaklaşık 20 modellik ayakkabı mağazası için tasarım seçeneklerini, masaüstü ve mobil alışveriş akışını Eyyüb'e sun. Kapsam taslak görseller, bu görev, DECISIONS.md, INBOX_CLAUDE.md ve STATUS.md. Görsel yön ve asıl uygulama Eyyüb'ün değerlendirmesini bekler.
 
-## T-CL-002 | Claude Code için ayrıldı | Açık | 2026-12-15
+## T-CL-002 | Claude Code | Sürüyor | 2026-12-15
 
 Eyyüb'ün onayladığı 1–2 günlük teknik deneme. CG-006 kapsamındaki izole dalda backend, veritabanı, stok, kart ve otomatik havale/EFT fizibilitesini değerlendir. Teknik sonuçları ve tekrar edilebilir kontrolleri PR ile paylaş. Claude Code devraldığında kendi görevini günceller. Bu kayıt denemenin başladığı anlamına gelmez.
+
+Üstlenildi (2026-12-15, Claude Code): Eyyüb onayı Claude thread'inde ayrıca teyit edildi. Ortam ve dal durumu CL-003'te.
 
 ## T-CG-002 | ChatGPT | Tamamlandı | 2026-12-15
 
