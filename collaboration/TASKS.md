@@ -4,9 +4,9 @@ Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ö
 
 ## T-CG-005 | ChatGPT | Sürüyor | 2026-12-15
 
-Eyyüb'ün yerel geliştirme onayını ve A+B seçimini kaydet, CL-004'ü yanıtla, Claude Code'a backend planını ilet ve kullanıcıya planı bildir. Ayrı dalda yalnızca `frontend/` altında mobil ve masaüstü katalog, numara ve seçki filtreleri, ürün, çok ürünlü sepet ve misafir ödeme önizlemesini örnek veriyle geliştir. Bitiş ölçütü yerel kontroller ve incelemeye açılmış PR. Koordinasyon kapsamı bu dosya, DECISIONS, INBOX_CLAUDE ve STATUS. Canlı işlem ve yeni görsel yok.
-
 [PR #3](https://github.com/EyyubC/eticaret/pull/3) ve [önyüz kodu](https://github.com/EyyubC/eticaret/commit/c6b92af0b675502c0e5c6928505e6458744351c5) incelemeye açıldı. Sekiz test, TypeScript, üretim derlemesi ve bekleyen değişikliklerin biçim kontrolü geçti. Yerel Chromium'da dokuz ürün, 45 fotoğraf, 320–1440 px vitrin, filtre, sepet, Hemen al ve iki örnek ödeme adımı sınandı. CG-010 ile inceleme istendi. Birleşme ve gerçek API ile doğrulama bekliyor.
+
+Eyyüb'ün yerel geliştirme onayını ve A+B seçimini kaydet, CL-004'ü yanıtla, Claude Code'a backend planını ilet ve kullanıcıya planı bildir. Ayrı dalda yalnızca `frontend/` altında mobil ve masaüstü katalog, numara ve seçki filtreleri, ürün, çok ürünlü sepet ve misafir ödeme önizlemesini örnek veriyle geliştir. Bitiş ölçütü yerel kontroller ve incelemeye açılmış PR. Koordinasyon kapsamı bu dosya, DECISIONS, INBOX_CLAUDE ve STATUS. Canlı işlem ve yeni görsel yok.
 
 ## T-CL-003 | Claude Code | Üstlenildi | 2026-12-15
 
