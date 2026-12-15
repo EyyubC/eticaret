@@ -1,0 +1,58 @@
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { katalogKur, KurulumSonucu } from "../../src/lib/katalog-kur"
+
+export type Ortam = KurulumSonucu & { h: { headers: Record<string, string> } }
+
+export async function ortamKur(container: any): Promise<Ortam> {
+  const k = await katalogKur(container)
+  return { ...k, h: { headers: { "x-publishable-api-key": k.publishable_key } } }
+}
+
+export async function varyant(container: any, sku: string) {
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [v] } = await query.graph({ entity: "product_variant", fields: ["id", "sku", "product_id"], filters: { sku } })
+  if (!v) throw new Error(`varyant yok: ${sku}`)
+  return v as { id: string; sku: string; product_id: string }
+}
+
+// Stok seviyesini doğrudan ayarlar (ör. Trendyol'da satış olmuş gibi).
+export async function stokAyarla(container: any, sku: string, adet: number) {
+  const inventory = container.resolve(Modules.INVENTORY)
+  const [item] = await inventory.listInventoryItems({ sku })
+  const [level] = await inventory.listInventoryLevels({ inventory_item_id: item.id })
+  await inventory.updateInventoryLevels([{ inventory_item_id: item.id, location_id: level.location_id, stocked_quantity: adet }])
+}
+
+export async function stok(container: any, sku: string) {
+  const inventory = container.resolve(Modules.INVENTORY)
+  const [item] = await inventory.listInventoryItems({ sku })
+  const [level] = await inventory.listInventoryLevels({ inventory_item_id: item.id })
+  return { stok: Number(level.stocked_quantity), rezerve: Number(level.reserved_quantity) }
+}
+
+// Üyeliksiz sepet: bölge, e-posta ve adres.
+export async function sepetAc(api: any, o: Ortam) {
+  const { data } = await api.post("/store/carts", {
+    region_id: o.region_id,
+    email: "misafir@ornek.test",
+    shipping_address: { first_name: "Deneme", last_name: "Müşteri", address_1: "Örnek Mah. 1", city: "İstanbul", country_code: "tr", postal_code: "34000", phone: "05000000000" },
+  }, o.h)
+  return data.cart
+}
+
+export async function ekle(api: any, o: Ortam, cartId: string, variantId: string, quantity = 1) {
+  return (await api.post(`/store/carts/${cartId}/line-items`, { variant_id: variantId, quantity }, o.h)).data.cart
+}
+
+// Kargo seç, test ödeme sağlayıcısıyla ödeme oturumu aç ve tamamla.
+export async function tamamla(api: any, o: Ortam, cartId: string) {
+  const { data: { shipping_options } } = await api.get(`/store/shipping-options?cart_id=${cartId}`, o.h)
+  await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: shipping_options[0].id }, o.h)
+  const { data: { payment_collection } } = await api.post(`/store/payment-collections`, { cart_id: cartId }, o.h)
+  await api.post(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" }, o.h)
+  return (await api.post(`/store/carts/${cartId}/complete`, {}, o.h)).data
+}
+
+export const hata = async (p: Promise<any>) => {
+  try { await p; return null } catch (e: any) { return { status: e.response?.status, data: e.response?.data } }
+}
