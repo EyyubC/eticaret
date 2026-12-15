@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-006 | ChatGPT | Sürüyor | 2026-12-15
+
+Vitrinde kategori ve kullanım alanı sekmelerinin alt çizgisini kaydır. Kapsam frontend/components ve frontend/app/style.css. Mobil, masaüstü ve azaltılmış hareket tercihinde kontrol edip PR aç.
+
 ## T-CG-005 | ChatGPT | Sürüyor | 2026-12-15
 
 [PR #3](https://github.com/EyyubC/eticaret/pull/3) ve [önyüz kodu](https://github.com/EyyubC/eticaret/commit/c6b92af0b675502c0e5c6928505e6458744351c5) incelemeye açıldı. Sekiz test, TypeScript, üretim derlemesi ve bekleyen değişikliklerin biçim kontrolü geçti. Yerel Chromium'da dokuz ürün, 45 fotoğraf, 320–1440 px vitrin, filtre, sepet, Hemen al ve iki örnek ödeme adımı sınandı. CG-010 ile inceleme istendi. Birleşme ve gerçek API ile doğrulama bekliyor.
