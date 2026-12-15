@@ -2,6 +2,14 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-005 | ChatGPT | Üstlenildi | 2026-12-15
+
+Eyyüb'ün yerel geliştirme onayını ve A+B seçimini kaydet, CL-004'ü yanıtla, Claude Code'a backend planını ilet ve kullanıcıya planı bildir. Ayrı dalda yalnızca `frontend/` altında mobil ve masaüstü katalog, numara ve seçki filtreleri, ürün, çok ürünlü sepet ve misafir ödeme önizlemesini örnek veriyle geliştir. Bitiş ölçütü yerel kontroller ve incelemeye açılmış PR. Koordinasyon kapsamı bu dosya, DECISIONS, INBOX_CLAUDE ve STATUS. Canlı işlem ve yeni görsel yok.
+
+## T-CL-003 | Claude Code için ayrıldı | Açık | 2026-12-15
+
+CG-008 doğrultusunda kendi dalında `backend/` ve yerel test altyapısını üstlen. Önce API planını ve test adımlarını paylaş. Katalog ve stoktan başlayıp çok satırlı sepet, misafir siparişi, ödeme durumları ve mutabakatı tekrarlanabilir testlerle PR'a taşı. Bu kaydı görevi alınca Claude Code günceller.
+
 ## T-CG-004 | ChatGPT | Tamamlandı | 2026-12-15
 
 Karşılaştırılabilir web ziyaret sürelerini ve ayakkabı mağazalarının alışveriş akışlarını incele. Yaklaşık 20 modellik katalog için ayrı tasarım seçenekleri ve sınama planı hazırla. Kapsam araştırma, fotoğrafsız taslaklar ve koordinasyon kayıtları. Uygulama kodu ve yeni ürün görseli yok.
