@@ -1,5 +1,7 @@
 "use client";
 
+import { useTabIndicator } from "./use-tab-indicator";
+
 import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { all, filterProducts, occasions, sizes, type Filters } from "../lib/shop";
@@ -8,6 +10,7 @@ import { ProductCard } from "./product";
 
 export function Catalog() {
   const { filters: f, favorites, change, open, products } = useShop();
+  const tabs = useTabIndicator<HTMLDivElement>(f.occasion);
   const matches = filterProducts(products, f, favorites);
   const extra = Number(!!f.color) + Number(!!f.shape);
   const title = f.favoritesOnly ? "Favorilerim" : f.search ? "Arama sonuçları" :
@@ -21,7 +24,7 @@ export function Catalog() {
   return <>
     <div className="catalog-heading">
       <h1>{title} <sup aria-live="polite">{matches.length} model</sup></h1>
-      <div className="tabs" role="group" aria-label="Kullanım alanı">
+      <div ref={tabs} className="tabs" role="group" aria-label="Kullanım alanı">
         {(["", ...occasions] as const).map(occasion =>
           <button key={occasion} aria-pressed={f.occasion === occasion} onClick={() => change({ occasion })}>
             {occasion || "Tümü"}

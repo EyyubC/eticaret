@@ -1,5 +1,7 @@
 "use client";
 
+import { useTabIndicator } from "./use-tab-indicator";
+
 import { useEffect, useRef, useState } from "react";
 import { Heart, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
@@ -100,6 +102,8 @@ function Header() {
   const [searching, setSearching] = useState(false);
   const router = useRouter();
   const path = usePathname();
+  const activeCategory = path === "/" && !filters.favoritesOnly ? filters.category : null;
+  const nav = useTabIndicator<HTMLElement>(activeCategory);
   const count = cart.reduce((n, line) => n + line.quantity, 0);
 
   function catalog(patch: Partial<Filters>) {
@@ -114,9 +118,9 @@ function Header() {
     <div className="announcement">Yerel deneme <span>·</span> Fiyat ve stoklar örnektir</div>
     <div className="wrap mast">
       <Link className="logo" href="/" onClick={() => change(all)} aria-label="Ana sayfa">{store.brand}</Link>
-      <nav aria-label="Kategoriler">
+      <nav ref={nav} aria-label="Kategoriler">
         {(["", ...categories] as const).map(category =>
-          <button key={category} aria-pressed={path === "/" && !filters.favoritesOnly && filters.category === category}
+          <button key={category} aria-pressed={activeCategory === category}
             onClick={() => catalog({ ...all, size: filters.size, category })}>
             {category || "Tüm modeller"}
           </button>
