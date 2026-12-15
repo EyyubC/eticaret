@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CreditCard, Landmark, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, CreditCard, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { store } from "../lib/catalog";
-import { odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet, type Yontem } from "../lib/backend";
+import { odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet } from "../lib/backend";
 import { checkoutItems, money, resolveCart, totals, type Line } from "../lib/shop";
 import { useShop } from "./context";
 import { Photo } from "./gallery";
@@ -78,7 +78,6 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
   const { cart, open, products, clearCart, reload } = useShop();
   const [items] = useState(() => checkoutItems(cart, singleVariantId));
   const lines = resolveCart(products, items);
-  const [method, setMethod] = useState<Yontem>("card");
   const [server, setServer] = useState<Sepet | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -123,11 +122,10 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     if (!server) return;
     setBusy(true); setError("");
     try {
-      const r = await odemeBaslat(server.id, method);
+      const r = await odemeBaslat(server.id);
       setPaymentPage(r.odemeSayfasi);
       setStatus(null);
       setStep("payment");
-      if (method === "transfer") reload(); // havale siparişi stoğu ayırır
     } catch (e) {
       setError((e as Error).message);
     } finally { setBusy(false); }
@@ -144,26 +142,19 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       <p>Ödemen onaylandı. Bu yerel bir deneme siparişidir, kargoya verilmez.</p>
       <button className="primary" onClick={() => open(null)}>Alışverişe devam et</button>
     </div>;
-    if (durum === "hata" || durum === "iade" || durum === "suresi_doldu") return <div className="status" role="status">
+    if (durum === "hata" || durum === "iade") return <div className="status" role="status">
       <p className="eyebrow">Ödeme</p>
-      <h3>{durum === "hata" ? "Ödeme reddedildi" : durum === "iade" ? "Ödeme iade edildi" : "Havale süresi doldu"}</h3>
+      <h3>{durum === "hata" ? "Ödeme reddedildi" : "Ödeme iade edildi"}</h3>
       <p>{durum === "iade" ? "Sipariş oluşturulamadığı için ödeme iade edildi." : "Sipariş oluşmadı."} Sepetin korundu.</p>
       {durum === "hata" && <button className="primary" onClick={() => setStep("form")}>Ödeme yöntemine dön</button>}
       <button className="outline" onClick={() => open(null)}>Kapat</button>
     </div>;
-    const havale = status?.havale;
     return <div className="status" role="status">
       <p className="eyebrow">{durum === "incelemede" ? "İnceleniyor" : "Ödeme bekleniyor"}</p>
-      <h3>{method === "transfer" ? "Havale bekleniyor" : "Kart doğrulaması bekleniyor"}</h3>
+      <h3>Kart doğrulaması bekleniyor</h3>
       <strong>{money(total)}</strong>
-      {method === "card" ? <>
-        <p>Ödemeyi deneme bankasının sayfasında onayla. Onaylanınca bu ekran kendiliğinden güncellenir.</p>
-        {paymentPage && <a className="primary" href={paymentPage} target="_blank" rel="noopener">Ödeme sayfasını aç</a>}
-      </> : havale ? <>
-        <p>Alıcı: {havale.alici}<br />IBAN: {havale.iban}<br />Açıklama: {havale.referans}<br />
-          Son ödeme: {new Date(havale.son_odeme).toLocaleString("tr-TR")}</p>
-        {havale.deneme_sayfasi && <a className="primary" href={havale.deneme_sayfasi} target="_blank" rel="noopener">Deneme: havaleyi gönder</a>}
-      </> : <p>Havale bilgisi hazırlanıyor.</p>}
+      <p>Ödemeyi deneme bankasının sayfasında onayla. Onaylanınca bu ekran kendiliğinden güncellenir.</p>
+      {paymentPage && <a className="primary" href={paymentPage} target="_blank" rel="noopener">Ödeme sayfasını aç</a>}
       {durum === "incelemede" && <p className="notice">Ödeme incelemeye alındı. Sonuç burada görünecek.</p>}
       <p className="notice">Yerel deneme. Gerçek ödeme alınmaz.</p>
       <button className="outline" onClick={() => open(null)}>Kapat</button>
@@ -180,10 +171,8 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     </section>
     <fieldset className="methods">
       <legend>Ödeme yöntemi</legend>
-      <label><input type="radio" name="method" checked={method === "card"} onChange={() => setMethod("card")} />
+      <label><input type="radio" name="method" checked readOnly />
         <CreditCard /> Kredi / Banka kartı</label>
-      <label><input type="radio" name="method" checked={method === "transfer"} onChange={() => setMethod("transfer")} />
-        <Landmark /> Havale / EFT</label>
     </fieldset>
     <Summary lines={lines} server={server} />
     {error ? <p className="warning" role="alert">{error}</p>
@@ -191,7 +180,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       : !server.uygun ? <p className="warning">Sepetinde stok veya fiyat değişikliği var. Sepete dönüp düzelt.</p>
       : <p className="hint">Örnek bilgilerle deniyorsun. Ödeme deneme bankasında yapılır.</p>}
     <button className="primary" disabled={!server?.uygun || busy} onClick={pay}>
-      {busy ? "Hazırlanıyor…" : method === "card" ? "Kartla öde" : "Havale ile sipariş ver"}</button>
+      {busy ? "Hazırlanıyor…" : "Kartla öde"}</button>
     <button className="outline" onClick={() => open(singleVariantId ? null : { type: "cart" })}>
       {singleVariantId ? "Ürüne dön" : "Sepete dön"}
     </button>

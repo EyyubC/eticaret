@@ -28,7 +28,7 @@ npm run ornekler    → isteğe bağlı: ornekler/ altına örnek yanıtlar
 npm test            → entegrasyon testleri (her dosya kendi geçici veritabanını kurar)
 ```
 
-- **Deneme bankası sayfaları:** Kart oturumundaki `paymentPageUrl` (`/cf/page/<token>`) tarayıcıda "Ödemeyi onayla / Reddet" sayfasıdır. Havalede `odeme-durumu` yanıtındaki `havale.deneme_sayfasi` (`/havale/page/<referans>`) "Havaleyi gönder" sayfasıdır. İkisi de bildirimi imzalı gönderir.
+- **Deneme bankası sayfaları:** Kart oturumundaki `paymentPageUrl` (`/cf/page/<token>`) tarayıcıda "Ödemeyi onayla / Reddet" sayfasıdır. Bildirimi imzalı gönderir.
 - **Erişim:** API ve benzetim bankası yalnız bu bilgisayarın geri döngü adresini (`127.0.0.1`) dinler; ağdaki başka cihazlardan erişilemez. Gerçek ödeme, canlı stok ve dış bağlantı yoktur.
 - **Yayın anahtarı:** Vitrin her istekte `x-publishable-api-key: <.yerel.json içindeki publishable_key>` başlığını gönderir.
 - **CORS:** `http://localhost:3000` ve `http://127.0.0.1:3000` için açık.
@@ -66,9 +66,9 @@ Tutarlar TL cinsinden sayıdır (1299 = 1.299,00 TL), kuruş değildir. `tax_tot
 | `POST /store/carts/:id/line-items/:satir` | Adet değiştir (stok aşılırsa `400 insufficient_inventory`). |
 | `POST /store/carts/:id/kontrol` | Satır bazlı denetim: `ok`, `stok_yetersiz` (`mevcut` ile), `tukendi`, `fiyat_degisti` (`guncel_fiyat` ile), `fiyat_yok`. Bir satırdaki tüm sorunlar `sorunlar` dizisinde. `uygun` yalnız sepet boş değil, tamamlanmamış ve tüm satırlar `ok` ise true; değilse `neden` (`sepet_bos`, `sepet_tamamlandi`, `satir_sorunu`). Sepeti değiştirmez. |
 | `GET /store/shipping-options?cart_id=…`, `POST /store/carts/:id/shipping-methods` | Kargo seçimi. |
-| `POST /store/payment-collections`, `…/payment-sessions` | Ödeme oturumu. `provider_id`: kart `pp_iyzico-sim_iyzico-sim` (yanıtta `data.paymentPageUrl`) veya havale `pp_havale-sim_havale-sim` (yanıtta `data.iban`, `receiver`, `amount`, `reference`, `deadline`). |
-| `POST /store/carts/:id/complete` | Kartta ödeme sağlayıcıda tamamlanmadan sipariş oluşmaz. Havalede sipariş "ödeme bekleniyor" olarak hemen oluşur ve stok ayrılır. |
-| `GET /store/carts/:id/odeme-durumu` | Dönüş ve takip sayfası için: `durum` = `bekliyor` / `onaylandi` / `suresi_doldu` / `incelemede` / `iade` / `hata`. Havale bilgisi ve sipariş özeti de gelir. Müşterinin dönüşü ödeme kanıtı sayılmaz; durum sunucuda hesaplanır. |
+| `POST /store/payment-collections`, `…/payment-sessions` | Ödeme oturumu. `provider_id`: kart `pp_iyzico-sim_iyzico-sim` (yanıtta `data.paymentPageUrl`). Havale/EFT 2026-12-15 kararıyla kaldırıldı. |
+| `POST /store/carts/:id/complete` | Kartta ödeme sağlayıcıda tamamlanmadan sipariş oluşmaz. |
+| `GET /store/carts/:id/odeme-durumu` | Dönüş ve takip sayfası için: `durum` = `bekliyor` / `onaylandi` / `incelemede` / `iade` / `hata`. Sipariş özeti de gelir. Müşterinin dönüşü ödeme kanıtı sayılmaz; durum sunucuda hesaplanır. |
 
 **"Hemen al":** Ayrı bir sepet açılır ve o sepet tamamlanır. Asıl sepetin id'si vitrinde ayrı saklanır; testte asıl sepetin satırları ve toplamı değişmeden kalıyor.
 
@@ -76,9 +76,9 @@ Tutarlar TL cinsinden sayıdır (1299 = 1.299,00 TL), kuruş değildir. `tax_tot
 
 ## Ödeme benzetimi ve mutabakat
 
-Kart ve havale gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyzico Checkout Form ve otomatik havale/EFT davranışını taklit eder. Gerçek iyzico Sandbox için hesap ve ağ izni gerekir.
+Kart ödemesi gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyzico Checkout Form davranışını taklit eder (havale uçları eskiden kaldı, kullanılmıyor). Gerçek iyzico Sandbox için hesap ve ağ izni gerekir.
 
-- **Sağlayıcılar** (`src/modules/iyzico-sim`, `havale-sim`):
+- **Sağlayıcılar** (`src/modules/iyzico-sim`):
   - Bildirim imzası doğrulanır.
   - Bildirimdeki duruma güvenilmez; sağlayıcıya yeniden sorulur.
   - Tutar kuruş düzeyinde karşılaştırılır.
@@ -86,8 +86,6 @@ Kart ve havale gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyz
 - **Mutabakat** (`src/lib/mutabakat.ts`, dakikada bir; `POST /admin/mutabakat` ile hemen):
   1. Para alınmış ama sipariş yoksa önce siparişi kurar (kayıp bildirim).
   2. Kuramazsa bir kez iade eder. `odeme_izleme` kaydı ve oturum kilidi aynı tahsilatın iki kez iade edilmesini önler.
-  3. Süresi dolan havale siparişini iptal eder, stok serbest kalır.
-  4. Geç, fazla, yanlış tutarlı ve referanssız havaleleri izleme listesine yazar.
 - **İzleme listesi:** `GET /admin/odeme-izleme?durum=acik`. İnsan kararı bekleyen olaylar burada görünür.
 - **Trendyol benzetimi:** `POST /admin/trendyol-sim` (`src/lib/trendyol-sim.ts`). Sahte Trendyol satışı stoğu düşürür; aynı sipariş iki kez gelirse bir kez düşer. Sitede ayrılmış son çift aşılırsa izlemeye düşer. Canlı Trendyol bağlantısı yoktur.
 - **Yeniden başlatma denemesi:** `node scripts/yeniden-baslatma.mjs`. Bellek içi kuyrukta bildirim kayboldu (sonuç `bekliyor`, sonradan mutabakat kurtarır). `REDIS_URL` ile sipariş yeniden başlatmadan sonra kendiliğinden oluştu (`onaylandi`).
@@ -104,7 +102,7 @@ Kart ve havale gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyz
 
 - `katalog.spec.ts` (5 test): yayın anahtarı zorunlu, 9 kart ve alanları, tükenmiş ve son çift, filtreler, kart adresi ve diğer renkler, standart API ile tutarlılık.
 - `fotografsiz.spec.ts` (1 test): fotoğrafsız ürün katalogda görünür.
-- `odeme.spec.ts` (15 test):
+- `odeme.spec.ts` (12 test):
   - kart bildirimiyle sipariş ve tek tahsilat,
   - 3 bildirim + tarayıcı dönüşü,
   - ödenmemiş sepet tamamlanamaz,
@@ -112,7 +110,7 @@ Kart ve havale gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyz
   - geç ödeme iadesi (S4),
   - kayıp bildirim kurtarma (S6),
   - yanlış tutar, sahte imza,
-  - havale: bekleyen, doğru, fazla, eksik, süresi dolan, geç ve eşleşmeyen transfer,
+  - havale sağlayıcısı sunulmaz,
   - Trendyol stok olayları.
 - `sepet.spec.ts` (9 test):
   - çok satır ve adet birleştirme,

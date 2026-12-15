@@ -6,7 +6,7 @@ import { ODEME_IZLEME } from "../../../../../modules/odeme-izleme"
 // GET /store/carts/:id/odeme-durumu
 // Ödeme dönüş ve sipariş takip sayfası için tek kaynak. Müşterinin dönüşü veya adres çubuğundaki
 // parametreler ödeme kanıtı sayılmaz; durum sipariş kaydından ve sağlayıcıya sorularak hesaplanır.
-// durum: bekliyor | onaylandi | suresi_doldu | incelemede | iade | hata
+// durum: bekliyor | onaylandi | incelemede | iade | hata
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const izleme: any = req.scope.resolve(ODEME_IZLEME)
@@ -27,11 +27,10 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   // Medusa iade sonrası yeni boş oturum açabilir; bu yüzden tüm oturumlara bakılır.
   const oturumlar = [...((cart as any).payment_collection?.payment_sessions ?? [])]
     .sort((a: any, b: any) => +new Date(b.created_at) - +new Date(a.created_at))
-  const oturum = oturumlar.find((x: any) => x.data?.token || x.data?.reference) ?? oturumlar[0]
+  const oturum = oturumlar.find((x: any) => x.data?.token) ?? oturumlar[0]
   if (!oturum) return res.json({ sepet_id: sepetId, durum: "bekliyor", saglayici: null, siparis: null })
 
-  const saglayici = oturum.provider_id.includes("havale") ? "havale" : "kart"
-  const d = oturum.data ?? {}
+  const saglayici = "kart"
   const { data: oc } = await query.graph({ entity: "order_cart", fields: ["order_id"], filters: { cart_id: sepetId } })
   const siparisId = oc[0]?.order_id
   let siparis: any = null
@@ -45,27 +44,23 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const kayitlar = await izleme.listIzlemeKaydis({ sepet_id: sepetId })
   const acikInceleme = kayitlar.filter((k: any) => k.durum === "acik")
   const iadeEdildi = kayitlar.some((k: any) => k.tur === "siparise_donmeyen_tahsilat_iade")
-  const havaleBilgisi = saglayici === "havale"
-    ? { alici: d.receiver, iban: d.iban, tutar: Number(d.amount), referans: d.reference, son_odeme: d.deadline, deneme_sayfasi: d.pageUrl ?? null }
-    : undefined
 
   let durum: string
-  if (siparis?.status === "canceled") durum = saglayici === "havale" ? "suresi_doldu" : "iade"
+  if (siparis?.status === "canceled") durum = "iade"
   else if (siparis && tahsilEdildi) durum = "onaylandi"
   else if (acikInceleme.length) durum = "incelemede"
-  else if (siparis) durum = "bekliyor" // havale bekleniyor
+  else if (siparis) durum = "bekliyor"
   else if (iadeEdildi || odemeler.some((p: any) => p.canceled_at || (p.refunds?.length ?? 0) > 0)) durum = "iade"
-  else if (saglayici === "kart") {
+  else {
     const sonuclar = await Promise.all(oturumlar.filter((x: any) => x.data?.token).map((x: any) => simCall(sim, "/cf/retrieve", { token: x.data.token })))
     if (sonuclar.some((r) => r.cancelled || (r.refunds?.length ?? 0) > 0)) durum = "iade"
     else if (sonuclar.length && sonuclar.every((r) => r.paymentStatus === "FAILURE")) durum = "hata"
     else durum = "bekliyor" // INIT veya ödendi ama sipariş henüz kurulmadı (bildirim/mutabakat bekleniyor)
-  } else durum = "bekliyor"
+  }
 
   res.json({
     sepet_id: sepetId, durum, saglayici,
     siparis: siparis ? { id: siparis.id, no: siparis.display_id, durum: siparis.status, odeme_durumu: siparis.payment_status, toplam: siparis.total } : null,
-    havale: havaleBilgisi,
     inceleme: acikInceleme.map((k: any) => ({ tur: k.tur, aciklama: k.aciklama })),
   })
 }

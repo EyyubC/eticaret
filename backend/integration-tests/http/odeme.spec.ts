@@ -12,7 +12,6 @@ process.env.SIM_BANK_URL = `http://localhost:${SIM_PORT}`
 jest.setTimeout(240 * 1000)
 
 const KART = "pp_iyzico-sim_iyzico-sim"
-const HAVALE = "pp_havale-sim_havale-sim"
 
 medusaIntegrationTestRunner({
   testSuite: ({ api, getContainer }) => {
@@ -149,69 +148,12 @@ medusaIntegrationTestRunner({
       })
     })
 
-    describe("Havale/EFT (D-003 benzetimi)", () => {
-      async function havaleSiparisi(sku: string) {
-        const v = await varyant(c, sku)
-        const cart = await sepetAc(api, o)
-        await ekle(api, o, cart.id, v.id)
-        const oturum = await odemeyeHazirla(api, o, cart.id, HAVALE)
-        const r = await tamamla(cart.id)
-        expect(r.type).toBe("order")
-        return { cartId: cart.id, d: oturum.data, siparisId: r.order.id }
-      }
-
-      it("bekleyen sipariş, doğru transfer (2 bildirim) bir kez onaylar; ikinci transfer izlemeye düşer", async () => {
-        const h = await havaleSiparisi("TKM-GMS-38")
-        expect(await stok(c, "TKM-GMS-38")).toEqual({ stok: 3, rezerve: 1 })
-        const d1 = await durum(h.cartId)
-        expect(d1).toMatchObject({ durum: "bekliyor", saglayici: "havale", havale: { tutar: 2999 + 49, referans: h.d.reference } })
-        expect(d1.havale.iban).toBeTruthy()
-        expect(d1.havale.son_odeme).toBeTruthy()
-
-        await sim("/havale/transfer", { reference: h.d.reference, amount: h.d.amount, webhook: 2 })
-        const s = await bekleyin(() => siparis(c, h.siparisId), (x: any) => x.payment_collections?.[0]?.payments?.length > 0)
-        expect(s.payment_collections[0].payments).toHaveLength(1)
-        expect(s.payment_collections[0].payments[0].captures).toHaveLength(1)
-        expect((await durum(h.cartId)).durum).toBe("onaylandi")
-
-        await sim("/havale/transfer", { reference: h.d.reference, amount: h.d.amount, webhook: 1 })
-        await bekle(7000)
-        await mutabakat(); await mutabakat()
-        const fazla = await izlemeler("fazla_havale")
-        expect(fazla).toHaveLength(1)
-        expect((await siparis(c, h.siparisId)).payment_collections[0].payments[0].captures).toHaveLength(1)
-      })
-
-      it("eksik tutar sevk başlatmaz, inceleme olarak görünür", async () => {
-        const h = await havaleSiparisi("TKM-ANT-38")
-        await sim("/havale/transfer", { reference: h.d.reference, amount: Number(h.d.amount) - 100, webhook: 1 })
-        await bekle(7000)
-        await mutabakat()
-        expect((await siparis(c, h.siparisId)).payment_collections[0].payments ?? []).toHaveLength(0)
-        expect(await izlemeler("yanlis_tutar")).toHaveLength(1)
-        expect((await durum(h.cartId)).durum).toBe("incelemede")
-      })
-
-      it("süresi dolunca sipariş iptal, stok serbest; sonra gelen transfer izlemeye düşer, ödeme onaylanmaz", async () => {
-        const h = await havaleSiparisi("TKM-SMP-38")
-        const sonra = new Date(new Date(h.d.deadline).getTime() + 60_000)
-        const r = await mutabakat({ simdi: sonra })
-        expect(r.iptal_edilen_havale).toHaveLength(1)
-        expect((await siparis(c, h.siparisId)).status).toBe("canceled")
-        expect(await stok(c, "TKM-SMP-38")).toEqual({ stok: 3, rezerve: 0 })
-        expect((await durum(h.cartId)).durum).toBe("suresi_doldu")
-
-        await sim("/havale/transfer", { reference: h.d.reference, amount: h.d.amount, at: new Date(sonra.getTime() + 60_000).toISOString(), webhook: 1 })
-        await bekle(7000)
-        await mutabakat({ simdi: sonra })
-        expect((await siparis(c, h.siparisId)).payment_collections[0].payments ?? []).toHaveLength(0)
-        expect(await izlemeler("gec_havale")).toHaveLength(1)
-      })
-
-      it("referansı tutmayan transfer eşleşmeyen havale olarak izlenir", async () => {
-        await sim("/havale/transfer", { reference: "YANLIS", amount: 100, webhook: 1 })
-        await mutabakat(); await mutabakat()
-        expect(await izlemeler("eslesmeyen_havale")).toHaveLength(1)
+    describe("Havale/EFT kaldırıldı (2026-12-15)", () => {
+      it("mağaza yalnız kartla ödeme sunar", async () => {
+        const r = await api.get(`/store/payment-providers?region_id=${o.region_id}`, o.h)
+        const idler = r.data.payment_providers.map((p: any) => p.id)
+        expect(idler).toContain(KART)
+        expect(idler.some((i: string) => i.includes("havale"))).toBe(false)
       })
     })
 

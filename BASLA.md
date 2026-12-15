@@ -23,9 +23,11 @@ Her şey yalnız senin bilgisayarında çalışır. Ödemeler deneme bankasında
 1. Bir ürün aç, numara seç, **Sepete ekle**. İstersen bir ürün daha ekle.
 2. Sepette **Üye olmadan devam et** → **Kredi / Banka kartı** → **Kartla öde**.
 3. **Ödeme sayfasını aç** → yeni sekmede **Ödemeyi onayla**. Sekmeyi kapat; mağazada birkaç saniye içinde "Teşekkürler, sipariş no …" yazar.
-4. Havaleyi denemek için bir üründe **Hemen al** → **Havale / EFT** → **Havale ile sipariş ver** → **Deneme: havaleyi gönder** → **Havaleyi gönder**. Mağazaya dönünce sipariş onaylanır. Sepetindeki diğer ürünler yerinde kalır.
+4. Bir üründe **Hemen al** dersen yalnız o ürün için ödeme açılır. Sepetindeki diğer ürünler yerinde kalır.
 
-Stoklar gerçekten düşer: aynı numarayı birkaç kez alırsan "tükendi" görünür. Baştan başlamak için Claude'a "deneme verisini sıfırla" demen yeterli.
+Ödeme yalnız kartla. Havale / EFT kaldırıldı.
+
+Stoklar gerçekten düşer (her numarada 1000 adet var). Baştan başlamak için Claude'a "deneme verisini sıfırla" demen yeterli.
 
 ## Güncelleme (yeni sürüm gelince)
 

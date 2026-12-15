@@ -91,7 +91,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
     </main>
     <footer className="wrap">
       <span className="logo">{store.brand}</span>
-      <span>Üye olmadan alışveriş · Kart veya havale / EFT · Yerel deneme: ödemeler deneme bankasında yapılır.</span>
+      <span>Üye olmadan alışveriş · Kartla ödeme · Yerel deneme: ödemeler deneme bankasında yapılır.</span>
     </footer>
     {panel && <Drawer key={panel.type} panel={panel} />}
   </ShopContext.Provider>;

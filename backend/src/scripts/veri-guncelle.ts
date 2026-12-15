@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { ExecArgs } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
-import { updateInventoryLevelsWorkflow } from "@medusajs/medusa/core-flows"
+import { updateInventoryLevelsWorkflow, updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
 import { KurulumSonucu } from "../lib/katalog-kur"
 import { VARSAYILAN_STOK } from "../lib/katalog-verisi"
 import takimlar from "./takimlar"
@@ -16,7 +16,12 @@ export default async function veriGuncelle(args: ExecArgs) {
   await takimlar(args)
 
   // Stok (Eyyüb, 2026-12-15): her numara en az VARSAYILAN_STOK. Daha yüksek bir değer elle girildiyse korunur.
-  const { location_id }: KurulumSonucu = JSON.parse(readFileSync(".yerel.json", "utf8"))
+  const { location_id, region_id }: KurulumSonucu = JSON.parse(readFileSync(".yerel.json", "utf8"))
+
+  // Havale/EFT kaldırıldı (Eyyüb, 2026-12-15): bölgede yalnız kart kalır.
+  await updateRegionsWorkflow(container).run({ input: {
+    selector: { id: region_id }, update: { payment_providers: ["pp_system_default", "pp_iyzico-sim_iyzico-sim"] },
+  } })
   const inventory = container.resolve(Modules.INVENTORY)
   const levels = await inventory.listInventoryLevels({ location_id }, { take: 100000 })
   const dusuk = levels.filter((l) => Number(l.stocked_quantity) < VARSAYILAN_STOK)

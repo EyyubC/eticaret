@@ -764,48 +764,6 @@
     },
     "inceleme": []
   },
-  "POST /store/payment-collections/:id/payment-sessions (havale)": {
-    "provider_id": "pp_havale-sim_havale-sim",
-    "status": "pending",
-    "data": {
-      "iban": "TR00 0000 0000 0000 0000 0000 00",
-      "amount": "3048",
-      "pageUrl": "http://127.0.0.1:9500/havale/page/EFTAE2E62",
-      "deadline": "2026-12-16T14:32:15.478Z",
-      "receiver": "ÖRNEK MAĞAZA (test)",
-      "reference": "EFTAE2E62",
-      "session_id": "payses_01M9X1WJVMP7BCVA2MWWQSNHA1"
-    }
-  },
-  "POST /store/carts/:id/complete (havale: sipariş ödeme beklerken oluşur)": {
-    "type": "order",
-    "order": {
-      "id": "order_01M9X1WJY5ZSYGKG84CNTSTN43",
-      "status": "pending",
-      "total": 3048
-    }
-  },
-  "GET /store/carts/:id/odeme-durumu (havale bekleniyor)": {
-    "sepet_id": "cart_01M9X1WJF4T3XZ78SMN9PK6WNV",
-    "durum": "bekliyor",
-    "saglayici": "havale",
-    "siparis": {
-      "id": "order_01M9X1WJY5ZSYGKG84CNTSTN43",
-      "no": 3,
-      "durum": "pending",
-      "odeme_durumu": "awaiting",
-      "toplam": 3048
-    },
-    "havale": {
-      "alici": "ÖRNEK MAĞAZA (test)",
-      "iban": "TR00 0000 0000 0000 0000 0000 00",
-      "tutar": 3048,
-      "referans": "EFTAE2E62",
-      "son_odeme": "2026-12-16T14:32:15.478Z",
-      "deneme_sayfasi": "http://127.0.0.1:9500/havale/page/EFTAE2E62"
-    },
-    "inceleme": []
-  },
   "GET /store/carts/:asil_id (Hemen al sonrası)": {
     "completed_at": null,
     "satir_sayisi": 2,

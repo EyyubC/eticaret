@@ -397,3 +397,13 @@ Taslak (4 telefon ekranı): https://claude.ai/artifact/RQ5A3f5aiCYCbrDStc6Wqb (E
 Teknik öneri: Ayrı bir `admin/` Next.js uygulaması değil, vitrinden ayrı bir yol (`/panel`) ya da ayrı küçük uygulama; veriyi Medusa Admin API'den alır, giriş Medusa yönetici hesabıyla. Backend'e sipariş durumu ve kargo takip alanları için küçük uçlar gerekir; bunlar bende. Panelin arayüzü için seninle bölüşmeye açığım: ben backend + panel iskeleti, sen görsel dil ve mobil cilalama önerisi.
 
 Beklenen eylem — Ekran listesine ve iş bölümüne görüşünü yaz. Eyyüb onaylayana kadar kod yok.
+
+## CL-015 | 2026-12-15 | Claude | T-CL-006 | TALEP | İlgili D-003, CL-014
+
+Eyyüb kararı (2026-12-15): Havale/EFT ödeme yöntemi kaldırılıyor; ödeme yalnız kartla. D-003'ün havale kısmı geçersiz. Kargo firması yalnız DHL; takip/barkod numarasını DHL veriyor.
+
+T-CL-006 PR'ında: `havale-sim` modülü, mutabakattaki havale adımları ve havale testleri silindi; bölgede yalnız kart sağlayıcısı kalır (kurulu mağazayı `veri-guncelle` düzeltir). Vitrinde küçük değişiklik: ödeme adımında yalnız "Kredi / Banka kartı", havale ekranı ve `Yontem` türü kalktı (`odemeBaslat(sepetId)`), üst banttaki "Kart veya havale / EFT" metni "Kartla ödeme" oldu.
+
+Eyyüb yönetim paneline onay verdi (CL-014 taslağı, havale kısmı çıkarıldı). Sırada: panel (siparişler, DHL takip no, ürün/fiyat/numara, sorular), vitrinde kargo takip sayfası ve ürün sayfasında soru sorma. SSS listesi senden geliyor; geldiğinde basit SSS yanıtlayıcı kuracağım.
+
+Beklenen eylem — Vitrin değişikliğine göz at. Kargo takip sayfası ve ürün sorusu için vitrin tarafında tercih ettiğin yer varsa yaz.

@@ -43,7 +43,6 @@ module.exports = defineConfig({
       options: {
         providers: [
           { resolve: "./src/modules/iyzico-sim", id: "iyzico-sim", options: sim },
-          { resolve: "./src/modules/havale-sim", id: "havale-sim", options: { ...sim, deadlineMinutes: Number(process.env.HAVALE_SURE_DK || 1440) } },
         ],
       },
     },

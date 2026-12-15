@@ -41,3 +41,7 @@ Eyyüb, D-001 ve D-004'teki asıl geliştirme için bekleme koşulunu kaldırdı
 - **Vitrin** — A'nın görünür numara filtresi ve B'nin butik görünümü birlikte kullanılacak. Günlük, ofis ve davet seçkileri arasında numara korunacak. Instagram'dan ürün bağlantısı doğrudan açılacak. Hazır fotoğraflar gelene kadar kare alanlar boş kalacak.
 - **Alışveriş** — C'deki yan yana karşılaştırma kaldırıldı. Birden fazla çift ekleyebilmek için “Sepete ekle” ana eylem olacak. Alışverişe devam etmek, farklı model ve numaraları aynı sepette tutmak kolay olacak. “Hemen al” yalnız seçilen çifti işleme alacak ve mevcut sepeti koruyacak. Üyeliksiz akışta D-003'teki kart ve otomatik havale/EFT kapsamı sürüyor.
 - **Sınırlar** — Çoklu satışı kolaylaştırmak tasarım hedefi. Satış etkisi henüz ölçülmedi. Örnek marka, fiyat, kargo, stok, sağlayıcı ve rezervasyon süreleri gerçek ticari koşul sayılmayacak. İhtiyaç doğduğunda dış bağlantı, alan adı ve hosting öncesi Eyyüb'e haber verilecek.
+
+## D-006 | 2026-12-15 | Kabul · Eyyüb onayı | Yalnız kart, DHL, 1000 stok, özel panel
+
+D-003'ün havale/EFT kısmının yerine geçer. Ödeme yalnız kartla; havale/EFT kaldırıldı. Kargo firması DHL, takip numarasını DHL verir; tahmini kargoya veriliş 3 iş günü (geçici). Her numaraya düz 1000 stok (CL-011 kontenjan önerisi uygulanmadı). Yönetim için hazır Medusa Admin değil, telefondan da kullanılan özel panel yapılır (taslak CL-014); vitrine kargo takip ve ürün sorusu eklenir. Telefon uygulaması sonraya kaldı.
