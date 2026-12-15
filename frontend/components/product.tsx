@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
+import { products, store } from "../lib/catalog";
+import { money, type Product } from "../lib/shop";
+import { useShop } from "./context";
+import { Gallery, Photo } from "./gallery";
+
+type Props = { product: Product };
+
+function Favorite({ product }: Props) {
+  const { favorites, toggle } = useShop();
+  const active = favorites.includes(product.handle);
+  return <button className="icon favorite" aria-label={product.name + " " + product.color + " favori"}
+    aria-pressed={active} onClick={() => toggle(product.handle)}>
+    <Heart fill={active ? "currentColor" : "none"} />
+  </button>;
+}
+
+export function ProductCard({ product: p }: Props) {
+  const { open, filters } = useShop();
+  return <article className="card" data-handle={p.handle}>
+    <Link href={"/urun/" + p.handle}>
+      <Photo product={p} />
+      <div className="card-info">
+        <h3>{p.name}</h3>
+        <strong>{money(p.price)}</strong>
+        <p>{p.color} <span>·</span> {p.shape}</p>
+      </div>
+    </Link>
+    {p.family === "takim" && <span className="set-tag">Ayakkabı + Çanta</span>}
+    {filters.size && p.variants.some(v => v.size === filters.size && v.stock > 0) &&
+      <span className="in-stock">{filters.size} numara var</span>}
+    <Favorite product={p} />
+    <button className="quick" onClick={() => open({ type: "quick", product: p })}
+      aria-label={p.name + " " + p.color + " sepete ekle"}><Plus /><span>Sepete ekle</span></button>
+  </article>;
+}
+
+export function ProductOptions({ product: p, quick = false }: Props & { quick?: boolean }) {
+  const { filters, cart, open, update } = useShop();
+  const [size, select] = useState<number | null>(filters.size);
+  const legend = useRef<HTMLLegendElement>(null);
+  const [prompt, setPrompt] = useState(false);
+  const selected = p.variants.find(v => v.size === size);
+  const quantity = cart.find(row => row.variantId === selected?.id)?.quantity ?? 0;
+  const limit = selected && selected.stock > 0 && quantity >= selected.stock;
+  const soldOut = !!size && !selected?.stock;
+
+  const [belowFold, setBelowFold] = useState(false);
+  useEffect(() => {
+    const heading = legend.current;
+    if (quick || !heading) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setBelowFold(entry.boundingClientRect.top > (entry.rootBounds?.bottom ?? window.innerHeight));
+    }, { rootMargin: "0px 0px -175px 0px" });
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, [quick]);
+
+  function buy(single: boolean) {
+    if (!selected?.stock) {
+      setPrompt(true);
+      legend.current?.scrollIntoView({ block: "center" });
+      return;
+    }
+    if (single) { open({ type: "checkout", singleVariantId: selected.id }); return; }
+    if (!limit) update(selected.id, quantity + 1);
+    open({ type: "cart" });
+  }
+
+  return <div className="options">
+    {quick && <div className="mini"><Photo product={p} small />
+      <div><h3>{p.name}</h3><p>{p.color} · {money(p.price)}</p></div>
+    </div>}
+    {belowFold && <div className="mobile-option">
+      <span>Kargo dahil<strong>{money(store.shipping + p.price)}</strong></span>
+      <button className="primary" onClick={() => {
+        if (selected?.stock) buy(false);
+        else legend.current?.scrollIntoView({ block: "center" });
+      }}>
+        {limit ? "Sepeti gör" : selected?.stock ? size + " · Sepete ekle" : "Numara seç"}
+      </button>
+    </div>}
+    <fieldset>
+      <legend ref={legend}>Numara {size ? " · " + size : ""}</legend>
+      <div className="sizes">{p.variants.map(v =>
+        <button key={v.id} disabled={!v.stock} aria-pressed={size === v.size && v.stock > 0}
+          aria-label={v.stock ? String(v.size) : v.size + " tükendi"}
+          onClick={() => { select(v.size); setPrompt(false); }}>{v.size}</button>)}</div>
+    </fieldset>
+    <p className={prompt || soldOut ? "warning" : "hint"} role="status">
+      {soldOut ? size + " numara tükendi. Başka bir numara seçebilirsin."
+        : prompt ? "Devam etmek için numaranı seç."
+        : limit ? "Bu numaradaki tüm stok sepetinde."
+        : selected?.stock === 1 ? "Bu numarada son çift."
+        : selected ? selected.size + " numara seçildi" : "Üzeri çizili numaralar tükendi."}
+    </p>
+    <div className="fee"><Truck /> Kargo {money(store.shipping)}
+      <strong>Toplam {money(store.shipping + p.price)}</strong></div>
+    <div className="buy">
+      <button className="primary" onClick={() => buy(false)}><ShoppingBag />
+        {limit ? "Sepeti gör" : "Sepete ekle"}</button>
+      {!quick && <button className="outline" onClick={() => buy(true)}>Hemen al</button>}
+    </div>
+    {quick ? <Link className="under" href={"/urun/" + p.handle} onClick={() => open(null)}>Ürüne git</Link>
+      : <p className="hint">Hemen al ile yalnız bu çifti alırsın. Sepetindeki diğer ürünler saklı kalır.</p>}
+  </div>;
+}
+
+export function ProductPage({ product: p }: Props) {
+  const { filters } = useShop();
+  const colors = products.filter(q => q.family === p.family);
+  const related = products.filter(q => q.handle !== p.handle &&
+    q.occasions.some(o => p.occasions.includes(o)) &&
+    q.variants.some(v => (!filters.size || v.size === filters.size) && v.stock > 0)).slice(0, 4);
+  return <>
+    <Link className="back" href="/"><ArrowLeft /> Modellere dön</Link>
+    <div className="details">
+      <Gallery product={p} />
+      <section className="info">
+        <span className="eyebrow">{p.category} · {p.occasions.join(" / ")}</span>
+        <div className="row"><h1>{p.name}</h1><Favorite product={p} /></div>
+        <p className="detail-price">{money(p.price)}</p>
+        <p>{p.color} <span>·</span> {p.shape}</p>
+        {p.family === "takim" && <p className="bundle">Bir çift ayakkabı ve aynı renkte zincirli çanta birlikte.</p>}
+        {colors.length > 1 && <div className="colors" aria-label="Renk seçenekleri">
+          {colors.map(q => <Link key={q.handle} href={"/urun/" + q.handle}
+            aria-current={p.handle === q.handle ? "page" : undefined}>{q.color}</Link>)}
+        </div>}
+        <ProductOptions product={p} />
+      </section>
+    </div>
+    {!!related.length && <section className="related">
+      <h2>{filters.size ? filters.size + " numarada diğer modeller" : "Bunları da beğenebilirsin"}</h2>
+      <div className="grid">{related.map(product => <ProductCard key={product.handle} product={product} />)}</div>
+    </section>}
+  </>;
+}
