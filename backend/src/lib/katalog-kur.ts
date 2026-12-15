@@ -34,7 +34,7 @@ export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = K
   })
 
   const { result: [region] } = await createRegionsWorkflow(container).run({
-    input: { regions: [{ name: "Türkiye", currency_code: "try", countries: ["tr"], automatic_taxes: true, is_tax_inclusive: true, payment_providers: ["pp_system_default"] }] },
+    input: { regions: [{ name: "Türkiye", currency_code: "try", countries: ["tr"], automatic_taxes: true, is_tax_inclusive: true, payment_providers: ["pp_system_default", "pp_iyzico-sim_iyzico-sim", "pp_havale-sim_havale-sim"] }] },
   })
   await createTaxRegionsWorkflow(container).run({
     input: [{ country_code: "tr", provider_id: "tp_system", default_tax_rate: { name: "KDV (örnek)", code: "KDV", rate: KDV_ORANI } }],

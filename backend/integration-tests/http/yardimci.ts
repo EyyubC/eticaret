@@ -57,3 +57,34 @@ export async function tamamla(api: any, o: Ortam, cartId: string) {
 export const hata = async (p: Promise<any>) => {
   try { await p; return null } catch (e: any) { return { status: e.response?.status, data: e.response?.data } }
 }
+
+export const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+// Sepeti kargo seçilmiş ve ödeme oturumu açılmış hale getirir. Dönen `oturum.data` müşteriye gösterilecek bilgiyi taşır.
+export async function odemeyeHazirla(api: any, o: Ortam, cartId: string, provider: string) {
+  const { data: { shipping_options } } = await api.get(`/store/shipping-options?cart_id=${cartId}`, o.h)
+  await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: shipping_options[0].id }, o.h)
+  const { data: { payment_collection } } = await api.post(`/store/payment-collections`, { cart_id: cartId }, o.h)
+  const { data } = await api.post(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: provider }, o.h)
+  return data.payment_collection.payment_sessions.find((s: any) => s.provider_id === provider)
+}
+
+export async function siparisler(container: any, cartId: string) {
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: "order_cart", fields: ["order_id"], filters: { cart_id: cartId } })
+  return data.map((x: any) => x.order_id)
+}
+
+export async function siparis(container: any, id: string) {
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: [o] } = await query.graph({ entity: "order", fields: ["id", "status", "payment_status", "total", "payment_collections.payments.id", "payment_collections.payments.captures.id"], filters: { id } })
+  return o
+}
+
+// Bildirim Medusa'da kuyruktan ~5 sn gecikmeyle işlenir; koşul sağlanana kadar bekler.
+export async function bekleyin<T>(fn: () => Promise<T>, kosul: (x: T) => boolean, ms = 15000) {
+  const son = Date.now() + ms
+  let x = await fn()
+  while (!kosul(x) && Date.now() < son) { await bekle(500); x = await fn() }
+  return x
+}

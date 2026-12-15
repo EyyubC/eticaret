@@ -27,3 +27,4 @@ build
 .yerel.json
 !.env.template
 !.env.test
+sim/durum.json

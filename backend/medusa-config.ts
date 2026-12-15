@@ -2,9 +2,31 @@ import { loadEnv, defineConfig } from "@medusajs/framework/utils"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
+// Yerel ödeme benzetimi (sim/sim-banka.mjs). Gerçek iyzico/banka bağlantısı yok.
+const sim = {
+  baseUrl: process.env.SIM_BANK_URL || "http://localhost:9500",
+  webhookSecret: process.env.SIM_WEBHOOK_SECRET || "yalnizca-yerel-imza",
+}
+
+// REDIS_URL verilirse olay kuyruğu, iş akışı motoru ve kilitler Redis'e taşınır:
+// ödeme bildirimi sunucu yeniden başlasa da kaybolmaz, birden çok süreçte kilit ortak olur.
+// Verilmezse Medusa'nın bellek içi modülleri kullanılır (yalnız tek süreçli yerel deneme için).
+const redisUrl = process.env.REDIS_URL
+const redisModules = redisUrl
+  ? [
+      { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl } },
+      { resolve: "@medusajs/medusa/workflow-engine-redis", options: { redis: { redisUrl } } },
+      {
+        resolve: "@medusajs/medusa/locking",
+        options: { providers: [{ resolve: "@medusajs/medusa/locking-redis", id: "locking-redis", is_default: true, options: { redisUrl } }] },
+      },
+    ]
+  : []
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    redisUrl,
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
@@ -15,4 +37,17 @@ module.exports = defineConfig({
   },
   // Yönetici paneli bu aşamada kapalı; vitrin Store API ile çalışır.
   admin: { disable: true },
+  modules: [
+    {
+      resolve: "@medusajs/medusa/payment",
+      options: {
+        providers: [
+          { resolve: "./src/modules/iyzico-sim", id: "iyzico-sim", options: sim },
+          { resolve: "./src/modules/havale-sim", id: "havale-sim", options: { ...sim, deadlineMinutes: Number(process.env.HAVALE_SURE_DK || 1440) } },
+        ],
+      },
+    },
+    { resolve: "./src/modules/odeme-izleme" },
+    ...redisModules,
+  ],
 })

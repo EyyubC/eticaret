@@ -72,8 +72,43 @@ medusaIntegrationTestRunner({
         expect(s("BLK-SYH-39")).toMatchObject({ durum: "stok_yetersiz", adet: 2, mevcut: 1 })
         expect(s("SVR-KHV-40")).toMatchObject({ durum: "tukendi", mevcut: 0 })
         expect(s("TST-SYH-36")).toMatchObject({ durum: "fiyat_degisti", birim_fiyat: 1899, guncel_fiyat: 1699 })
+        expect(k.neden).toBe("satir_sorunu")
+        // Aynı satırda stok ve fiyat birlikte değişirse ikisi de görünür
+        await updateProductVariantsWorkflow(c).run({ input: { selector: { id: a.id }, update: { prices: [{ amount: 1399, currency_code: "try" }] } } })
+        const k2 = (await api.post(`/store/carts/${cart.id}/kontrol`, {}, o.h)).data
+        expect(k2.satirlar.find((x: any) => x.sku === "BLK-SYH-39")).toMatchObject({ durum: "stok_yetersiz", sorunlar: ["stok_yetersiz", "fiyat_degisti"], guncel_fiyat: 1399 })
         const { data } = await api.get(`/store/carts/${cart.id}`, o.h)
         expect(data.cart.items).toHaveLength(3)
+      })
+    })
+
+    describe("Kontrol uç durumları", () => {
+      it("boş sepet uygun değildir", async () => {
+        const cart = await sepetAc(api, o)
+        const k = (await api.post(`/store/carts/${cart.id}/kontrol`, {}, o.h)).data
+        expect(k).toMatchObject({ uygun: false, neden: "sepet_bos", satirlar: [] })
+      })
+
+      it("tamamlanmış sepet uygun değildir", async () => {
+        const v = await varyant(c, "BLK-SYH-41")
+        const cart = await sepetAc(api, o)
+        await ekle(api, o, cart.id, v.id)
+        expect((await tamamla(api, o, cart.id)).type).toBe("order")
+        const k = (await api.post(`/store/carts/${cart.id}/kontrol`, {}, o.h)).data
+        expect(k).toMatchObject({ uygun: false, neden: "sepet_tamamlandi", tamamlandi: true })
+      })
+
+      it("fiyatı kaldırılan ürün fiyat_yok olarak durdurulur", async () => {
+        const v = await varyant(c, "SVR-KHV-39")
+        const cart = await sepetAc(api, o)
+        await ekle(api, o, cart.id, v.id)
+        const pricing = c.resolve("pricing")
+        const query = c.resolve("query")
+        const { data: [pv] } = await query.graph({ entity: "product_variant", fields: ["price_set.id", "price_set.prices.id"], filters: { id: v.id } })
+        await pricing.removePrices(pv.price_set.prices.map((p: any) => p.id))
+        const k = (await api.post(`/store/carts/${cart.id}/kontrol`, {}, o.h)).data
+        expect(k.uygun).toBe(false)
+        expect(k.satirlar[0]).toMatchObject({ durum: "fiyat_yok", guncel_fiyat: null })
       })
     })
 
