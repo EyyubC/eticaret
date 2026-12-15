@@ -4,31 +4,50 @@ import { useEffect, useRef, useState } from "react";
 import { Heart, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { products, store } from "../lib/catalog";
+import { store } from "../lib/catalog";
+import { katalogGetir } from "../lib/backend";
+import type { Product } from "../lib/shop";
 import { all, categories, resolveCart, restore, setQuantity, type CartItem, type Filters } from "../lib/shop";
 import { ShopContext, useShop, type Panel } from "./context";
 import { FilterPanel } from "./catalog";
 import { ProductOptions } from "./product";
 import { CartPanel, CheckoutPanel } from "./cart";
 
-const storageKey = "walk-women:preview:v1";
+const storageKey = "walk-women:magaza:v1";
 
 export function Storefront({ children }: { children: React.ReactNode }) {
   const [filters, setFilters] = useState(all);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [catalog, setCatalog] = useState<"loading" | "ready" | "error">("loading");
+  const [catalogError, setCatalogError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [panel, open] = useState<Panel>(null);
   const pathname = usePathname();
 
+  // Ürünler, fiyatlar ve stoklar yerel backend'den gelir.
+  function reload() {
+    katalogGetir().then(list => {
+      setProducts(list);
+      setCatalog("ready");
+      setCatalogError("");
+    }).catch((e: Error) => {
+      setCatalogError(e.message);
+      setCatalog(c => c === "ready" ? c : "error");
+    });
+  }
+  useEffect(reload, []);
+
   useEffect(() => {
+    if (catalog !== "ready" || loaded) return;
     try {
       const saved = restore(products, localStorage.getItem(storageKey) || "{}");
       setFavorites(saved.favorites);
       setCart(saved.cart);
     } catch { /* Private browsing can disable storage. */ }
     setLoaded(true);
-  }, []);
+  }, [catalog, products, loaded]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -54,13 +73,23 @@ export function Storefront({ children }: { children: React.ReactNode }) {
 
   return <ShopContext.Provider value={{
     filters, change, favorites, toggle, cart, lines: resolveCart(products, cart), update, open,
+    products, catalog, catalogError, reload, clearCart: () => setCart([]),
   }}>
     <a className="skip" href="#icerik">İçeriğe geç</a>
     <Header />
-    <main className="wrap" id="icerik">{children}</main>
+    <main className="wrap" id="icerik">
+      {catalog === "ready" ? children : <div role="status" className="empty">
+        <h2>{catalog === "loading" ? "Modeller yükleniyor" : "Mağaza sunucusuna ulaşılamadı"}</h2>
+        {catalog === "error" && <>
+          <p>{catalogError}</p>
+          <p>Mağaza.cmd penceresinin açık olduğundan emin olup yeniden dene.</p>
+          <button className="primary" onClick={reload}>Yeniden dene</button>
+        </>}
+      </div>}
+    </main>
     <footer className="wrap">
       <span className="logo">{store.brand}</span>
-      <span>Üye olmadan alışveriş · Kart veya havale / EFT · Bu önizlemede sipariş alınmaz.</span>
+      <span>Üye olmadan alışveriş · Kart veya havale / EFT · Yerel deneme: ödemeler deneme bankasında yapılır.</span>
     </footer>
     {panel && <Drawer key={panel.type} panel={panel} />}
   </ShopContext.Provider>;
@@ -82,7 +111,7 @@ function Header() {
   useEffect(() => { setSearching(false); }, [path]);
 
   return <header>
-    <div className="announcement">Yerel önizleme <span>·</span> Fiyat ve stoklar örnektir</div>
+    <div className="announcement">Yerel deneme <span>·</span> Fiyat ve stoklar örnektir</div>
     <div className="wrap mast">
       <Link className="logo" href="/" onClick={() => change(all)} aria-label="Ana sayfa">{store.brand}</Link>
       <nav aria-label="Kategoriler">

@@ -2,13 +2,12 @@
 
 import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
-import { products } from "../lib/catalog";
 import { all, filterProducts, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
 import { ProductCard } from "./product";
 
 export function Catalog() {
-  const { filters: f, favorites, change, open } = useShop();
+  const { filters: f, favorites, change, open, products } = useShop();
   const matches = filterProducts(products, f, favorites);
   const extra = Number(!!f.color) + Number(!!f.shape);
   const title = f.favoritesOnly ? "Favorilerim" : f.search ? "Arama sonuçları" :
@@ -68,7 +67,7 @@ export function Catalog() {
 }
 
 export function FilterPanel() {
-  const { filters, change, favorites, open } = useShop();
+  const { filters, change, favorites, open, products } = useShop();
   const [color, setColor] = useState(filters.color);
   const [shape, setShape] = useState(filters.shape);
   const count = filterProducts(products, { ...filters, color, shape }, favorites).length;

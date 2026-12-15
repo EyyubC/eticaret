@@ -43,14 +43,14 @@ export const SECKILER = [
   { handle: "davet", ad: "Davet" },
 ] as const
 
-export const KATEGORILER: Record<Kategori, string> = { klasik: "Klasik", stiletto: "Stiletto", takim: "Çantalı takım" }
+export const KATEGORILER: Record<Kategori, string> = { klasik: "Klasik", stiletto: "Stiletto", takim: "Çantalı takımlar" }
 
 const kart = (k: Omit<Kart, "numaralar"> & { numaralar?: string[] }): Kart => ({ numaralar: NUMARALAR, ...k })
 
 export const KARTLAR: Kart[] = [
-  kart({ handle: "blok-krem", ad: "Blok Topuklu Ayakkabı", kod: "BLK", model: "blok", kategori: "klasik", renk: R.krem, fiyat: 1499,
+  kart({ handle: "blok-krem", ad: "Klasik Blok Topuklu", kod: "BLK", model: "blok", kategori: "klasik", renk: R.krem, fiyat: 1499,
     seckiler: ["gunluk", "ofis"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi" } }),
-  kart({ handle: "blok-siyah", ad: "Blok Topuklu Ayakkabı", kod: "BLK", model: "blok", kategori: "klasik", renk: R.siyah, fiyat: 1499,
+  kart({ handle: "blok-siyah", ad: "Klasik Blok Topuklu", kod: "BLK", model: "blok", kategori: "klasik", renk: R.siyah, fiyat: 1499,
     seckiler: ["gunluk", "ofis"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi" } }),
   kart({ handle: "kalp-krem", ad: "Kalp Tokalı Stiletto", kod: "KLP", model: "kalp", kategori: "stiletto", renk: R.krem, fiyat: 1799,
     seckiler: ["davet", "ofis"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
@@ -58,13 +58,13 @@ export const KARTLAR: Kart[] = [
     seckiler: ["davet", "ofis"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
   kart({ handle: "sivri-kahve", ad: "Sivri Burun Stiletto", kod: "SVR", model: "sivri", kategori: "stiletto", renk: R.kahve, fiyat: 1799,
     seckiler: ["ofis", "davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
-  kart({ handle: "tas-tokali-siyah", ad: "Taş Tokalı Stiletto", kod: "TST", model: "tas-tokali", kategori: "stiletto", renk: R.siyah, fiyat: 1899,
+  kart({ handle: "tas-tokali-siyah", ad: "Taş Tokalı Topuklu", kod: "TST", model: "tas-tokali", kategori: "stiletto", renk: R.siyah, fiyat: 1899,
     seckiler: ["davet"], metadata: { topuk_tipi: "geometrik", ...bos, icerik: "ayakkabi" } }),
-  kart({ handle: "sampanya-takim", ad: "Ayakkabı ve Çanta Takımı", kod: "TKM", model: "takim", kategori: "takim", renk: R.sampanya, fiyat: 2999,
+  kart({ handle: "sampanya-takim", ad: "Şampanya Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.sampanya, fiyat: 2999,
     seckiler: ["davet"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi+canta" } }),
-  kart({ handle: "gumus-takim", ad: "Ayakkabı ve Çanta Takımı", kod: "TKM", model: "takim", kategori: "takim", renk: R.gumus, fiyat: 2999,
+  kart({ handle: "gumus-takim", ad: "Gümüş Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.gumus, fiyat: 2999,
     seckiler: ["davet"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi+canta" } }),
-  kart({ handle: "antrasit-takim", ad: "Ayakkabı ve Çanta Takımı", kod: "TKM", model: "takim", kategori: "takim", renk: R.antrasit, fiyat: 2999,
+  kart({ handle: "antrasit-takim", ad: "Antrasit Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.antrasit, fiyat: 2999,
     seckiler: ["davet"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi+canta" } }),
 ]
 

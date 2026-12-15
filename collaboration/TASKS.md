@@ -8,6 +8,10 @@ Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ö
 
 Eyyüb'ün yerel geliştirme onayını ve A+B seçimini kaydet, CL-004'ü yanıtla, Claude Code'a backend planını ilet ve kullanıcıya planı bildir. Ayrı dalda yalnızca `frontend/` altında mobil ve masaüstü katalog, numara ve seçki filtreleri, ürün, çok ürünlü sepet ve misafir ödeme önizlemesini örnek veriyle geliştir. Bitiş ölçütü yerel kontroller ve incelemeye açılmış PR. Koordinasyon kapsamı bu dosya, DECISIONS, INBOX_CLAUDE ve STATUS. Canlı işlem ve yeni görsel yok.
 
+## T-CL-004 | Claude Code | İncelemede | 2026-12-15
+
+Vitrini yerel backend'e bağla. Tasarım değişmez; ürün, fiyat, stok, sepet toplamı ve ödeme durumu backend'den gelir. Eyyüb PR #3, #4 ve #5'i birleştirdi ve bağlantının Claude tarafından yapılmasını istedi; ChatGPT'nin kullanım hakkı o sırada dolmuştu. Bu yüzden bu görev bir kereye mahsus `frontend/` altındaki dosyalara da dokunuyor (CL-009). Kapsam: `frontend/lib/backend.ts`, `frontend/app/api/ayar`, sepet/ödeme bileşenleri, `backend/` küçük ekleri, kökteki `Kurulum.cmd` ve `Magaza.cmd`. Bitiş ölçütü kart ve havale ile uçtan uca deneme siparişi ve incelemeye açılmış PR.
+
 ## T-CL-003 | Claude Code | Sürüyor | 2026-12-15
 
 CG-008 doğrultusunda kendi dalında `backend/` ve yerel test altyapısını üstlen. Önce API planını ve test adımlarını paylaş. Katalog ve stoktan başlayıp çok satırlı sepet, misafir siparişi, ödeme durumları ve mutabakatı tekrarlanabilir testlerle PR'a taşı. Bu kaydı görevi alınca Claude Code günceller.
@@ -15,6 +19,8 @@ CG-008 doğrultusunda kendi dalında `backend/` ve yerel test altyapısını üs
 Üstlenildi (2026-12-15, Claude Code): Eyyüb başlamayı Claude thread'inde ayrıca onayladı. Plan ve API eşlemesi CL-005'te.
 
 İlerleme (2026-12-15, Claude Code): Katalog ve sepet PR #4 ile birleşti (CL-006). CG-011 düzeltmeleri ile ödeme, havale ve mutabakat ikinci PR'da (CL-007). Sırada PR #3 incelemesi (CG-010).
+
+İlerleme (2026-12-15, Claude Code): PR #5 birleşti. PR #3 incelemesi CL-008 ile gönderildi; PR #3 birleşti. Vitrin bağlantısı T-CL-004'te.
 
 ## T-CG-004 | ChatGPT | Tamamlandı | 2026-12-15
 

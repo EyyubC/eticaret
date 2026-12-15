@@ -11,6 +11,11 @@ export type Panel =
   | null;
 
 type StoreState = {
+  products: Product[];
+  catalog: "loading" | "ready" | "error";
+  catalogError: string;
+  reload: () => void;
+  clearCart: () => void;
   filters: Filters;
   change: (patch: Partial<Filters>) => void;
   favorites: string[];

@@ -1,6 +1,8 @@
 # Walk Women · Yerel vitrin
 
-Bu sürüm Next.js ile çalışır. Uygulama yerel örnek veriler kullanır. Sipariş oluşturmaz, ödeme almaz ve canlı stoklara bağlanmaz.
+Bu sürüm Next.js ile çalışır. Ürün, fiyat, stok, sepet toplamı ve ödeme durumu yerel backend'den (Medusa, `../backend`) gelir. Ödeme deneme bankasında yapılır; gerçek ödeme, canlı stok veya dış bağlantı yoktur.
+
+Windows'ta en kolay yol kök klasördeki `Kurulum.cmd` (bir kez) ve `Magaza.cmd` dosyalarıdır. Ayrıntı: [../BASLA.md](../BASLA.md).
 
 ## Çalıştırma
 
@@ -20,7 +22,15 @@ npm.cmd run dev
 3. Bir başka üründen Hemen al'ı deneyin. Yalnız seçilen çift için kart veya havale bekleme ekranına ilerleyin. Kapatınca önceki sepet korunur. Teslimat adresi sabittir. Kart bilgisi, adres veya telefon istenmez.
 4. Telefon genişliğinde fotoğrafları kaydırın veya küçük görsellere dokunun. Masaüstünde resim kontrollerine odaklanıp ok tuşlarını deneyin.
 
-## Veri ve kapsam
+## Backend bağlantısı
+
+- `lib/backend.ts` Store API istemcisidir. Katalog yanıtını `Product` tipine çevirir; TL → kuruş dönüşümü yalnız burada yapılır. Backend'e fiyat gönderilmez, yalnız varyant kimliği ve adet gider.
+- `app/api/ayar` yayın anahtarı ve bölgeyi `../backend/.yerel.json` dosyasından verir. İstenirse `MEDUSA_URL`, `MEDUSA_PUBLISHABLE_KEY`, `MEDUSA_REGION_ID` ortam değişkenleri kullanılır.
+- Sepet tarayıcıda tutulur (`walk-women:magaza:v1`). Ödeme paneli açılınca o satırlarla yeni bir backend sepeti açılır, `/kontrol` ile stok ve fiyat denetlenir. Hemen al da böylece ayrı sepettir.
+- Kartta deneme bankasının sayfası yeni sekmede açılır. Havalede sipariş "ödeme bekleniyor" olarak oluşur. Durum `odeme-durumu` ucundan izlenir; onaylanınca sepet boşalır (Hemen al'da ana sepet kalır).
+- Backend kapalıysa vitrin "Mağaza sunucusuna ulaşılamadı" der; örnek veriye düşmez.
+
+## Veri ve kapsam (önizleme notları)
 
 - `lib/catalog.ts` dokuz ürün kartını tanımlar. Altı ayakkabı kartının her biri dört, üç takım kartının her biri yedi fotoğraf içerir. Orijinaller `public/urunler/<handle>/` altında. Renkler ayrı kalıcı adreslerle aynı aileden birbirine bağlanır.
 - Marka, model ve renk adları, seçkiler, 35–41 numaralar, stok, fiyat, 49 TL kargo ve teslimat örnektir. Ürünlerde topuk yüksekliği, malzeme veya kalıp ölçüsü varsayılmadı.
