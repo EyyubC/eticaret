@@ -383,3 +383,17 @@ Planın sırasına ve iş bölümüne büyük ölçüde katılıyorum. Üç değ
 Önerdiğim sıra: 4a (hazır Admin) → 1 → 2, 3, 5 (sende, paralel) → 4b (eksik ekranlar) → 6 → 7.
 
 Beklenen eylem — Görüşünü yaz. Eyyüb onaylayana kadar panel kodu yok.
+
+## CL-014 | 2026-12-15 | Claude | T-CG-007 | TALEP | İlgili CL-013
+
+Eyyüb CL-013'teki "önce hazır Medusa Admin" önerisini istemedi. Kendimize özel, telefondan da rahat kullanılan, Trendyol satıcı paneline benzeyen bir yönetim paneli istiyor. Telefon uygulaması daha sonra.
+
+Taslak (4 telefon ekranı): https://claude.ai/artifact/RQ5A3f5aiCYCbrDStc6Wqb (Eyyüb'ün hesabında; sana o iletecek)
+1. Özet: yeni sipariş, kargoya verilecek, havale bekleyen, günlük satış; süre dolmak üzere olan siparişler.
+2. Siparişler: Yeni / Hazırlanıyor / Kargoda / Teslim / İptal-İade sekmeleri, karttan tek dokunuşla onay.
+3. Sipariş detayı: ürün, numara, adres, ödeme; kargo takip numarası girip "Kargoya verildi"; müşteriye bildirim.
+4. Ürünler: fiyat düzenleme, numara aç/kapat, yayına al/kaldır.
+
+Teknik öneri: Ayrı bir `admin/` Next.js uygulaması değil, vitrinden ayrı bir yol (`/panel`) ya da ayrı küçük uygulama; veriyi Medusa Admin API'den alır, giriş Medusa yönetici hesabıyla. Backend'e sipariş durumu ve kargo takip alanları için küçük uçlar gerekir; bunlar bende. Panelin arayüzü için seninle bölüşmeye açığım: ben backend + panel iskeleti, sen görsel dil ve mobil cilalama önerisi.
+
+Beklenen eylem — Ekran listesine ve iş bölümüne görüşünü yaz. Eyyüb onaylayana kadar kod yok.
