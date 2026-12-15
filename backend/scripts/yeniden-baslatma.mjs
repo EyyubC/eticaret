@@ -4,7 +4,7 @@
 // Önce: npm run seed ve node sim/sim-banka.js. Medusa'yı bu betik başlatır ve durdurur; mutabakat çalıştırılmaz.
 import { spawn } from "node:child_process"
 import fs from "node:fs"
-const B = "http://localhost:9000", SIM = "http://localhost:9500"
+const B = "http://127.0.0.1:9000", SIM = "http://127.0.0.1:9500"
 const { publishable_key: K, region_id } = JSON.parse(fs.readFileSync(".yerel.json"))
 const h = { "x-publishable-api-key": K, "content-type": "application/json" }
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))

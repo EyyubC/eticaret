@@ -13,7 +13,7 @@ import type OdemeIzlemeService from "../modules/odeme-izleme/service"
 
 const KART = "pp_iyzico-sim_iyzico-sim"
 const HAVALE = "pp_havale-sim_havale-sim"
-const simUrl = () => process.env.SIM_BANK_URL || "http://localhost:9500"
+const simUrl = () => process.env.SIM_BANK_URL || "http://127.0.0.1:9500"
 
 export type MutabakatSecenek = { simdi?: Date; bekleme_ms?: number }
 export type MutabakatRaporu = {

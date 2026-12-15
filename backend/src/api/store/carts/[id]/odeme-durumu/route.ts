@@ -10,7 +10,7 @@ import { ODEME_IZLEME } from "../../../../../modules/odeme-izleme"
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const izleme: any = req.scope.resolve(ODEME_IZLEME)
-  const sim = process.env.SIM_BANK_URL || "http://localhost:9500"
+  const sim = process.env.SIM_BANK_URL || "http://127.0.0.1:9500"
   const sepetId = req.params.id
 
   const { data: [cart] } = await query.graph({
@@ -46,7 +46,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const acikInceleme = kayitlar.filter((k: any) => k.durum === "acik")
   const iadeEdildi = kayitlar.some((k: any) => k.tur === "siparise_donmeyen_tahsilat_iade")
   const havaleBilgisi = saglayici === "havale"
-    ? { alici: d.receiver, iban: d.iban, tutar: Number(d.amount), referans: d.reference, son_odeme: d.deadline }
+    ? { alici: d.receiver, iban: d.iban, tutar: Number(d.amount), referans: d.reference, son_odeme: d.deadline, deneme_sayfasi: d.pageUrl ?? null }
     : undefined
 
   let durum: string

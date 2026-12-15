@@ -4,6 +4,8 @@ Medusa 2.24 + PostgreSQL. Bu aşama yalnızca yerel geliştirme ve test verisi i
 
 ## Çalıştırma
 
+Windows'ta en kolay yol kök klasördeki `Kurulum.cmd` ve `Magaza.cmd` dosyalarıdır ([../BASLA.md](../BASLA.md)). `Kurulum.cmd`, `scripts/kurulum.mjs` ile `.env` dosyasını yazar, veritabanını açar, tabloları kurar ve kataloğu yükler.
+
 Gerekenler:
 
 - Node 20 veya üstü.
@@ -25,6 +27,7 @@ npm run ornekler    → isteğe bağlı: ornekler/ altına örnek yanıtlar
 npm test            → entegrasyon testleri (her dosya kendi geçici veritabanını kurar)
 ```
 
+- **Deneme bankası sayfaları:** Kart oturumundaki `paymentPageUrl` (`/cf/page/<token>`) tarayıcıda "Ödemeyi onayla / Reddet" sayfasıdır. Havalede `odeme-durumu` yanıtındaki `havale.deneme_sayfasi` (`/havale/page/<referans>`) "Havaleyi gönder" sayfasıdır. İkisi de bildirimi imzalı gönderir.
 - **Erişim:** API ve benzetim bankası yalnız bu bilgisayarın geri döngü adresini (`127.0.0.1`) dinler; ağdaki başka cihazlardan erişilemez. Gerçek ödeme, canlı stok ve dış bağlantı yoktur.
 - **Yayın anahtarı:** Vitrin her istekte `x-publishable-api-key: <.yerel.json içindeki publishable_key>` başlığını gönderir.
 - **CORS:** `http://localhost:3000` ve `http://127.0.0.1:3000` için açık.

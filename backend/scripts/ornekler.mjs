@@ -1,7 +1,7 @@
 // Çalışan yerel backend'den vitrin için örnek yanıtlar üretir: node scripts/ornekler.mjs
 // Önce: npm run seed (boş veritabanı), npm run sim ve npm start. Sepet ve sipariş oluşturur; yalnız yerel test verisi.
 import fs from "node:fs"
-const B = "http://localhost:9000"
+const B = "http://127.0.0.1:9000"
 const { publishable_key: K, region_id } = JSON.parse(fs.readFileSync(".yerel.json"))
 const h = { "x-publishable-api-key": K, "content-type": "application/json" }
 const get = async (p) => (await fetch(B + p, { headers: h })).json()

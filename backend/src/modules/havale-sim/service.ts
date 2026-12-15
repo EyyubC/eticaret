@@ -28,7 +28,7 @@ class HavaleSimProvider extends AbstractPaymentProvider<Options> {
     return {
       id: r.reference,
       status: PaymentSessionStatus.PENDING,
-      data: { session_id: sessionId, reference: r.reference, iban: r.iban, receiver: r.receiver, amount: String(input.amount), deadline },
+      data: { session_id: sessionId, reference: r.reference, iban: r.iban, receiver: r.receiver, amount: String(input.amount), deadline, pageUrl: r.pageUrl },
     }
   }
 

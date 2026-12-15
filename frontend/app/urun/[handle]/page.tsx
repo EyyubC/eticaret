@@ -1,24 +1,9 @@
-import { notFound } from "next/navigation";
-import { ProductPage } from "../../../components/product";
-import { products } from "../../../lib/catalog";
+import { ProductRoute } from "../../../components/product";
 
 type Props = { params: Promise<{ handle: string }> };
 
-export function generateStaticParams() {
-  return products.map(({ handle }) => ({ handle }));
-}
-
-async function getProduct({ params }: Props) {
+// Ürün bilgisi tarayıcıda yerel backend'den yüklenir (components/storefront.tsx).
+export default async function Product({ params }: Props) {
   const { handle } = await params;
-  return products.find(p => p.handle === handle) ?? notFound();
-}
-
-export async function generateMetadata(props: Props) {
-  const product = await getProduct(props);
-  return { title: product.name + " · " + product.color };
-}
-
-export default async function Product(props: Props) {
-  const product = await getProduct(props);
-  return <ProductPage key={product.handle} product={product} />;
+  return <ProductRoute handle={handle} />;
 }

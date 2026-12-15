@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
-import { products, store } from "../lib/catalog";
+import { store } from "../lib/catalog";
 import { money, type Product } from "../lib/shop";
 import { useShop } from "./context";
 import { Gallery, Photo } from "./gallery";
@@ -110,8 +110,22 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
   </div>;
 }
 
+// Ürün adresi: ürün backend'den yüklendikten sonra handle ile bulunur.
+export function ProductRoute({ handle }: { handle: string }) {
+  const { products } = useShop();
+  const product = products.find(p => p.handle === handle);
+  useEffect(() => {
+    if (product) document.title = product.name + " · " + product.color + " · " + store.brand;
+  }, [product]);
+  if (!product) return <div role="status" className="empty">
+    <h2>Bu model bulunamadı</h2>
+    <Link className="primary" href="/">Modellere dön</Link>
+  </div>;
+  return <ProductPage key={product.handle} product={product} />;
+}
+
 export function ProductPage({ product: p }: Props) {
-  const { filters } = useShop();
+  const { filters, products } = useShop();
   const colors = products.filter(q => q.family === p.family);
   const related = products.filter(q => q.handle !== p.handle &&
     q.occasions.some(o => p.occasions.includes(o)) &&

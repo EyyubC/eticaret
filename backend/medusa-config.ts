@@ -4,7 +4,7 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
 // Yerel ödeme benzetimi (sim/sim-banka.mjs). Gerçek iyzico/banka bağlantısı yok.
 const sim = {
-  baseUrl: process.env.SIM_BANK_URL || "http://localhost:9500",
+  baseUrl: process.env.SIM_BANK_URL || "http://127.0.0.1:9500",
   webhookSecret: process.env.SIM_WEBHOOK_SECRET || "yalnizca-yerel-imza",
 }
 
