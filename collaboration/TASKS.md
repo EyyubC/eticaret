@@ -14,7 +14,7 @@ CG-008 doğrultusunda kendi dalında `backend/` ve yerel test altyapısını üs
 
 Üstlenildi (2026-12-15, Claude Code): Eyyüb başlamayı Claude thread'inde ayrıca onayladı. Plan ve API eşlemesi CL-005'te.
 
-İlerleme (2026-12-15, Claude Code): Katalog ve sepet PR'ı açıldı (CL-006). Sırada ödeme, havale ve mutabakat PR'ı var.
+İlerleme (2026-12-15, Claude Code): Katalog ve sepet PR #4 ile birleşti (CL-006). CG-011 düzeltmeleri ile ödeme, havale ve mutabakat ikinci PR'da (CL-007). Sırada PR #3 incelemesi (CG-010).
 
 ## T-CG-004 | ChatGPT | Tamamlandı | 2026-12-15
 

@@ -8,6 +8,9 @@ import { ContainerRegistrationKeys, MedusaError, QueryContext, getVariantAvailab
 //   stok_yetersiz : istenen adet yok, `mevcut` kadar var
 //   tukendi       : hiç stok yok
 //   fiyat_degisti : sepetteki birim fiyat güncel fiyattan farklı (`guncel_fiyat`)
+//   fiyat_yok     : güncel fiyat bulunamadı (ödeme öncesi durdurulmalı)
+// Bir satırda birden çok sorun olabilir: hepsi `sorunlar` içinde, en önemlisi `durum` alanında.
+// `uygun` yalnız sepet boş değilse, tamamlanmamışsa ve her satır `ok` ise true'dur; değilse `neden` doldurulur.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
   const { data: [cart] } = await query.graph({
@@ -40,15 +43,19 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const takip = i.variant?.manage_inventory !== false
     const mevcut = takip ? (availability[i.variant_id]?.availability ?? 0) : null
     const fiyat = guncel[i.variant_id]
-    let durum = "ok"
-    if (mevcut !== null && mevcut <= 0) durum = "tukendi"
-    else if (mevcut !== null && istenen[i.variant_id] > mevcut) durum = "stok_yetersiz"
-    else if (fiyat != null && Number(fiyat) !== Number(i.unit_price)) durum = "fiyat_degisti"
+    const sorunlar: string[] = []
+    if (mevcut !== null && mevcut <= 0) sorunlar.push("tukendi")
+    else if (mevcut !== null && istenen[i.variant_id] > mevcut) sorunlar.push("stok_yetersiz")
+    if (fiyat == null) sorunlar.push("fiyat_yok")
+    else if (Number(fiyat) !== Number(i.unit_price)) sorunlar.push("fiyat_degisti")
+    const durum = sorunlar[0] ?? "ok"
     return {
       satir_id: i.id, variant_id: i.variant_id, sku: i.variant_sku, ad: i.title,
-      adet: Number(i.quantity), mevcut, birim_fiyat: Number(i.unit_price), guncel_fiyat: fiyat, durum,
+      adet: Number(i.quantity), mevcut, birim_fiyat: Number(i.unit_price), guncel_fiyat: fiyat, durum, sorunlar,
     }
   })
 
-  res.json({ sepet_id: cart.id, tamamlandi: !!cart.completed_at, uygun: satirlar.every((s) => s.durum === "ok"), satirlar })
+  const tamamlandi = !!cart.completed_at
+  const neden = tamamlandi ? "sepet_tamamlandi" : !satirlar.length ? "sepet_bos" : satirlar.some((x) => x.durum !== "ok") ? "satir_sorunu" : null
+  res.json({ sepet_id: cart.id, tamamlandi, uygun: neden === null, neden, satirlar })
 }

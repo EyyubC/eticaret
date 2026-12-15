@@ -12,7 +12,7 @@ const post = async (u, b = {}, hh = h) => (await fetch(u, { method: "POST", head
 const get = async (u) => (await fetch(u, { headers: h })).json()
 let medusa
 const baslat = async () => {
-  medusa = spawn("npx", ["medusa", "start"], { env: { ...process.env, MEDUSA_DISABLE_TELEMETRY: "true" }, stdio: ["ignore", fs.openSync("/tmp/yeniden-baslatma.log", "a"), fs.openSync("/tmp/yeniden-baslatma.log", "a")], detached: true })
+  medusa = spawn("npx", ["medusa", "start", "--host", "127.0.0.1"], { env: { ...process.env, MEDUSA_DISABLE_TELEMETRY: "true" }, stdio: ["ignore", fs.openSync("/tmp/yeniden-baslatma.log", "a"), fs.openSync("/tmp/yeniden-baslatma.log", "a")], detached: true })
   for (let i = 0; i < 90; i++) { try { if ((await fetch(B + "/health")).ok) return } catch {} await bekle(1000) }
   throw new Error("Medusa açılmadı")
 }

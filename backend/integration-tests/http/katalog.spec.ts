@@ -24,7 +24,7 @@ medusaIntegrationTestRunner({
         const kalp = data.urunler.find((u: any) => u.handle === "kalp-siyah")
         expect(kalp).toMatchObject({
           kart_handle: "kalp-siyah", model: "kalp", kategori: "stiletto", renk: { ad: "Siyah", slug: "siyah" },
-          seckiler: expect.arrayContaining(["davet", "ofis"]), topuk_tipi: "kalp", topuk_cm: null, malzeme: null, icerik: "ayakkabi",
+          seckiler: expect.arrayContaining(["davet", "ofis"]), topuk_tipi: "ince", topuk_cm: null, malzeme: null, icerik: "ayakkabi",
           fiyat: { en_az: 1799, en_cok: 1799, para_birimi: "try", kdv_dahil: true },
           diger_renkler: [{ handle: "kalp-krem", renk: { ad: "Krem", slug: "krem" } }],
         })
@@ -45,6 +45,9 @@ medusaIntegrationTestRunner({
         expect(await g("renk=siyah")).toEqual(["blok-siyah", "kalp-siyah", "tas-tokali-siyah"])
         expect(await g("renk=krem&numara=35")).toEqual(["blok-krem", "kalp-krem"])
         expect(await g("renk=krem&numara=35&stokta=1")).toEqual(["kalp-krem"])
+        expect(await g("topuk_tipi=blok")).toEqual(["antrasit-takim", "blok-krem", "blok-siyah", "gumus-takim", "sampanya-takim"])
+        expect(await g("topuk_tipi=ince")).toEqual(["kalp-krem", "kalp-siyah", "sivri-kahve"])
+        expect(await g("topuk_tipi=geometrik")).toEqual(["tas-tokali-siyah"])
       })
 
       it("kart adresiyle tek ürün, diğer renkleriyle", async () => {

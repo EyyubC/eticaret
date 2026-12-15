@@ -120,7 +120,7 @@ function simBankaKur({ port = 9500, secret = "yalnizca-yerel-imza", medusaUrl = 
   return {
     server, ayar,
     durum: () => db,
-    dinle: () => new Promise((ok) => server.listen(port, () => ok())),
+    dinle: () => new Promise((ok) => server.listen(port, "127.0.0.1", () => ok())), // yalnız bu bilgisayar
     kapat: () => new Promise((ok) => server.close(() => ok())),
   }
 }

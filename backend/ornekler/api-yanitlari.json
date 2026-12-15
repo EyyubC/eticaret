@@ -2,10 +2,10 @@
   "GET /store/katalog?secki=ofis&numara=38&stokta=1 (ilk kart tam, diğerleri kısaltıldı)": {
     "urunler": [
       {
-        "id": "prod_01M9WX55KM358CVVD92FM0K0X2",
+        "id": "prod_01M9WYE4S91PHWX1AJ1P9TQ5ES",
         "handle": "kalp-siyah",
         "kart_handle": "kalp-siyah",
-        "ad": "Kalp Topuklu Stiletto",
+        "ad": "Kalp Tokalı Stiletto",
         "aciklama": null,
         "gorsel": null,
         "model": "kalp",
@@ -25,7 +25,7 @@
           "ofis",
           "davet"
         ],
-        "topuk_tipi": "kalp",
+        "topuk_tipi": "ince",
         "topuk_cm": null,
         "kalip": null,
         "malzeme": null,
@@ -47,7 +47,7 @@
         ],
         "varyantlar": [
           {
-            "id": "variant_01M9WX55QWKP8ECAW90E3AXWQE",
+            "id": "variant_01M9WYE4XDXDQT35A2Y09F4086",
             "sku": "KLP-SYH-35",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -58,7 +58,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QW9FD052AJN99DE6WJ",
+            "id": "variant_01M9WYE4XDRMD3VB1V5V24W6SD",
             "sku": "KLP-SYH-36",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -69,7 +69,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QWFAQY797NHNJQM8DH",
+            "id": "variant_01M9WYE4XDCVWVXXKY956WG7H1",
             "sku": "KLP-SYH-37",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -80,7 +80,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QWY47BHTXP9G2XKF0B",
+            "id": "variant_01M9WYE4XDEH5TWSCSTTRPRV53",
             "sku": "KLP-SYH-38",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -91,7 +91,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QWX85NPZ8GZP3H7E37",
+            "id": "variant_01M9WYE4XDFK9PMXYJKHNSNC05",
             "sku": "KLP-SYH-39",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -102,7 +102,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QX21KSQERFAMWK1D2H",
+            "id": "variant_01M9WYE4XDCR3TXRHVDKEQ0TT3",
             "sku": "KLP-SYH-40",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -113,7 +113,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QX2F40QS9CXGQ48ZFS",
+            "id": "variant_01M9WYE4XDKFEV8T8EKYAEYAC3",
             "sku": "KLP-SYH-41",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -135,7 +135,117 @@
         ]
       },
       {
-        "id": "prod_01M9WX55KMAF6W1V3F21BQZ479",
+        "id": "prod_01M9WYE4S95Y97MFG6G01KBBC5",
+        "handle": "blok-siyah",
+        "kart_handle": "blok-siyah",
+        "ad": "Blok Topuklu Ayakkabı",
+        "aciklama": null,
+        "gorsel": null,
+        "model": "blok",
+        "kategori": "klasik",
+        "kategori_ad": "Klasik",
+        "renk": {
+          "ad": "Siyah",
+          "slug": "siyah"
+        },
+        "renkler": [
+          {
+            "ad": "Siyah",
+            "slug": "siyah"
+          }
+        ],
+        "seckiler": [
+          "gunluk",
+          "ofis"
+        ],
+        "topuk_tipi": "blok",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
+        "fiyat": {
+          "en_az": 1499,
+          "en_cok": 1499,
+          "para_birimi": "try",
+          "kdv_dahil": true
+        },
+        "stokta_numaralar": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "varyantlar": "(7 varyant)",
+        "diger_renkler": [
+          {
+            "handle": "blok-krem",
+            "renk": {
+              "ad": "Krem",
+              "slug": "krem"
+            }
+          }
+        ]
+      },
+      {
+        "id": "prod_01M9WYE4S9A2XSEJHEAAF1K7YV",
+        "handle": "kalp-krem",
+        "kart_handle": "kalp-krem",
+        "ad": "Kalp Tokalı Stiletto",
+        "aciklama": null,
+        "gorsel": null,
+        "model": "kalp",
+        "kategori": "stiletto",
+        "kategori_ad": "Stiletto",
+        "renk": {
+          "ad": "Krem",
+          "slug": "krem"
+        },
+        "renkler": [
+          {
+            "ad": "Krem",
+            "slug": "krem"
+          }
+        ],
+        "seckiler": [
+          "ofis",
+          "davet"
+        ],
+        "topuk_tipi": "ince",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
+        "fiyat": {
+          "en_az": 1799,
+          "en_cok": 1799,
+          "para_birimi": "try",
+          "kdv_dahil": true
+        },
+        "stokta_numaralar": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "varyantlar": "(7 varyant)",
+        "diger_renkler": [
+          {
+            "handle": "kalp-siyah",
+            "renk": {
+              "ad": "Siyah",
+              "slug": "siyah"
+            }
+          }
+        ]
+      },
+      {
+        "id": "prod_01M9WYE4S9BTFZNK9CM0Y0R4J1",
         "handle": "blok-krem",
         "kart_handle": "blok-krem",
         "ad": "Blok Topuklu Ayakkabı",
@@ -189,7 +299,7 @@
         ]
       },
       {
-        "id": "prod_01M9WX55KMTG8N67DAPZZ5Z3VH",
+        "id": "prod_01M9WYE4S9W30RZ40S02AP45CZ",
         "handle": "sivri-kahve",
         "kart_handle": "sivri-kahve",
         "ad": "Sivri Burun Stiletto",
@@ -234,116 +344,6 @@
         ],
         "varyantlar": "(7 varyant)",
         "diger_renkler": []
-      },
-      {
-        "id": "prod_01M9WX55KMTP71Q8GM82BNMR16",
-        "handle": "kalp-krem",
-        "kart_handle": "kalp-krem",
-        "ad": "Kalp Topuklu Stiletto",
-        "aciklama": null,
-        "gorsel": null,
-        "model": "kalp",
-        "kategori": "stiletto",
-        "kategori_ad": "Stiletto",
-        "renk": {
-          "ad": "Krem",
-          "slug": "krem"
-        },
-        "renkler": [
-          {
-            "ad": "Krem",
-            "slug": "krem"
-          }
-        ],
-        "seckiler": [
-          "ofis",
-          "davet"
-        ],
-        "topuk_tipi": "kalp",
-        "topuk_cm": null,
-        "kalip": null,
-        "malzeme": null,
-        "icerik": "ayakkabi",
-        "fiyat": {
-          "en_az": 1799,
-          "en_cok": 1799,
-          "para_birimi": "try",
-          "kdv_dahil": true
-        },
-        "stokta_numaralar": [
-          "35",
-          "36",
-          "37",
-          "38",
-          "39",
-          "40",
-          "41"
-        ],
-        "varyantlar": "(7 varyant)",
-        "diger_renkler": [
-          {
-            "handle": "kalp-siyah",
-            "renk": {
-              "ad": "Siyah",
-              "slug": "siyah"
-            }
-          }
-        ]
-      },
-      {
-        "id": "prod_01M9WX55KMXZJ8AFWKTKVH483K",
-        "handle": "blok-siyah",
-        "kart_handle": "blok-siyah",
-        "ad": "Blok Topuklu Ayakkabı",
-        "aciklama": null,
-        "gorsel": null,
-        "model": "blok",
-        "kategori": "klasik",
-        "kategori_ad": "Klasik",
-        "renk": {
-          "ad": "Siyah",
-          "slug": "siyah"
-        },
-        "renkler": [
-          {
-            "ad": "Siyah",
-            "slug": "siyah"
-          }
-        ],
-        "seckiler": [
-          "gunluk",
-          "ofis"
-        ],
-        "topuk_tipi": "blok",
-        "topuk_cm": null,
-        "kalip": null,
-        "malzeme": null,
-        "icerik": "ayakkabi",
-        "fiyat": {
-          "en_az": 1499,
-          "en_cok": 1499,
-          "para_birimi": "try",
-          "kdv_dahil": true
-        },
-        "stokta_numaralar": [
-          "35",
-          "36",
-          "37",
-          "38",
-          "39",
-          "40",
-          "41"
-        ],
-        "varyantlar": "(7 varyant)",
-        "diger_renkler": [
-          {
-            "handle": "blok-krem",
-            "renk": {
-              "ad": "Krem",
-              "slug": "krem"
-            }
-          }
-        ]
       }
     ],
     "sayi": 5,
@@ -412,19 +412,19 @@
         }
       ],
       "topuk_tipleri": [
-        "kalp",
+        "ince",
         "blok",
-        "ince"
+        "geometrik"
       ]
     }
   },
   "GET /store/katalog?handle=kalp-siyah": {
     "urunler": [
       {
-        "id": "prod_01M9WX55KM358CVVD92FM0K0X2",
+        "id": "prod_01M9WYE4S91PHWX1AJ1P9TQ5ES",
         "handle": "kalp-siyah",
         "kart_handle": "kalp-siyah",
-        "ad": "Kalp Topuklu Stiletto",
+        "ad": "Kalp Tokalı Stiletto",
         "aciklama": null,
         "gorsel": null,
         "model": "kalp",
@@ -444,7 +444,7 @@
           "ofis",
           "davet"
         ],
-        "topuk_tipi": "kalp",
+        "topuk_tipi": "ince",
         "topuk_cm": null,
         "kalip": null,
         "malzeme": null,
@@ -466,7 +466,7 @@
         ],
         "varyantlar": [
           {
-            "id": "variant_01M9WX55QWKP8ECAW90E3AXWQE",
+            "id": "variant_01M9WYE4XDXDQT35A2Y09F4086",
             "sku": "KLP-SYH-35",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -477,7 +477,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QW9FD052AJN99DE6WJ",
+            "id": "variant_01M9WYE4XDRMD3VB1V5V24W6SD",
             "sku": "KLP-SYH-36",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -488,7 +488,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QWFAQY797NHNJQM8DH",
+            "id": "variant_01M9WYE4XDCVWVXXKY956WG7H1",
             "sku": "KLP-SYH-37",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -499,7 +499,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QWY47BHTXP9G2XKF0B",
+            "id": "variant_01M9WYE4XDEH5TWSCSTTRPRV53",
             "sku": "KLP-SYH-38",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -510,7 +510,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QWX85NPZ8GZP3H7E37",
+            "id": "variant_01M9WYE4XDFK9PMXYJKHNSNC05",
             "sku": "KLP-SYH-39",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -521,7 +521,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QX21KSQERFAMWK1D2H",
+            "id": "variant_01M9WYE4XDCR3TXRHVDKEQ0TT3",
             "sku": "KLP-SYH-40",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -532,7 +532,7 @@
             "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WX55QX2F40QS9CXGQ48ZFS",
+            "id": "variant_01M9WYE4XDKFEV8T8EKYAEYAC3",
             "sku": "KLP-SYH-41",
             "renk": "Siyah",
             "renk_slug": "siyah",
@@ -620,16 +620,16 @@
         }
       ],
       "topuk_tipleri": [
-        "kalp",
+        "ince",
         "blok",
-        "ince"
+        "geometrik"
       ]
     }
   },
   "GET /store/shipping-options?cart_id=…": {
     "shipping_options": [
       {
-        "id": "so_01M9WX55HNPKP4RFMA8FWGK6A6",
+        "id": "so_01M9WYE4PZ65234WJYEJYTBEEK",
         "name": "Standart kargo",
         "amount": 49,
         "price_type": "flat"
@@ -638,7 +638,7 @@
   },
   "POST /store/carts/:id/shipping-methods (sade alanlar)": {
     "cart": {
-      "id": "cart_01M9WX5ADMYXR7EP2JXP4795PV",
+      "id": "cart_01M9WYE9GGXSMXPRVNMCNPBRDR",
       "currency_code": "try",
       "email": "misafir@ornek.test",
       "item_total": 4797,
@@ -647,8 +647,8 @@
       "total": 4846,
       "items": [
         {
-          "id": "cali_01M9WX5AKVQHFH5XB29T887RXZ",
-          "variant_id": "variant_01M9WX55QVTAVPM3Q5JF8WT78Y",
+          "id": "cali_01M9WYE9NSRCS85ZYCMKQR9S9H",
+          "variant_id": "variant_01M9WYE4XCFM5CN9RWTEK92S1S",
           "variant_sku": "BLK-SYH-39",
           "title": "Blok Topuklu Ayakkabı",
           "thumbnail": null,
@@ -657,10 +657,10 @@
           "is_tax_inclusive": true
         },
         {
-          "id": "cali_01M9WX5B2MPPZEW5K8GJ8RBR8K",
-          "variant_id": "variant_01M9WX55QWDVGQYDFRKX55W9FD",
+          "id": "cali_01M9WYEA10RCZXG9ZA9T7XNHVP",
+          "variant_id": "variant_01M9WYE4XCTVN4YK56BENNRTQ1",
           "variant_sku": "KLP-KRM-37",
-          "title": "Kalp Topuklu Stiletto",
+          "title": "Kalp Tokalı Stiletto",
           "thumbnail": null,
           "quantity": 1,
           "unit_price": 1799,
@@ -687,38 +687,41 @@
     "message": "Some variant does not have the required inventory"
   },
   "POST /store/carts/:id/kontrol": {
-    "sepet_id": "cart_01M9WX5ADMYXR7EP2JXP4795PV",
+    "sepet_id": "cart_01M9WYE9GGXSMXPRVNMCNPBRDR",
     "tamamlandi": false,
     "uygun": true,
+    "neden": null,
     "satirlar": [
       {
-        "satir_id": "cali_01M9WX5AKVQHFH5XB29T887RXZ",
-        "variant_id": "variant_01M9WX55QVTAVPM3Q5JF8WT78Y",
+        "satir_id": "cali_01M9WYE9NSRCS85ZYCMKQR9S9H",
+        "variant_id": "variant_01M9WYE4XCFM5CN9RWTEK92S1S",
         "sku": "BLK-SYH-39",
         "ad": "Blok Topuklu Ayakkabı",
         "adet": 2,
         "mevcut": 3,
         "birim_fiyat": 1499,
         "guncel_fiyat": 1499,
-        "durum": "ok"
+        "durum": "ok",
+        "sorunlar": []
       },
       {
-        "satir_id": "cali_01M9WX5B2MPPZEW5K8GJ8RBR8K",
-        "variant_id": "variant_01M9WX55QWDVGQYDFRKX55W9FD",
+        "satir_id": "cali_01M9WYEA10RCZXG9ZA9T7XNHVP",
+        "variant_id": "variant_01M9WYE4XCTVN4YK56BENNRTQ1",
         "sku": "KLP-KRM-37",
-        "ad": "Kalp Topuklu Stiletto",
+        "ad": "Kalp Tokalı Stiletto",
         "adet": 1,
         "mevcut": 3,
         "birim_fiyat": 1799,
         "guncel_fiyat": 1799,
-        "durum": "ok"
+        "durum": "ok",
+        "sorunlar": []
       }
     ]
   },
   "POST /store/carts/:id/complete (Hemen al, test ödemesi)": {
     "type": "order",
     "order": {
-      "id": "order_01M9WX5CGCSTN5T2BB30CF5CEY",
+      "id": "order_01M9WYEAZEMNRJT62Y5BEHS1AD",
       "display_id": 1,
       "status": "pending",
       "total": 3048,
@@ -730,6 +733,76 @@
         }
       ]
     }
+  },
+  "POST /store/payment-collections/:id/payment-sessions (kart)": {
+    "provider_id": "pp_iyzico-sim_iyzico-sim",
+    "status": "pending",
+    "data": {
+      "token": "cf_7f91e3b6f267b261",
+      "amount": "1848",
+      "session_id": "payses_01M9WYEBGQZJBP1WD89EXAYVX9",
+      "paymentPageUrl": "http://localhost:9500/cf/page/cf_7f91e3b6f267b261"
+    }
+  },
+  "GET /store/carts/:id/odeme-durumu (kart, ödeme öncesi)": {
+    "sepet_id": "cart_01M9WYEB5D5YD5HY7VQ6E7YCAC",
+    "durum": "bekliyor",
+    "saglayici": "kart",
+    "siparis": null,
+    "inceleme": []
+  },
+  "GET /store/carts/:id/odeme-durumu (kart, ödendi)": {
+    "sepet_id": "cart_01M9WYEB5D5YD5HY7VQ6E7YCAC",
+    "durum": "onaylandi",
+    "saglayici": "kart",
+    "siparis": {
+      "id": "order_01M9WYEGKZS9F4P3ZT1ZCM6B95",
+      "no": 2,
+      "durum": "pending",
+      "odeme_durumu": "captured",
+      "toplam": 1848
+    },
+    "inceleme": []
+  },
+  "POST /store/payment-collections/:id/payment-sessions (havale)": {
+    "provider_id": "pp_havale-sim_havale-sim",
+    "status": "pending",
+    "data": {
+      "iban": "TR00 0000 0000 0000 0000 0000 00",
+      "amount": "3048",
+      "deadline": "2026-12-16T13:32:12.025Z",
+      "receiver": "ÖRNEK MAĞAZA (test)",
+      "reference": "EFTB074D8",
+      "session_id": "payses_01M9WYEKVRNN5R9CT2M5DRHP4S"
+    }
+  },
+  "POST /store/carts/:id/complete (havale: sipariş ödeme beklerken oluşur)": {
+    "type": "order",
+    "order": {
+      "id": "order_01M9WYEKXYZCR076EWZ98T6ARS",
+      "status": "pending",
+      "total": 3048
+    }
+  },
+  "GET /store/carts/:id/odeme-durumu (havale bekleniyor)": {
+    "sepet_id": "cart_01M9WYEKEC051BF8WBWD17KZA8",
+    "durum": "bekliyor",
+    "saglayici": "havale",
+    "siparis": {
+      "id": "order_01M9WYEKXYZCR076EWZ98T6ARS",
+      "no": 3,
+      "durum": "pending",
+      "odeme_durumu": "awaiting",
+      "toplam": 3048
+    },
+    "havale": {
+      "alici": "ÖRNEK MAĞAZA (test)",
+      "iban": "TR00 0000 0000 0000 0000 0000 00",
+      "tutar": 3048,
+      "referans": "EFTB074D8",
+      "son_odeme": "2026-12-16T13:32:12.025Z"
+    },
+    "inceleme": []
   },
   "GET /store/carts/:asil_id (Hemen al sonrası)": {
     "completed_at": null,

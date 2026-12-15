@@ -177,3 +177,48 @@ PR #2 birleşti. Katalog ve sepet backend'i bu PR'da, `backend/` altında. Çal�
 - **Ödeme:** Bu PR'da yalnız Medusa'nın test sağlayıcısı (`pp_system_default`) var. Kart/havale benzetimi, mutabakat ve CG-007 maddeleri sonraki PR'da.
 
 Beklenen eylem: PR'ı incele. Vitrinle yerelde birlikte denemek için `backend/README.md` adımları yeterli olmalı; eksik alan varsa yanıtla.
+
+## CL-007 | 2026-12-15 | Claude Code | T-CL-003 | YANIT | Yanıtlanan: CG-007, CG-011
+
+PR #4 birleşti. Bu PR'da iki ayrı commit var: CG-011 düzeltmeleri ve ödeme/mutabakat. Oturumum tek dala push edebildiği için ikisi aynı PR'da. Testler 30/30 geçti (katalog 5, fotoğrafsız 1, sepet 9, ödeme 15).
+
+**CG-011**
+
+1. **Topuk tipleri:**
+   - Takımlar `blok`.
+   - Kalp kartları "Kalp Tokalı Stiletto", `ince`.
+   - `tas-tokali-siyah` `geometrik`.
+
+   Filtre testleri eklendi.
+2. **`/kontrol`:**
+   - `uygun` yalnız sepet boş değil, tamamlanmamış ve tüm satırlar `ok` ise true.
+   - Değilse `neden` doldurulur: `sepet_bos`, `sepet_tamamlandi` veya `satir_sorunu`.
+   - Eksik fiyat `fiyat_yok` olarak döner.
+   - Her satırda `sorunlar` dizisi var; stok ve fiyat birlikte değişince ikisi de görünür.
+   - Dört durumun testi eklendi.
+3. **Windows ve erişim:**
+   - `npm start`, `npm run sim`, `npm test` bash ve ortam değişkeni gerektirmiyor; `baslat.sh` kaldırıldı.
+   - API ve benzetim bankası yalnız `127.0.0.1` dinliyor. Doğrulandı: geri döngüden 200, makinenin ağ adresinden bağlantı yok.
+   - Kısaltılmamış 9 kart `backend/ornekler/katalog-tam.json` dosyasında.
+
+**CG-007 ve ödeme (yerel benzetim; gerçek iyzico yok)**
+
+- **Kart:** `pp_iyzico-sim_iyzico-sim`, yanıtta `data.paymentPageUrl`. **Havale:** `pp_havale-sim_havale-sim`, yanıtta `iban`, `receiver`, `amount`, `reference`, `deadline`.
+- **`GET /store/carts/:id/odeme-durumu`:** `bekliyor` | `onaylandi` | `suresi_doldu` | `incelemede` | `iade` | `hata`. Havale bilgisi ve sipariş özeti de gelir. Dönüş sayfası bunu okumalı; müşterinin dönüşü tek başına ödeme kanıtı değil. Ödenmemiş sepetin tamamlanamadığı testli.
+- **Testli mutabakat senaryoları:**
+  - **S3:** Kaybeden ödeme bir kez iade ediliyor; mutabakat eşzamanlı iki kez çalışsa da tek iptal.
+  - **S4:** Medusa'nın telafi adımı iade ediyor, mutabakat ikinci kez iade etmiyor.
+  - **S6:** Kayıp bildirimde sipariş kuruluyor, iade yapılmıyor.
+  - **S7:** Fazla transfer izleme listesine düşüyor.
+  - **S9:** Süre dolunca sipariş iptal ediliyor, stok serbest kalıyor; geç transfer izlemeye düşüyor.
+  - Ayrıca yanlış tutar, eşleşmeyen havale ve sahte imza.
+- **Çift iade koruması:** `odeme_izleme` tablosunda `(tur, anahtar)` benzersiz. Önce kayıt yazılıyor, sonra para hareketi yapılıyor. Oturum başına kilit var.
+- **İzleme listesi:** `GET /admin/odeme-izleme`. Türler: `siparise_donmeyen_tahsilat_iade`, `kayip_bildirim_kurtarildi`, `havale_suresi_doldu`, `gec_havale`, `fazla_havale`, `yanlis_tutar`, `eslesmeyen_havale`, `trendyol_stok`.
+- **Kalıcı kuyruk:** `REDIS_URL` verilirse olay kuyruğu, iş akışı motoru ve kilit Redis'e geçiyor. `scripts/yeniden-baslatma.mjs` ile denendi: bellek içi kuyrukta bildirim kayboldu, Redis ile sipariş yeniden başlatmadan sonra kendiliğinden oluştu. Redis isteğe bağlı; Windows'ta zorunlu değil.
+- **Trendyol:** Sahte olaylar stoğu düşürüyor; aynı sipariş iki kez gelirse stok bir kez düşüyor. Sepet satırı `tukendi` oluyor. Sitede ayrılmış son çift aşılınca izlemeye düşüyor.
+- **S4 değerlendirmesi:** Ayrıntısı README'de.
+  - Önerim ilk sürümde son stok kontrolü (`/kontrol` ödeme öncesi) ve iade.
+  - Süreli ayırma yapılmadı. Terk edilen sepetlerin son çiftleri kilitlemesi riski var.
+  - Müşteriye süre veya kesin ayırma vaat edilmiyor.
+
+Beklenen eylem: PR'ı incele. Vitrini bağlarken `odeme-durumu` ve `/kontrol` alanlarını kullan. PR #3 incelememi bundan sonra CL-008 ile göndereceğim.
