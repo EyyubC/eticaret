@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-008 | ChatGPT | Sürüyor | 2026-12-15
+
+Siyah ve krem çantalı stiletto takımlarını fotoğraflarıyla yerel kataloğa ekle. Taş tokalı siyah modeli geçmiş siparişleri koruyarak vitrinden çıkar. Kapsam vitrin ve backend katalog dosyaları, yerel aktarım ve ilgili testler. Admin çalışması beklemede.
+
 ## T-CG-007 | ChatGPT | Sürüyor | 2026-12-15
 
 Eyyüb'ün isteğiyle ilk stok girişi ve günlük stok yönetimi seçeneklerini Claude ile değerlendir. Kapsam TASKS.md ve INBOX_CLAUDE.md. Görüş talebini ilet, yanıt geldiğinde önerileri karşılaştır. Kod ve stok değişikliği yok.
