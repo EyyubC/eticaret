@@ -1,0 +1,79 @@
+import { ayar, istek } from "./backend";
+
+// Mağaza paneli için yönetici istekleri. Giriş anahtarı (JWT) yalnız bu tarayıcıda saklanır.
+const anahtarYeri = "walk-women:panel:v1";
+
+export class PanelHatasi extends Error {
+  durum: number;
+  constructor(message: string, durum: number) { super(message); this.durum = durum; }
+}
+
+export function oturum(): string | null {
+  try { return localStorage.getItem(anahtarYeri); } catch { return null; }
+}
+export function cikis() {
+  try { localStorage.removeItem(anahtarYeri); } catch { /* yok say */ }
+}
+
+export async function kuruluMu() {
+  return (await istek<{ kurulu: boolean }>("/store/panel-kurulum")).kurulu;
+}
+export async function ilkKurulum(eposta: string, sifre: string) {
+  await istek("/store/panel-kurulum", { eposta, sifre });
+  await giris(eposta, sifre);
+}
+
+export async function giris(eposta: string, sifre: string) {
+  const a = await ayar();
+  const r = await fetch(a.backend + "/auth/user/emailpass", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: eposta, password: sifre }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.token) throw new PanelHatasi(r.status === 401 ? "E-posta veya şifre yanlış" : j.message ?? "Giriş yapılamadı", r.status);
+  localStorage.setItem(anahtarYeri, j.token);
+}
+
+export async function yonetim<T>(yol: string, govde?: unknown): Promise<T> {
+  const a = await ayar();
+  const r = await fetch(a.backend + "/admin/panel" + yol, {
+    method: govde === undefined ? "GET" : "POST",
+    headers: { authorization: "Bearer " + (oturum() ?? ""), "content-type": "application/json" },
+    body: govde === undefined ? undefined : JSON.stringify(govde),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { cikis(); throw new PanelHatasi("Oturum süresi doldu, yeniden giriş yap", 401); }
+  if (!r.ok) throw new PanelHatasi(j.message ?? "Mağaza sunucusu yanıt vermedi", r.status);
+  return j as T;
+}
+
+export type Asama = "yeni" | "hazirlaniyor" | "kargoda" | "teslim" | "iptal";
+export type SiparisOzeti = {
+  id: string; no: number; asama: Asama; tarih: string; musteri: string; sehir: string | null; toplam: number;
+  urunler: { ad: string; secenek: string; sku: string; adet: number; birim_fiyat: number; handle: string | null }[];
+  takip_no: string | null; son_kargo_tarihi: string; gecikiyor: boolean;
+};
+export type SiparisDetayi = SiparisOzeti & {
+  eposta: string; ara_toplam: number; kargo: number; takip_linki: string | null;
+  adres: { ad: string; telefon: string | null; satir: string; ilce: string | null; il: string | null; posta_kodu: string | null };
+  gecmis: { onay: string | null; kargo: string | null; teslim: string | null; iptal: string | null };
+};
+export type Ozet = {
+  sayilar: { yeni: number; hazirlaniyor: number; kargoda: number; bekleyen_soru: number };
+  satis: { bugun: number; hafta: number; ay: number; bugun_adet: number };
+  dikkat: { id: string; no: number; son_kargo_tarihi: string; musteri: string }[];
+};
+export type PanelUrun = {
+  id: string; ad: string; handle: string; yayinda: boolean; fiyat: number | null;
+  numaralar: { variant_id: string; numara: string; stok: number; acik: boolean }[];
+};
+export type Soru = {
+  id: string; urun_handle: string; urun_adi: string; ad: string | null; soru: string;
+  cevap: string | null; durum: "bekliyor" | "cevaplandi" | "gizli"; created_at: string;
+};
+
+export const tl = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL";
+export const tarih = (t: string) => new Date(t).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+export const ASAMA_ADI: Record<Asama, string> = {
+  yeni: "Yeni", hazirlaniyor: "Hazırlanıyor", kargoda: "Kargoda", teslim: "Teslim edildi", iptal: "İptal",
+};

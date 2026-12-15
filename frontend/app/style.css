@@ -471,3 +471,20 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
   .line-item .row strong { font-size: 14px; }
   .sizes button { width: 10.8vw; height: 10.8vw; }
 }
+
+/* Soru-cevap ve sipariş takibi (Claude, T-CL-007) */
+.sorular { max-width: 760px; margin: 56px 0 0; display: flex; flex-direction: column; gap: 14px; }
+.sorular h2, .takip h2 { font-size: 26px; }
+.sorular ul, .takip-sonuc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sorular li { border-bottom: 1px solid var(--rule); padding-bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.sorular .cevap { color: var(--muted); }
+.sorular form, .takip form { display: flex; flex-direction: column; gap: 12px; }
+.sorular label, .takip label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.sorular textarea, .sorular input, .takip input { border: 1px solid #c9c1ba; border-radius: 5px; padding: 12px; min-height: 48px; font-weight: 500; resize: vertical; }
+.sorular .outline { align-self: flex-start; width: auto; }
+.takip { max-width: 520px; margin: 40px 0; display: flex; flex-direction: column; gap: 22px; }
+.takip-sonuc { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--rule); padding-top: 22px; }
+.takip-adim { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; color: var(--muted); font-weight: 600; }
+.takip-adim li + li::before { content: "›"; margin-right: 8px; }
+.takip-adim li.tamam { color: var(--wine); }
+.takip-kargo { display: flex; flex-direction: column; gap: 10px; }

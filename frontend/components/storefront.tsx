@@ -73,6 +73,9 @@ export function Storefront({ children }: { children: React.ReactNode }) {
     setFilters(previous => ({ ...previous, ...patch }));
   }
 
+  // Mağaza paneli vitrinin başlığı, sepeti ve alt bilgisi olmadan açılır.
+  if (pathname?.startsWith("/panel")) return <>{children}</>;
+
   return <ShopContext.Provider value={{
     filters, change, favorites, toggle, cart, lines: resolveCart(products, cart), update, open,
     products, catalog, catalogError, reload, clearCart: () => setCart([]),
@@ -91,7 +94,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
     </main>
     <footer className="wrap">
       <span className="logo">{store.brand}</span>
-      <span>Üye olmadan alışveriş · Kart veya havale / EFT · Yerel deneme: ödemeler deneme bankasında yapılır.</span>
+      <span>Üye olmadan alışveriş · Kartla ödeme · <Link className="under" href="/takip">Sipariş takibi</Link> · Yerel deneme: ödemeler deneme bankasında yapılır.</span>
     </footer>
     {panel && <Drawer key={panel.type} panel={panel} />}
   </ShopContext.Provider>;

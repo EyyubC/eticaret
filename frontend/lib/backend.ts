@@ -46,7 +46,7 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
 
 type Ayar = { backend: string; publishable_key: string; region_id: string };
 let ayarSozu: Promise<Ayar> | null = null;
-function ayar() {
+export function ayar() {
   ayarSozu ??= fetch("/api/ayar").then(async r => {
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.hata ?? "Mağaza ayarı okunamadı");
     return r.json();
@@ -60,7 +60,7 @@ export class BackendHatasi extends Error {
   constructor(message: string, durum: number) { super(message); this.durum = durum; }
 }
 
-async function istek<T>(yol: string, govde?: unknown): Promise<T> {
+export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
   const a = await ayar();
   const r = await fetch(a.backend + yol, {
     method: govde === undefined ? "GET" : "POST",
@@ -129,29 +129,24 @@ export async function sepetHazirla(items: CartItem[]): Promise<Sepet> {
   return sepet;
 }
 
-export type Yontem = "card" | "transfer";
-const saglayicilar: Record<Yontem, string> = { card: "pp_iyzico-sim_iyzico-sim", transfer: "pp_havale-sim_havale-sim" };
+// Ödeme yalnız kartla (havale/EFT 2026-12-15 kararıyla kaldırıldı).
+const KART = "pp_iyzico-sim_iyzico-sim";
 
-export async function odemeBaslat(sepetId: string, yontem: Yontem) {
+export async function odemeBaslat(sepetId: string) {
   const { uygun } = await istek<{ uygun: boolean }>(`/store/carts/${sepetId}/kontrol`, {});
   if (!uygun) throw new Error("Sepetteki bir üründe stok veya fiyat değişti. Sepete dönüp tekrar dene.");
   const { payment_collection } = await istek<{ payment_collection: { id: string } }>("/store/payment-collections", { cart_id: sepetId });
-  const provider = saglayicilar[yontem];
+  const provider = KART;
   const r = await istek<{ payment_collection: { payment_sessions: { provider_id: string; data: Record<string, string> }[] } }>(
     `/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: provider });
   const oturum = r.payment_collection.payment_sessions.find(s => s.provider_id === provider);
   if (!oturum) throw new Error("Ödeme başlatılamadı");
-  if (yontem === "card") return { odemeSayfasi: oturum.data.paymentPageUrl };
-  // Havalede sipariş "ödeme bekleniyor" olarak hemen oluşur.
-  const tamam = await istek<{ type: string; error?: { message?: string } }>(`/store/carts/${sepetId}/complete`, {});
-  if (tamam.type !== "order") throw new Error(tamam.error?.message ?? "Sipariş oluşturulamadı");
-  return { odemeSayfasi: null };
+  return { odemeSayfasi: oturum.data.paymentPageUrl };
 }
 
 export type OdemeDurumu = {
-  durum: "bekliyor" | "onaylandi" | "suresi_doldu" | "incelemede" | "iade" | "hata";
+  durum: "bekliyor" | "onaylandi" | "incelemede" | "iade" | "hata";
   siparis: { no: number | null; toplam: number } | null;
-  havale?: { alici: string; iban: string; tutar: number; referans: string; son_odeme: string; deneme_sayfasi: string | null };
 };
 
 export function odemeDurumu(sepetId: string) {

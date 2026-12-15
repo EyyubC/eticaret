@@ -2,6 +2,14 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CL-007 | Claude Code | İncelemede | 2026-12-15
+
+Eyyüb onaylı özel mağaza paneli (CL-014 taslağı): giriş, özet, siparişler (onay, DHL takip no, teslim, iptal), ürünler (fiyat, numara aç/kapa, yayın), sorular. Vitrinde sipariş takibi (`/takip`) ve ürün sayfasında soru-cevap. Bitiş: backend panel testleri ve tüm testler geçer, telefon boyutunda uçtan uca denenir.
+
+## T-CL-006 | Claude Code | İncelemede | 2026-12-15
+
+Eyyüb'ün kararıyla havale/EFT'yi kaldır: backend sağlayıcı, mutabakat, durum ucu, testler, vitrin ödeme adımı, belgeler. Bitiş: mağaza yalnız kart sunar, testler geçer, Guncelle.cmd kurulu mağazayı düzeltir.
+
 ## T-CL-005 | Claude Code | İncelemede | 2026-12-15
 
 Eyyüb'ün kararı: her numaraya düz 1000 stok, ürün sayfasında "tahmini 3 iş gününde kargoya verilir". Kapsam backend stok ayarı ve katalog yanıtı, vitrinde tek satırlık gösterim, `veri-guncelle` betiği ve Guncelle.cmd. T-CG-008 dalı üzerine kuruldu; önce PR #11 birleşmeli. Bitiş: testler geçer, kurulu mağaza Guncelle.cmd ile 1000 stoğa çıkar.

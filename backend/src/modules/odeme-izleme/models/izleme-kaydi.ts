@@ -4,7 +4,7 @@ import { model } from "@medusajs/framework/utils"
 // (tur, anahtar) benzersizdir: aynı olay iki kez kaydedilmez, aynı tahsilat iki kez iade edilmez.
 export const IzlemeKaydi = model.define("izleme_kaydi", {
   id: model.id({ prefix: "izl" }).primaryKey(),
-  // kaybeden_tahsilat_iade | kayip_bildirim_kurtarildi | havale_suresi_doldu | gec_havale | fazla_havale | yanlis_tutar | eslesmeyen_havale | trendyol_stok
+  // kaybeden_tahsilat_iade | kayip_bildirim_kurtarildi | trendyol_stok
   tur: model.text(),
   anahtar: model.text(), // ör. sağlayıcı ödeme no veya transfer no
   durum: model.enum(["acik", "tamamlandi"]).default("acik"),
