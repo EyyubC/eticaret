@@ -25,3 +25,5 @@ build
 
 .medusa
 .yerel.json
+!.env.template
+!.env.test
