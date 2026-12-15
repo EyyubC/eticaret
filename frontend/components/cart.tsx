@@ -23,7 +23,11 @@ function CartLine({ line, editable }: { line: Line; editable?: boolean }) {
   return <article className="mini line-item">
     <Photo product={p} small />
     <div>
-      <Link href={"/urun/" + p.handle} onClick={() => open(null)}>{p.name}</Link>
+      <div className="line-heading">
+        <Link href={"/urun/" + p.handle} onClick={() => open(null)}>{p.name}</Link>
+        {editable && <button aria-label="Sepetten çıkar" title="Sepetten çıkar"
+          onClick={() => update(variantId, 0)}><Trash2 /></button>}
+      </div>
       <p>{p.color} · {size} numara{!editable && " · " + quantity + " adet"}</p>
       {quantity > stock && <p className="warning">Yeterli stok yok. Kalan adet {stock}.</p>}
       <div className="row">
@@ -33,7 +37,6 @@ function CartLine({ line, editable }: { line: Line; editable?: boolean }) {
           <span>{quantity}</span>
           <button aria-label="Artır" disabled={quantity >= stock}
             onClick={() => update(variantId, quantity + 1)}><Plus /></button>
-          <button aria-label="Sepetten çıkar" onClick={() => update(variantId, 0)}><Trash2 /></button>
         </div>}
         <strong>{money(p.price * quantity)}</strong>
       </div>
