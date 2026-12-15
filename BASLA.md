@@ -29,6 +29,20 @@ Her şey yalnız senin bilgisayarında çalışır. Ödemeler deneme bankasında
 
 Stoklar gerçekten düşer (her numarada 1000 adet var). Baştan başlamak için Claude'a "deneme verisini sıfırla" demen yeterli.
 
+## Mağaza paneli
+
+Mağaza açıkken tarayıcıda **http://127.0.0.1:3000/panel** adresini aç.
+
+1. İlk açılışta e-posta ve şifre belirlersin. Şifreyi bir yere not et. Sonraki girişlerde bunları kullanırsın.
+2. **Özet:** yeni siparişler, kargoya verilecekler, kargodakiler, bugünkü / haftalık / aylık satış ve cevap bekleyen sorular.
+3. **Siparişler:** Yeni → **Siparişi onayla** → hazırlanınca siparişi aç, DHL'in verdiği takip numarasını yaz → **Kargoya verildi olarak işaretle** → teslim olunca **Teslim edildi**. Gerekirse **Siparişi iptal et** (ödeme iade edilir).
+4. **Ürünler:** fiyatı değiştir, numaraya dokunarak aç / kapat, ürünü yayından kaldır.
+5. **Sorular:** müşterilerin ürün sayfasından sorduğu soruları cevapla. Cevap ürün sayfasında görünür.
+
+Müşteri, sitenin altındaki **Sipariş takibi** bağlantısından sipariş no ve e-postasıyla siparişini ve DHL takip bağlantısını görür.
+
+Şimdilik panel yalnız bu bilgisayarda açılır. Telefondan kullanmak için site internete açılınca aynı adres telefondan da çalışacak.
+
 ## Güncelleme (yeni sürüm gelince)
 
 1. Mağaza açıksa önce Magaza.cmd'nin açtığı üç pencereyi kapat.

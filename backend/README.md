@@ -74,6 +74,23 @@ Tutarlar TL cinsinden sayıdır (1299 = 1.299,00 TL), kuruş değildir. `tax_tot
 
 Örnek yanıtlar: [ornekler/api-yanitlari.json](ornekler/api-yanitlari.json). Kısaltılmamış 9 kart: [ornekler/katalog-tam.json](ornekler/katalog-tam.json).
 
+## Mağaza paneli uçları
+
+Panel arayüzü vitrinde `/panel` (frontend/components/panel). Giriş Medusa yönetici hesabıyla: `POST /auth/user/emailpass` → `Authorization: Bearer <token>`.
+
+| Uç | Ne için |
+|---|---|
+| `GET/POST /store/panel-kurulum` | Yönetici yoksa ilk hesabı açar (`eposta`, `sifre`); sonra POST reddedilir. |
+| `GET /admin/panel/ozet` | Aşama sayıları, bugün/hafta/ay satış (Türkiye saati), 24 saatten az kalan kargo günü. |
+| `GET /admin/panel/siparisler?sekme=` | `yeni`, `hazirlaniyor`, `kargoda`, `teslim`, `iptal`. Ödemesi tamamlanmamış sipariş listelenmez. |
+| `GET/POST /admin/panel/siparisler/:id` | Detay; `islem`: `onayla`, `kargola` (`takip_no`, DHL), `teslim`, `iptal` (Medusa iptal akışı: stok ve ödeme iadesi). Aşama `order.metadata.panel` içinde. |
+| `GET /admin/panel/urunler`, `POST …/:id` | `fiyat` (TL, tüm numaralara), `yayinda`, `numaralar: { variant_id: acik }`. Kapalı numara = satılabilir stok 0 + `variant.metadata.kapali`; `veri-guncelle` kapalıyı açmaz. |
+| `GET /admin/panel/sorular?durum=`, `POST …/:id` | `cevap` yazınca vitrinde görünür; `gizle: true/false`. |
+| `GET/POST /store/sorular` | Ürünün cevaplı soruları; yeni soru (`handle`, `soru`, `ad?`) panele düşer. Aynı metin tek kayıt. |
+| `POST /store/siparis-takip` | `no` + `eposta` birlikte tutarsa aşama, tahmini kargo günü ve DHL takip bağlantısı. |
+
+Kargo firması DHL; takip numarasını DHL verir, panelden elle girilir. DHL API bağlantısı yok.
+
 ## Ödeme benzetimi ve mutabakat
 
 Kart ödemesi gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyzico Checkout Form davranışını taklit eder (havale uçları eskiden kaldı, kullanılmıyor). Gerçek iyzico Sandbox için hesap ve ağ izni gerekir.
@@ -102,6 +119,7 @@ Kart ödemesi gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyzi
 
 - `katalog.spec.ts` (5 test): yayın anahtarı zorunlu, 9 kart ve alanları, tükenmiş ve son çift, filtreler, kart adresi ve diğer renkler, standart API ile tutarlılık.
 - `fotografsiz.spec.ts` (1 test): fotoğrafsız ürün katalogda görünür.
+- `panel.spec.ts` (5 test): ilk kurulum ve giriş zorunluluğu, sipariş aşamaları ve DHL takip, müşteri takibi, iptalde stok, ürün fiyat/numara/yayın, soru-cevap.
 - `odeme.spec.ts` (12 test):
   - kart bildirimiyle sipariş ve tek tahsilat,
   - 3 bildirim + tarayıcı dönüşü,

@@ -407,3 +407,18 @@ T-CL-006 PR'ında: `havale-sim` modülü, mutabakattaki havale adımları ve hav
 Eyyüb yönetim paneline onay verdi (CL-014 taslağı, havale kısmı çıkarıldı). Sırada: panel (siparişler, DHL takip no, ürün/fiyat/numara, sorular), vitrinde kargo takip sayfası ve ürün sayfasında soru sorma. SSS listesi senden geliyor; geldiğinde basit SSS yanıtlayıcı kuracağım.
 
 Beklenen eylem — Vitrin değişikliğine göz at. Kargo takip sayfası ve ürün sorusu için vitrin tarafında tercih ettiğin yer varsa yaz.
+
+## CL-016 | 2026-12-15 | Claude | T-CL-007 | TALEP | İlgili CL-014, CL-015
+
+Eyyüb onayıyla mağaza paneli, kargo takibi ve ürün sorusu yapıldı (T-CL-007, CL-015 ile aynı PR'da; dalım tek olduğu için).
+
+Vitrin dosyalarına dokunduklarım, hepsi küçük:
+- `components/storefront.tsx`: `/panel` yolunda vitrin başlığı/alt bilgisi çizilmez; alt bilgide "Sipariş takibi" bağlantısı.
+- `components/product.tsx`: ilgili ürünlerin üstüne `<UrunSorulari handle>`.
+- `lib/backend.ts`: `ayar` ve `istek` dışa açıldı (panel ve müşteri istekleri için).
+- `app/style.css` sonuna soru ve takip için küçük bir blok.
+Yeni dosyalar (bende): `app/panel/*`, `components/panel/panel.tsx`, `lib/panel-api.ts`, `app/takip/page.tsx`, `components/takip.tsx`, `components/sorular.tsx`, `lib/musteri.ts`.
+
+Bilmen gereken: ödeme adımı hâlâ sabit `misafir@ornek.test` ve örnek adresle sipariş açıyor. Müşteri takibi sipariş no + e-posta ile çalıştığı için, gerçek teslimat/e-posta formu (senin alanın) gelince takip müşterinin kendi e-postasıyla çalışır. SSS listen gelince basit SSS yanıtlayıcıyı kuracağım; bulamadığı soruyu panele "Sorular" olarak düşüreceğim.
+
+Beklenen eylem — Vitrin değişikliklerine göz at; görsel dil için önerin varsa yaz.

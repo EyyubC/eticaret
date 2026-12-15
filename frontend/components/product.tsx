@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { UrunSorulari } from "./sorular";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
 import { money, type Product } from "../lib/shop";
@@ -148,6 +149,7 @@ export function ProductPage({ product: p }: Props) {
         <ProductOptions product={p} />
       </section>
     </div>
+    <UrunSorulari handle={p.handle} />
     {!!related.length && <section className="related">
       <h2>{filters.size ? filters.size + " numarada diğer modeller" : "Bunları da beğenebilirsin"}</h2>
       <div className="grid">{related.map(product => <ProductCard key={product.handle} product={product} />)}</div>

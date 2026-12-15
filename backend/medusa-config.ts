@@ -29,7 +29,8 @@ module.exports = defineConfig({
     redisUrl,
     http: {
       storeCors: process.env.STORE_CORS!,
-      adminCors: process.env.ADMIN_CORS!,
+      // Panel vitrinle aynı adreste (/panel) çalışır; eski .env dosyalarında bu adres yok.
+      adminCors: [process.env.ADMIN_CORS, "http://localhost:3000", "http://127.0.0.1:3000"].filter(Boolean).join(","),
       authCors: process.env.AUTH_CORS!,
       jwtSecret: process.env.JWT_SECRET || "yalnizca-yerel",
       cookieSecret: process.env.COOKIE_SECRET || "yalnizca-yerel",
@@ -47,6 +48,7 @@ module.exports = defineConfig({
       },
     },
     { resolve: "./src/modules/odeme-izleme" },
+    { resolve: "./src/modules/urun-soru" },
     ...redisModules,
   ],
 })

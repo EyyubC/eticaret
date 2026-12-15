@@ -1,0 +1,310 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, LayoutDashboard, LogOut, MessageCircleQuestion, Package, ShoppingBag, Truck } from "lucide-react";
+import {
+  ASAMA_ADI, cikis, giris, ilkKurulum, kuruluMu, oturum, tarih, tl, yonetim,
+  type Asama, type Ozet, type PanelUrun, type SiparisDetayi, type SiparisOzeti, type Soru,
+} from "../../lib/panel-api";
+
+type Ekran = "ozet" | "siparisler" | "urunler" | "sorular";
+
+// Mağaza sahibinin paneli: telefonda alttaki sekmelerle, bilgisayarda aynı düzenle çalışır.
+export function Panel() {
+  const [durum, setDurum] = useState<"yukleniyor" | "kurulum" | "giris" | "acik" | "hata">("yukleniyor");
+  const [hata, setHata] = useState("");
+  const [ekran, setEkran] = useState<Ekran>("ozet");
+  const [siparisId, setSiparisId] = useState<string | null>(null);
+  const [sekme, setSekme] = useState<Asama>("yeni");
+
+  const basla = useCallback(() => {
+    setDurum("yukleniyor");
+    if (oturum()) return setDurum("acik");
+    kuruluMu().then(k => setDurum(k ? "giris" : "kurulum"))
+      .catch((e: Error) => { setHata(e.message); setDurum("hata"); });
+  }, []);
+  useEffect(basla, [basla]);
+
+  const oturumBitti = useCallback((e: unknown) => {
+    if ((e as { durum?: number })?.durum === 401) { setDurum("giris"); return true; }
+    return false;
+  }, []);
+
+  if (durum === "yukleniyor") return <div className="pn-tam"><p>Panel açılıyor…</p></div>;
+  if (durum === "hata") return <div className="pn-tam"><div className="pn-kutu">
+    <h1>Mağaza sunucusuna ulaşılamadı</h1><p>{hata}</p><p>Mağaza.cmd penceresinin açık olduğundan emin ol.</p>
+    <button className="pn-ana" onClick={basla}>Yeniden dene</button></div></div>;
+  if (durum === "kurulum" || durum === "giris") return <Giris ilk={durum === "kurulum"} bitti={() => setDurum("acik")} />;
+
+  const git = (e: Ekran) => { setEkran(e); setSiparisId(null); };
+  return <div className="pn">
+    <header className="pn-ust">
+      <strong>Mağaza paneli</strong>
+      <nav className="pn-menu" aria-label="Panel bölümleri">
+        <SekmeDugme ad="Özet" simge={<LayoutDashboard />} aktif={ekran === "ozet"} tikla={() => git("ozet")} />
+        <SekmeDugme ad="Siparişler" simge={<ShoppingBag />} aktif={ekran === "siparisler"} tikla={() => git("siparisler")} />
+        <SekmeDugme ad="Ürünler" simge={<Package />} aktif={ekran === "urunler"} tikla={() => git("urunler")} />
+        <SekmeDugme ad="Sorular" simge={<MessageCircleQuestion />} aktif={ekran === "sorular"} tikla={() => git("sorular")} />
+      </nav>
+      <button className="pn-cikis" onClick={() => { cikis(); setDurum("giris"); }} aria-label="Çıkış yap"><LogOut /></button>
+    </header>
+    <main className="pn-govde">
+      {siparisId ? <SiparisEkrani id={siparisId} geri={() => setSiparisId(null)} oturumBitti={oturumBitti} />
+        : ekran === "ozet" ? <OzetEkrani ac={setSiparisId} git={(s) => { setSekme(s); git("siparisler"); }} soruya={() => git("sorular")} oturumBitti={oturumBitti} />
+        : ekran === "siparisler" ? <SiparislerEkrani sekme={sekme} setSekme={setSekme} ac={setSiparisId} oturumBitti={oturumBitti} />
+        : ekran === "urunler" ? <UrunlerEkrani oturumBitti={oturumBitti} />
+        : <SorularEkrani oturumBitti={oturumBitti} />}
+    </main>
+  </div>;
+}
+
+function SekmeDugme({ ad, simge, aktif, tikla }: { ad: string; simge: React.ReactNode; aktif: boolean; tikla: () => void }) {
+  return <button aria-current={aktif ? "page" : undefined} onClick={tikla}>{simge}<span>{ad}</span></button>;
+}
+
+// Veri getir; hata olursa göster, oturum düştüyse giriş ekranına dön.
+function useVeri<T>(getir: () => Promise<T>, oturumBitti: (e: unknown) => boolean, bag: unknown[] = []) {
+  const [veri, setVeri] = useState<T | null>(null);
+  const [hata, setHata] = useState("");
+  const yenile = useCallback(() => {
+    getir().then(v => { setVeri(v); setHata(""); })
+      .catch((e: Error) => { if (!oturumBitti(e)) setHata(e.message); });
+  }, bag); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(yenile, [yenile]);
+  return { veri, setVeri, hata, yenile };
+}
+
+function Giris({ ilk, bitti }: { ilk: boolean; bitti: () => void }) {
+  const [eposta, setEposta] = useState("");
+  const [sifre, setSifre] = useState("");
+  const [sifre2, setSifre2] = useState("");
+  const [hata, setHata] = useState("");
+  const [mesgul, setMesgul] = useState(false);
+  async function gonder(e: React.FormEvent) {
+    e.preventDefault(); setHata("");
+    if (ilk && sifre !== sifre2) return setHata("Şifreler aynı değil");
+    setMesgul(true);
+    try { await (ilk ? ilkKurulum(eposta, sifre) : giris(eposta, sifre)); bitti(); }
+    catch (x) { setHata((x as Error).message); }
+    finally { setMesgul(false); }
+  }
+  return <div className="pn-tam"><form className="pn-kutu" onSubmit={gonder}>
+    <h1>{ilk ? "Paneli kur" : "Panele giriş"}</h1>
+    {ilk && <p>İlk kez açıyorsun. Panele girerken kullanacağın e-postayı ve şifreyi belirle. Şifreyi bir yere not et.</p>}
+    <label>E-posta<input type="email" autoComplete="username" required value={eposta} onChange={e => setEposta(e.target.value)} /></label>
+    <label>Şifre{ilk && " (en az 8 karakter)"}<input type="password" autoComplete={ilk ? "new-password" : "current-password"} required minLength={ilk ? 8 : 1} value={sifre} onChange={e => setSifre(e.target.value)} /></label>
+    {ilk && <label>Şifre (tekrar)<input type="password" autoComplete="new-password" required value={sifre2} onChange={e => setSifre2(e.target.value)} /></label>}
+    {hata && <p className="pn-uyari" role="alert">{hata}</p>}
+    <button className="pn-ana" disabled={mesgul}>{mesgul ? "Bekle…" : ilk ? "Kur ve gir" : "Giriş yap"}</button>
+  </form></div>;
+}
+
+type Ortak = { oturumBitti: (e: unknown) => boolean };
+
+function OzetEkrani({ ac, git, soruya, oturumBitti }: Ortak & { ac: (id: string) => void; git: (s: Asama) => void; soruya: () => void }) {
+  const { veri: o, hata } = useVeri(() => yonetim<Ozet>("/ozet"), oturumBitti);
+  if (hata) return <p className="pn-uyari">{hata}</p>;
+  if (!o) return <p className="pn-soluk">Yükleniyor…</p>;
+  const bugun = new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  return <section className="pn-bolum">
+    <div className="pn-baslik"><h1>Bugün</h1><span className="pn-soluk">{bugun}</span></div>
+    <div className="pn-kartlar">
+      <button className="pn-sayi vurgulu" onClick={() => git("yeni")}><b>{o.sayilar.yeni}</b>Yeni sipariş</button>
+      <button className="pn-sayi" onClick={() => git("hazirlaniyor")}><b>{o.sayilar.hazirlaniyor}</b>Kargoya verilecek</button>
+      <div className="pn-satis">
+        <div><span>Bugünkü satış</span><b>{tl(o.satis.bugun)}</b><span className="pn-soluk">{o.satis.bugun_adet} sipariş</span></div>
+        <div className="pn-sag"><span>Bu hafta {tl(o.satis.hafta)}</span><span>Bu ay {tl(o.satis.ay)}</span></div>
+      </div>
+      <button className="pn-sayi" onClick={() => git("kargoda")}><b>{o.sayilar.kargoda}</b>Kargoda</button>
+      <button className="pn-sayi" onClick={soruya}><b>{o.sayilar.bekleyen_soru}</b>Cevap bekleyen soru</button>
+    </div>
+    <h2>Dikkat isteyenler</h2>
+    {o.dikkat.length === 0 ? <p className="pn-soluk">Şu an geciken sipariş yok.</p>
+      : <ul className="pn-liste">{o.dikkat.map(d => <li key={d.id}>
+        <button className="pn-dikkat" onClick={() => ac(d.id)}>#{d.no} · {d.musteri} · son kargo günü {new Date(d.son_kargo_tarihi).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })}</button>
+      </li>)}</ul>}
+  </section>;
+}
+
+const SEKMELER: Asama[] = ["yeni", "hazirlaniyor", "kargoda", "teslim", "iptal"];
+
+function SiparislerEkrani({ sekme, setSekme, ac, oturumBitti }: Ortak & { sekme: Asama; setSekme: (s: Asama) => void; ac: (id: string) => void }) {
+  const { veri, hata, yenile } = useVeri(
+    () => yonetim<{ sayilar: Record<Asama, number>; siparisler: SiparisOzeti[] }>("/siparisler?sekme=" + sekme), oturumBitti, [sekme]);
+  const [islem, setIslem] = useState<string | null>(null);
+  const [islemHata, setIslemHata] = useState("");
+  async function onayla(id: string) {
+    setIslem(id); setIslemHata("");
+    try { await yonetim(`/siparisler/${id}`, { islem: "onayla" }); yenile(); }
+    catch (e) { if (!oturumBitti(e)) setIslemHata((e as Error).message); }
+    finally { setIslem(null); }
+  }
+  return <section className="pn-bolum">
+    <div className="pn-baslik"><h1>Siparişler</h1></div>
+    <div className="pn-cipler" role="tablist">
+      {SEKMELER.map(s => <button key={s} role="tab" aria-selected={s === sekme} onClick={() => setSekme(s)}>
+        {ASAMA_ADI[s]}{veri && veri.sayilar[s] ? " " + veri.sayilar[s] : ""}</button>)}
+    </div>
+    {(hata || islemHata) && <p className="pn-uyari" role="alert">{hata || islemHata}</p>}
+    {!veri ? <p className="pn-soluk">Yükleniyor…</p>
+      : veri.siparisler.length === 0 ? <p className="pn-soluk">Bu bölümde sipariş yok.</p>
+      : <ul className="pn-liste">{veri.siparisler.map(s => <li key={s.id} className="pn-siparis">
+        <button className="pn-siparis-ac" onClick={() => ac(s.id)}>
+          <span className="pn-satir pn-soluk"><span>#{s.no} · {tarih(s.tarih)}</span>{s.gecikiyor && <span className="pn-gec">Kargo günü yaklaştı</span>}</span>
+          <strong>{s.urunler.map(u => `${u.ad} · ${u.secenek}${u.adet > 1 ? " ×" + u.adet : ""}`).join(", ")}</strong>
+          <span className="pn-satir"><span>{s.musteri}{s.sehir ? " · " + s.sehir : ""}</span><b>{tl(s.toplam)}</b></span>
+          {s.takip_no && <span className="pn-soluk">DHL {s.takip_no}</span>}
+        </button>
+        {s.asama === "yeni" && <button className="pn-ana" disabled={islem === s.id} onClick={() => onayla(s.id)}>
+          {islem === s.id ? "Bekle…" : "Siparişi onayla, hazırla"}</button>}
+        {s.asama === "hazirlaniyor" && <button className="pn-ikincil" onClick={() => ac(s.id)}><Truck /> Kargoya ver</button>}
+      </li>)}</ul>}
+  </section>;
+}
+
+const ADIMLAR: Asama[] = ["yeni", "hazirlaniyor", "kargoda", "teslim"];
+
+function SiparisEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: () => void }) {
+  const { veri, setVeri, hata } = useVeri(async () => (await yonetim<{ siparis: SiparisDetayi }>(`/siparisler/${id}`)).siparis, oturumBitti, [id]);
+  const [takip, setTakip] = useState("");
+  const [mesgul, setMesgul] = useState(false);
+  const [islemHata, setIslemHata] = useState("");
+  const [iptalSor, setIptalSor] = useState(false);
+  useEffect(() => { if (veri?.takip_no) setTakip(veri.takip_no); }, [veri?.takip_no]);
+
+  async function yap(islem: string, ek: Record<string, string> = {}) {
+    setMesgul(true); setIslemHata("");
+    try { setVeri((await yonetim<{ siparis: SiparisDetayi }>(`/siparisler/${id}`, { islem, ...ek })).siparis); setIptalSor(false); }
+    catch (e) { if (!oturumBitti(e)) setIslemHata((e as Error).message); }
+    finally { setMesgul(false); }
+  }
+  if (hata) return <section className="pn-bolum"><button className="pn-geri" onClick={geri}><ChevronLeft /> Siparişler</button><p className="pn-uyari">{hata}</p></section>;
+  if (!veri) return <p className="pn-soluk">Yükleniyor…</p>;
+  const s = veri;
+  const sira = ADIMLAR.indexOf(s.asama);
+  return <section className="pn-bolum">
+    <button className="pn-geri" onClick={geri}><ChevronLeft /> Siparişler</button>
+    <div className="pn-baslik"><h1>#{s.no}</h1><span className={"pn-etiket " + s.asama}>{ASAMA_ADI[s.asama]}</span></div>
+    {s.asama !== "iptal" && <ol className="pn-adimlar">{ADIMLAR.map((a, i) => <li key={a} className={i <= sira ? "tamam" : ""}>{ASAMA_ADI[a]}</li>)}</ol>}
+    <div className="pn-kutucuk">
+      {s.urunler.map((u, i) => <div key={i} className="pn-urun-satir">
+        {u.handle && <img src={`/urunler/${u.handle}/1.webp`} alt="" width={56} height={56} />}
+        <div><strong>{u.ad}</strong><span>{u.secenek} · {u.adet} adet · {tl(u.birim_fiyat)}</span></div>
+      </div>)}
+      <span className="pn-soluk">Ürünler {tl(s.ara_toplam)} · Kargo {tl(s.kargo)} · <b>Toplam {tl(s.toplam)}</b></span>
+    </div>
+    <div className="pn-bilgi"><h2>Teslimat</h2>
+      <p>{s.adres.ad}{s.adres.telefon ? " · " + s.adres.telefon : ""}<br />{s.adres.satir}<br />
+        {[s.adres.ilce, s.adres.il, s.adres.posta_kodu].filter(Boolean).join(" / ")}</p>
+      <p className="pn-soluk">{s.eposta}</p>
+    </div>
+    <div className="pn-bilgi"><h2>Ödeme</h2><p>Kartla ödendi · {tarih(s.tarih)}</p>
+      {s.asama !== "iptal" && s.asama !== "teslim" && s.asama !== "kargoda" && <p className="pn-soluk">
+        En geç {new Date(s.son_kargo_tarihi).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })} kargoya verilmeli.</p>}
+    </div>
+    {islemHata && <p className="pn-uyari" role="alert">{islemHata}</p>}
+    {s.asama === "yeni" && <button className="pn-ana" disabled={mesgul} onClick={() => yap("onayla")}>Siparişi onayla, hazırlamaya başla</button>}
+    {(s.asama === "yeni" || s.asama === "hazirlaniyor" || s.asama === "kargoda") && <form className="pn-form" onSubmit={e => { e.preventDefault(); yap("kargola", { takip_no: takip }); }}>
+      <label>DHL takip numarası<input value={takip} onChange={e => setTakip(e.target.value)} placeholder="DHL'in verdiği gönderi numarası" inputMode="text" autoComplete="off" /></label>
+      <button className={s.asama === "kargoda" ? "pn-ikincil" : "pn-ana"} disabled={mesgul || takip.trim().length < 6}>
+        {s.asama === "kargoda" ? "Takip numarasını düzelt" : "Kargoya verildi olarak işaretle"}</button>
+      <span className="pn-soluk">Müşteri sipariş takibi sayfasında bu numarayı ve DHL bağlantısını görür.</span>
+    </form>}
+    {s.takip_linki && <a className="pn-baglanti" href={s.takip_linki} target="_blank" rel="noopener">DHL'de takip et</a>}
+    {s.asama === "kargoda" && <button className="pn-ikincil" disabled={mesgul} onClick={() => yap("teslim")}>Teslim edildi</button>}
+    {(s.asama === "yeni" || s.asama === "hazirlaniyor") && (iptalSor
+      ? <div className="pn-onay"><p>Sipariş iptal edilecek, ödeme müşteriye iade edilecek. Emin misin?</p>
+        <div className="pn-satir"><button className="pn-tehlike" disabled={mesgul} onClick={() => yap("iptal")}>Evet, iptal et</button>
+          <button className="pn-ikincil" onClick={() => setIptalSor(false)}>Vazgeç</button></div></div>
+      : <button className="pn-tehlike-cizgi" onClick={() => setIptalSor(true)}>Siparişi iptal et</button>)}
+  </section>;
+}
+
+function UrunlerEkrani({ oturumBitti }: Ortak) {
+  const { veri, setVeri, hata } = useVeri(async () => (await yonetim<{ urunler: PanelUrun[] }>("/urunler")).urunler, oturumBitti);
+  const [acik, setAcik] = useState<string | null>(null);
+  if (hata) return <p className="pn-uyari">{hata}</p>;
+  if (!veri) return <p className="pn-soluk">Yükleniyor…</p>;
+  const degisti = (u: PanelUrun) => setVeri(veri.map(x => x.id === u.id ? u : x));
+  return <section className="pn-bolum">
+    <div className="pn-baslik"><h1>Ürünler</h1><span className="pn-soluk">{veri.filter(u => u.yayinda).length} ürün satışta</span></div>
+    <ul className="pn-liste">{veri.map(u => <li key={u.id} className="pn-urun">
+      <button className="pn-urun-ust" aria-expanded={acik === u.id} onClick={() => setAcik(acik === u.id ? null : u.id)}>
+        <img src={`/urunler/${u.handle}/1.webp`} alt="" width={56} height={56} />
+        <span><strong>{u.ad}</strong>
+          <span className={u.yayinda ? "pn-iyi" : "pn-soluk"}>{u.yayinda ? "Satışta" : "Yayında değil"} · {u.fiyat != null ? tl(u.fiyat) : "fiyat yok"} · {u.numaralar.filter(n => n.acik).length} numara açık</span></span>
+      </button>
+      {acik === u.id && <UrunDuzenle urun={u} degisti={degisti} oturumBitti={oturumBitti} />}
+    </li>)}</ul>
+  </section>;
+}
+
+function UrunDuzenle({ urun, degisti, oturumBitti }: Ortak & { urun: PanelUrun; degisti: (u: PanelUrun) => void }) {
+  const [fiyat, setFiyat] = useState(urun.fiyat != null ? String(urun.fiyat) : "");
+  const [mesgul, setMesgul] = useState(false);
+  const [hata, setHata] = useState("");
+  const [bilgi, setBilgi] = useState("");
+  async function kaydet(govde: object, mesaj: string) {
+    setMesgul(true); setHata(""); setBilgi("");
+    try { degisti((await yonetim<{ urun: PanelUrun }>(`/urunler/${urun.id}`, govde)).urun); setBilgi(mesaj); }
+    catch (e) { if (!oturumBitti(e)) setHata((e as Error).message); }
+    finally { setMesgul(false); }
+  }
+  const sayi = Number(fiyat.replace(/\./g, "").replace(",", "."));
+  return <div className="pn-duzenle">
+    <form className="pn-satir" onSubmit={e => { e.preventDefault(); kaydet({ fiyat: sayi }, "Fiyat kaydedildi"); }}>
+      <label className="pn-fiyat">Fiyat (TL)<input inputMode="decimal" value={fiyat} onChange={e => setFiyat(e.target.value)} /></label>
+      <button className="pn-ikincil" disabled={mesgul || !Number.isFinite(sayi) || sayi <= 0 || sayi === urun.fiyat}>Kaydet</button>
+    </form>
+    <p className="pn-soluk">Numaralar (dokununca açılır ya da kapanır)</p>
+    <div className="pn-numaralar">{urun.numaralar.map(n => <button key={n.variant_id} aria-pressed={n.acik} disabled={mesgul}
+      aria-label={`${n.numara} numara ${n.acik ? "açık, kapatmak için dokun" : "kapalı, açmak için dokun"}`}
+      onClick={() => kaydet({ numaralar: { [n.variant_id]: !n.acik } }, `${n.numara} numara ${n.acik ? "kapatıldı" : "açıldı"}`)}>{n.numara}</button>)}</div>
+    <button className="pn-ikincil" disabled={mesgul} onClick={() => kaydet({ yayinda: !urun.yayinda }, urun.yayinda ? "Ürün yayından kaldırıldı" : "Ürün satışa açıldı")}>
+      {urun.yayinda ? "Yayından kaldır" : "Satışa aç"}</button>
+    {hata && <p className="pn-uyari" role="alert">{hata}</p>}
+    {bilgi && <p className="pn-iyi" role="status">{bilgi}</p>}
+  </div>;
+}
+
+function SorularEkrani({ oturumBitti }: Ortak) {
+  const [durum, setDurum] = useState<Soru["durum"]>("bekliyor");
+  const { veri, hata, yenile } = useVeri(async () => (await yonetim<{ sorular: Soru[] }>("/sorular?durum=" + durum)).sorular, oturumBitti, [durum]);
+  return <section className="pn-bolum">
+    <div className="pn-baslik"><h1>Sorular</h1></div>
+    <div className="pn-cipler" role="tablist">
+      {(["bekliyor", "cevaplandi", "gizli"] as const).map(d => <button key={d} role="tab" aria-selected={d === durum} onClick={() => setDurum(d)}>
+        {d === "bekliyor" ? "Cevap bekleyen" : d === "cevaplandi" ? "Cevaplanan" : "Gizlenen"}</button>)}
+    </div>
+    {hata && <p className="pn-uyari">{hata}</p>}
+    {!veri ? <p className="pn-soluk">Yükleniyor…</p>
+      : veri.length === 0 ? <p className="pn-soluk">Bu bölümde soru yok.</p>
+      : <ul className="pn-liste">{veri.map(s => <SoruKart key={s.id} soru={s} bitti={yenile} oturumBitti={oturumBitti} />)}</ul>}
+  </section>;
+}
+
+function SoruKart({ soru, bitti, oturumBitti }: Ortak & { soru: Soru; bitti: () => void }) {
+  const [cevap, setCevap] = useState(soru.cevap ?? "");
+  const [mesgul, setMesgul] = useState(false);
+  const [hata, setHata] = useState("");
+  async function gonder(govde: object) {
+    setMesgul(true); setHata("");
+    try { await yonetim(`/sorular/${soru.id}`, govde); bitti(); }
+    catch (e) { if (!oturumBitti(e)) setHata((e as Error).message); }
+    finally { setMesgul(false); }
+  }
+  return <li className="pn-soru">
+    <span className="pn-soluk">{soru.urun_adi} · {soru.ad ?? "Müşteri"} · {tarih(soru.created_at)}</span>
+    <strong>{soru.soru}</strong>
+    <form onSubmit={e => { e.preventDefault(); gonder({ cevap }); }}>
+      <label className="pn-gizli-etiket" htmlFor={"c-" + soru.id}>Cevap</label>
+      <textarea id={"c-" + soru.id} rows={3} value={cevap} onChange={e => setCevap(e.target.value)} placeholder="Cevabını yaz. Ürün sayfasında soruyla birlikte görünür." />
+      <div className="pn-satir">
+        <button className="pn-ana" disabled={mesgul || cevap.trim().length < 2}>{soru.cevap ? "Cevabı güncelle" : "Cevapla"}</button>
+        <button type="button" className="pn-ikincil" disabled={mesgul} onClick={() => gonder({ gizle: soru.durum !== "gizli" })}>
+          {soru.durum === "gizli" ? "Geri al" : "Gizle"}</button>
+      </div>
+    </form>
+    {hata && <p className="pn-uyari" role="alert">{hata}</p>}
+  </li>;
+}

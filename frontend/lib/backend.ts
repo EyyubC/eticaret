@@ -46,7 +46,7 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
 
 type Ayar = { backend: string; publishable_key: string; region_id: string };
 let ayarSozu: Promise<Ayar> | null = null;
-function ayar() {
+export function ayar() {
   ayarSozu ??= fetch("/api/ayar").then(async r => {
     if (!r.ok) throw new Error((await r.json().catch(() => null))?.hata ?? "Mağaza ayarı okunamadı");
     return r.json();
@@ -60,7 +60,7 @@ export class BackendHatasi extends Error {
   constructor(message: string, durum: number) { super(message); this.durum = durum; }
 }
 
-async function istek<T>(yol: string, govde?: unknown): Promise<T> {
+export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
   const a = await ayar();
   const r = await fetch(a.backend + yol, {
     method: govde === undefined ? "GET" : "POST",

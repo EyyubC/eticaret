@@ -24,7 +24,13 @@ export default async function veriGuncelle(args: ExecArgs) {
   } })
   const inventory = container.resolve(Modules.INVENTORY)
   const levels = await inventory.listInventoryLevels({ location_id }, { take: 100000 })
-  const dusuk = levels.filter((l) => Number(l.stocked_quantity) < VARSAYILAN_STOK)
+  // Panelden kapatılan numaralar (variant metadata.kapali) olduğu gibi kalır.
+  const query = container.resolve("query")
+  const { data: kapaliVaryantlar } = await query.graph({ entity: "product_variant", fields: ["sku", "metadata"] })
+  const kapaliSku = new Set((kapaliVaryantlar as any[]).filter((v) => v.metadata?.kapali).map((v) => v.sku))
+  const kalemler = await inventory.listInventoryItems({}, { take: 100000, select: ["id", "sku"] })
+  const kapaliKalem = new Set(kalemler.filter((k: any) => kapaliSku.has(k.sku)).map((k: any) => k.id))
+  const dusuk = levels.filter((l) => Number(l.stocked_quantity) < VARSAYILAN_STOK && !kapaliKalem.has(l.inventory_item_id))
   if (dusuk.length) {
     await updateInventoryLevelsWorkflow(container).run({ input: {
       updates: dusuk.map((l) => ({ id: l.id, location_id, inventory_item_id: l.inventory_item_id, stocked_quantity: VARSAYILAN_STOK })),

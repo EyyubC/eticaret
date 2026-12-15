@@ -1,0 +1,25 @@
+import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { siparisleriGetir, siparisOzeti } from "../../../../lib/panel"
+import { URUN_SORU } from "../../../../modules/urun-soru"
+
+// GET /admin/panel/ozet — panelin ilk ekranı: sayılar, satış toplamları, dikkat isteyen siparişler.
+export async function GET(req: MedusaRequest, res: MedusaResponse) {
+  const simdi = new Date()
+  const ozetler = (await siparisleriGetir(req.scope)).map((o) => siparisOzeti(o, simdi))
+  const sayi = (a: string) => ozetler.filter((o) => o.asama === a).length
+
+  // Gün, hafta (pazartesi) ve ay başı Türkiye saatine göre (UTC+3).
+  const tr = new Date(simdi.getTime() + 3 * 3600_000)
+  const gunBasi = Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate()) - 3 * 3600_000
+  const haftaBasi = gunBasi - ((tr.getUTCDay() + 6) % 7) * 86400_000
+  const ayBasi = Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), 1) - 3 * 3600_000
+  const satis = ozetler.filter((o) => o.asama !== "iptal" && o.asama !== "odeme_bekliyor")
+  const toplam = (bas: number) => satis.filter((o) => +new Date(o.tarih) >= bas).reduce((t, o) => t + o.toplam, 0)
+
+  const sorular = await (req.scope.resolve(URUN_SORU) as any).listSorus({ durum: "bekliyor" }, { select: ["id"] })
+  res.json({
+    sayilar: { yeni: sayi("yeni"), hazirlaniyor: sayi("hazirlaniyor"), kargoda: sayi("kargoda"), bekleyen_soru: sorular.length },
+    satis: { bugun: toplam(gunBasi), hafta: toplam(haftaBasi), ay: toplam(ayBasi), bugun_adet: satis.filter((o) => +new Date(o.tarih) >= gunBasi).length },
+    dikkat: ozetler.filter((o) => o.gecikiyor).map((o) => ({ id: o.id, no: o.no, son_kargo_tarihi: o.son_kargo_tarihi, musteri: o.musteri })),
+  })
+}
