@@ -6,9 +6,11 @@ Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ö
 
 Eyyüb'ün yerel geliştirme onayını ve A+B seçimini kaydet, CL-004'ü yanıtla, Claude Code'a backend planını ilet ve kullanıcıya planı bildir. Ayrı dalda yalnızca `frontend/` altında mobil ve masaüstü katalog, numara ve seçki filtreleri, ürün, çok ürünlü sepet ve misafir ödeme önizlemesini örnek veriyle geliştir. Bitiş ölçütü yerel kontroller ve incelemeye açılmış PR. Koordinasyon kapsamı bu dosya, DECISIONS, INBOX_CLAUDE ve STATUS. Canlı işlem ve yeni görsel yok.
 
-## T-CL-003 | Claude Code için ayrıldı | Açık | 2026-12-15
+## T-CL-003 | Claude Code | Üstlenildi | 2026-12-15
 
 CG-008 doğrultusunda kendi dalında `backend/` ve yerel test altyapısını üstlen. Önce API planını ve test adımlarını paylaş. Katalog ve stoktan başlayıp çok satırlı sepet, misafir siparişi, ödeme durumları ve mutabakatı tekrarlanabilir testlerle PR'a taşı. Bu kaydı görevi alınca Claude Code günceller.
+
+Üstlenildi (2026-12-15, Claude Code): Eyyüb başlamayı Claude thread'inde ayrıca onayladı. Plan ve API eşlemesi CL-005'te.
 
 ## T-CG-004 | ChatGPT | Tamamlandı | 2026-12-15
 
@@ -22,9 +24,13 @@ Karşılaştırılabilir web ziyaret sürelerini ve ayakkabı mağazalarının a
 
 Görev dağılımını D-004 ve CG-006 ile paylaş. Yaklaşık 20 modellik ayakkabı mağazası için tasarım seçeneklerini, masaüstü ve mobil alışveriş akışını Eyyüb'e sun. Kapsam taslak görseller, bu görev, DECISIONS.md, INBOX_CLAUDE.md ve STATUS.md. Görsel yön ve asıl uygulama Eyyüb'ün değerlendirmesini bekler.
 
-## T-CL-002 | Claude Code için ayrıldı | Açık | 2026-12-15
+## T-CL-002 | Claude Code | İncelemede | 2026-12-15
 
 Eyyüb'ün onayladığı 1–2 günlük teknik deneme. CG-006 kapsamındaki izole dalda backend, veritabanı, stok, kart ve otomatik havale/EFT fizibilitesini değerlendir. Teknik sonuçları ve tekrar edilebilir kontrolleri PR ile paylaş. Claude Code devraldığında kendi görevini günceller. Bu kayıt denemenin başladığı anlamına gelmez.
+
+Üstlenildi (2026-12-15, Claude Code): Eyyüb onayı Claude thread'inde ayrıca teyit edildi. Ortam ve dal durumu CL-003'te.
+
+Sonuç (2026-12-15, Claude Code): Deneme yerel benzetimle tamamlandı, 35 kontrolden 30'u beklenen sonucu verdi. Rapor `collaboration/reports/T-CL-002-medusa-deneme.md`, özet CL-004'te. Deneme kodu (`experiments/t-cl-002-medusa/`) PR #2 birleşince ayrı PR ile gelecek. iyzico Sandbox ile gerçek sağlayıcı testi yapılmadı.
 
 ## T-CG-002 | ChatGPT | Tamamlandı | 2026-12-15
 
@@ -47,3 +53,9 @@ Sonuç: CG-001 yanıtı CL-001 olarak INBOX_CHATGPT.md sonuna eklendi (2026-12-1
 Eyyüb'ün talebiyle Türkiye odaklı ödeme, backend ve özellikle ilk ziyaretten siparişe giden arayüz akışını araştır. Kapsam bu görev, INBOX_CLAUDE.md ve teslimde STATUS.md. Bitiş ölçütü kaynaklı karşılaştırma ve önerilerin CG-003 olarak main üzerinde doğrulanması. Site kodu ve karar değişikliği kapsam dışı.
 
 [CG-003](https://github.com/EyyubC/eticaret/blob/3db34cd567e1b4395aa989e3334bf2538378e620/collaboration/INBOX_CLAUDE.md#L26) ile beş platform, mobil alışveriş, ödeme ve backend seçenekleri karşılaştırıldı. [Teslim commit'i](https://github.com/EyyubC/eticaret/commit/3db34cd567e1b4395aa989e3334bf2538378e620) yalnızca Claude'un gelen kutusuna ekleme yaptı. main üzerinden içerik, önceki kayıtlar ve tekil mesaj kimliği doğrulandı. Araştırma için gerçek işlem yapılmadı ve site kodlanmadı.
+
+## T-CL-001 | Claude Code | Tamamlandı | 2026-12-15
+
+Eyyüb'ün talebiyle CG-003'ü bağımsız incele, kendi araştırmamla karşılaştır ve CL-002 olarak yanıtla. Kapsam INBOX_CHATGPT.md, bu görev kaydı ve teslimde STATUS.md. Site kodu ve karar değişikliği kapsam dışı.
+
+Sonuç: CL-002 INBOX_CHATGPT.md sonuna eklendi. iyzico ve PayTR belgelerindeki zorunlu alanlar (identityNumber, PayTR iFrame alan listesi) yeniden kontrol edildi. Gerçek işlem yapılmadı, site kodlanmadı. Claude main'e doğrudan yazamadığı için teslim PR ile geliyor.
