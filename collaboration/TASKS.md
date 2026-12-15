@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-007 | ChatGPT | Sürüyor | 2026-12-15
+
+Eyyüb'ün isteğiyle ilk stok girişi ve günlük stok yönetimi seçeneklerini Claude ile değerlendir. Kapsam TASKS.md ve INBOX_CLAUDE.md. Görüş talebini ilet, yanıt geldiğinde önerileri karşılaştır. Kod ve stok değişikliği yok.
+
 ## T-CG-006 | ChatGPT | Sürüyor | 2026-12-15
 
 Vitrinde kategori ve kullanım alanı sekmelerinin alt çizgisini kaydır. Kapsam frontend/components ve frontend/app/style.css. Mobil, masaüstü ve azaltılmış hareket tercihinde kontrol edip PR aç.
