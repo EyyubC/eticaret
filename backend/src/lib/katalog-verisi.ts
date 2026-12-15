@@ -1,4 +1,4 @@
-// Yerel test kataloğu: Eyyüb'ün fotoğraflarındaki 9 ürün kartı (CG-009).
+// Yerel test kataloğu: Eyyüb'ün fotoğraflarındaki 10 ürün kartı (CG-009).
 // Ürün adları, fiyatlar, stoklar ve vergi oranı ÖRNEKTİR; gerçek ticari koşul değildir.
 // Fotoğraflar vitrinde (frontend/public/urunler/<handle>/); backend görsel tutmaz, `gorsel` null döner.
 // Her kart ayrı bir Medusa ürünüdür: kart adresi = ürün handle'ı. Aynı modelin renkleri `model` ile bağlanır.
@@ -58,8 +58,10 @@ export const KARTLAR: Kart[] = [
     seckiler: ["davet", "ofis"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
   kart({ handle: "sivri-kahve", ad: "Sivri Burun Stiletto", kod: "SVR", model: "sivri", kategori: "stiletto", renk: R.kahve, fiyat: 1799,
     seckiler: ["ofis", "davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
-  kart({ handle: "tas-tokali-siyah", ad: "Taş Tokalı Topuklu", kod: "TST", model: "tas-tokali", kategori: "stiletto", renk: R.siyah, fiyat: 1899,
-    seckiler: ["davet"], metadata: { topuk_tipi: "geometrik", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "siyah-stiletto-takim", ad: "Siyah Stiletto Çanta Takımı", kod: "STK", model: "stiletto-takim", kategori: "takim", renk: R.siyah, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
+  kart({ handle: "krem-stiletto-takim", ad: "Krem Stiletto Çanta Takımı", kod: "STK", model: "stiletto-takim", kategori: "takim", renk: R.krem, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
   kart({ handle: "sampanya-takim", ad: "Şampanya Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.sampanya, fiyat: 2999,
     seckiler: ["davet"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi+canta" } }),
   kart({ handle: "gumus-takim", ad: "Gümüş Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.gumus, fiyat: 2999,

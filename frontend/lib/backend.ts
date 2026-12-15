@@ -16,16 +16,17 @@ const kategoriler: Record<string, Category> = { klasik: "Klasik", stiletto: "Sti
 const seckiler: Record<string, Occasion> = { gunluk: "Günlük", ofis: "Ofis", davet: "Davet" };
 const topuklar: Record<string, string> = { blok: "Blok topuk", ince: "İnce topuk", geometrik: "Geometrik topuk" };
 // Vitrinin önerilen sırası. Listede olmayan yeni kartlar sona eklenir.
-const sira = ["kalp-krem", "tas-tokali-siyah", "sampanya-takim", "sivri-kahve", "gumus-takim",
+const sira = ["kalp-krem", "siyah-stiletto-takim", "krem-stiletto-takim", "sampanya-takim", "sivri-kahve", "gumus-takim",
   "blok-siyah", "blok-krem", "kalp-siyah", "antrasit-takim"];
 
 export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
   const sonuc: Product[] = [];
   for (const u of urunler) {
+    if (u.handle === "tas-tokali-siyah") continue;
     const category = kategoriler[u.kategori];
     if (!category || u.fiyat.en_az == null) continue; // fiyatı olmayan kart satılmaz
     const color = u.renk.ad;
-    const family = u.model === "tas-tokali" ? "tas" : u.model;
+    const family = u.model;
     sonuc.push({
       handle: u.handle, name: u.ad, category, color, family, tone: "#f8f6f4",
       occasions: u.seckiler.map(s => seckiler[s]).filter(Boolean),

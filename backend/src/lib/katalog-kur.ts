@@ -78,22 +78,7 @@ export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = K
   })
   const kategoriId = Object.fromEntries(kategoriler.map((k) => [k.handle, k.id]))
 
-  await createProductsWorkflow(container).run({
-    input: {
-      products: kartlar.map((k) => ({
-        title: k.ad, handle: k.handle, status: ProductStatus.PUBLISHED,
-        shipping_profile_id: profile.id,
-        metadata: { ...k.metadata, model: k.model, kategori: k.kategori, kategori_ad: KATEGORILER[k.kategori] },
-        category_ids: k.seckiler.map((s) => kategoriId[s]),
-        options: [{ title: "Renk", values: [k.renk.ad] }, { title: "Numara", values: k.numaralar }],
-        variants: k.numaralar.map((n) => ({
-          title: `${k.renk.ad} / ${n}`, sku: sku(k, n), manage_inventory: true,
-          options: { Renk: k.renk.ad, Numara: n }, prices: [{ amount: k.fiyat, currency_code: "try" }],
-        })),
-        sales_channels: [{ id: channel.id }],
-      })),
-    },
-  })
+  await kartlariEkle(container, kartlar, kategoriId, profile.id, channel.id)
 
   const { data: items } = await query.graph({ entity: "inventory_item", fields: ["id", "sku"] })
   const levels: CreateInventoryLevelInput[] = items.map((i: any) => ({
@@ -102,4 +87,23 @@ export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = K
   await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } })
 
   return { publishable_key: key.token, region_id: region.id, location_id: location.id, sales_channel_id: channel.id }
+}
+
+export async function kartlariEkle(container: MedusaContainer, kartlar: Kart[], kategoriId: Record<string, string>, profileId: string, channelId: string) {
+  await createProductsWorkflow(container).run({
+    input: {
+      products: kartlar.map((k) => ({
+        title: k.ad, handle: k.handle, status: ProductStatus.PUBLISHED,
+        shipping_profile_id: profileId,
+        metadata: { ...k.metadata, model: k.model, kategori: k.kategori, kategori_ad: KATEGORILER[k.kategori] },
+        category_ids: k.seckiler.map((s) => kategoriId[s]),
+        options: [{ title: "Renk", values: [k.renk.ad] }, { title: "Numara", values: k.numaralar }],
+        variants: k.numaralar.map((n) => ({
+          title: `${k.renk.ad} / ${n}`, sku: sku(k, n), manage_inventory: true,
+          options: { Renk: k.renk.ad, Numara: n }, prices: [{ amount: k.fiyat, currency_code: "try" }],
+        })),
+        sales_channels: [{ id: channelId }],
+      })),
+    },
+  })
 }

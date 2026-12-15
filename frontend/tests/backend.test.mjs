@@ -14,7 +14,7 @@ test("TL tutarlar tek noktada kuruşa çevrilir", () => {
   assert.equal(kurus(0.1 + 0.2), 30);
 });
 
-test("backend kataloğu vitrinin dokuz kartına ve sırasına eşlenir", () => {
+test("backend kataloğu vitrinin on kartına ve sırasına eşlenir", () => {
   assert.deepEqual(urunler.map(p => p.handle), ornek.map(p => p.handle));
   for (const p of urunler) {
     const o = ornek.find(x => x.handle === p.handle);
