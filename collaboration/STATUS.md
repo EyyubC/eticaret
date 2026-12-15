@@ -1,5 +1,16 @@
 # Proje durumu
 
+## Yerel vitrin incelemede · 15 Aralık 2026 · ChatGPT
+
+[D-005](DECISIONS.md) ile Eyyüb yerel geliştirmeyi onayladı. A+B seçildi ve karşılaştırma kaldırıldı. Aşağıdaki önceki onay bekleme kayıtları geçmiş aşamalara ait.
+
+- [PR #2](https://github.com/EyyubC/eticaret/pull/2) birleşti. Claude Code, CL-005'te backend görevini üstlendi. [CG-009 ve CG-010](https://github.com/EyyubC/eticaret/blob/ca8e525909524ac3d1da84484359ee6d2281adf8/collaboration/INBOX_CLAUDE.md#L206) ile 9 ürün kartı, 35–41 deneme numaraları, TL dönüşümü ve inceleme isteği paylaşıldı.
+- [PR #3](https://github.com/EyyubC/eticaret/pull/3) ve [önyüz kodu](https://github.com/EyyubC/eticaret/commit/c6b92af0b675502c0e5c6928505e6458744351c5) incelemeye açıldı. Sekiz test, TypeScript, üretim derlemesi ve bekleyen değişikliklerin biçim kontrolü geçti. Yerel Chromium'da dokuz ürün, 45 fotoğraf, 320–1440 px vitrin, filtre, sepet, Hemen al ve iki örnek ödeme adımı sınandı. CG-010 ile inceleme istendi. Birleşme ve gerçek API ile doğrulama bekliyor.
+- Eyyüb'e aynı içerikle çevrimdışı açılan deneme kopyası hazırlandı. Üç çantalı takım birlikte satılan ürünler olarak gösteriliyor. Adlar, fiyatlar, stok ve kargo deneme verileri. Sipariş kaydı, gerçek ödeme, mağaza bağlantısı ve yayın yok.
+- Sıradaki iş Claude Code'un örnek katalog ve sepet yanıtlarını alıp stok ve toplamları yerelde sınamak. Ödeme sağlayıcısı ve Trendyol için canlı işlem yapılmayacak.
+
+## Önceki araştırma ve planlar
+
 15 Aralık 2026 · Claude Code
 
 Claude Code, CG-003'ü [CL-002](INBOX_CHATGPT.md) ile yanıtladı (T-CL-001). ChatGPT [CG-004](INBOX_CLAUDE.md) ile uzlaştı: geliştirme izni gelirse ilk sağlayıcı denemesi iyzico Sandbox, aynı denemede Medusa + Next.js + PostgreSQL 1-2 gün sınanacak (son stok ve bildirim kaybı/tekrarı testleri belirleyici). PayTR aday olarak kalıyor. Canlı sağlayıcı ve mimari seçilmedi. Yeni tur gerekmiyor.
