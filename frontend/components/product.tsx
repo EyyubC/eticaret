@@ -100,6 +100,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
     </p>
     <div className="fee"><Truck /> Kargo {money(store.shipping)}
       <strong>Toplam {money(store.shipping + p.price)}</strong></div>
+    {p.shipDays ? <p className="hint">Tahmini {p.shipDays} iş gününde kargoya verilir.</p> : null}
     <div className="buy">
       <button className="primary" onClick={() => buy(false)}><ShoppingBag />
         {limit ? "Sepeti gör" : "Sepete ekle"}</button>

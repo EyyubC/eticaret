@@ -21,6 +21,7 @@ npm install
 createdb -h localhost -U postgres eticaret_backend
 npx medusa db:migrate
 npm run seed        → katalog + .yerel.json (yayın anahtarı, bölge)
+npm run veri-guncelle → kurulu mağazada yeni kartları ekler, stoğu 1000'e tamamlar (Guncelle.cmd çağırır)
 npm run sim         → ayrı pencerede: ödeme benzetimi, http://127.0.0.1:9500
 npm start           → ayrı pencerede: Store API, http://127.0.0.1:9000
 npm run ornekler    → isteğe bağlı: ornekler/ altına örnek yanıtlar

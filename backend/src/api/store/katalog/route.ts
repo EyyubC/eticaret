@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, QueryContext, getVariantAvailability } from "@medusajs/framework/utils"
+import { KARGOYA_VERILIS_IS_GUNU } from "../../../lib/katalog-verisi"
 
 // GET /store/katalog?numara=38&renk=siyah&secki=ofis&kategori=stiletto&kalip=dar&stokta=1&handle=…
 // Vitrin için sade katalog. Her ürün bir karttır (tek renk); kart adresi = handle.
@@ -78,6 +79,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       seckiler: (p.categories ?? []).map((c: any) => c.handle),
       topuk_tipi: md.topuk_tipi ?? null, topuk_cm: md.topuk_cm ?? null, kalip: md.kalip ?? null, malzeme: md.malzeme ?? null,
       icerik: md.icerik ?? null, // "ayakkabi" | "ayakkabi+canta" (takım tek satır, tek fiyat)
+      kargoya_verilis_is_gunu: Number(md.kargoya_verilis_is_gunu) || KARGOYA_VERILIS_IS_GUNU, // tahmini, vaat değil
       fiyat: { en_az: fiyatlar.length ? Math.min(...fiyatlar) : null, en_cok: fiyatlar.length ? Math.max(...fiyatlar) : null, para_birimi: "try", kdv_dahil: true },
       stokta_numaralar: [...new Set(varyantlar.filter((v: any) => v.stok === null || v.stok > 0).map((v: any) => v.numara))].sort(numaraSirala),
       varyantlar,

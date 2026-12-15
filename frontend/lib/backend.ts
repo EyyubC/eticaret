@@ -10,6 +10,7 @@ export type KatalogUrun = {
   handle: string; ad: string; model: string; kategori: string;
   renk: { ad: string; slug: string }; seckiler: string[]; topuk_tipi: string | null;
   fiyat: { en_az: number | null }; varyantlar: KatalogVaryant[];
+  kargoya_verilis_is_gunu?: number;
 };
 
 const kategoriler: Record<string, Category> = { klasik: "Klasik", stiletto: "Stiletto", takim: "Çantalı takımlar" };
@@ -36,6 +37,7 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
         .map(v => ({ id: v.id, size: Number(v.numara), stock: v.fiyat == null ? 0 : Math.max(0, v.stok) }))
         .sort((a, b) => a.size - b.size),
       photos: photosFor(u.handle, family, u.ad, color),
+      shipDays: u.kargoya_verilis_is_gunu,
     });
   }
   const yer = (h: string) => { const i = sira.indexOf(h); return i < 0 ? sira.length : i; };

@@ -6,13 +6,13 @@ import {
   createStockLocationsWorkflow, createTaxRegionsWorkflow, linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
-import { KARGO_TL, KARTLAR, KATEGORILER, KDV_ORANI, Kart, OZEL_STOK, SECKILER, VARSAYILAN_STOK, sku } from "./katalog-verisi"
+import { KARGO_TL, KARTLAR, KATEGORILER, KDV_ORANI, Kart, MAGAZA_STOK, SECKILER, StokAyari, sku } from "./katalog-verisi"
 
 export type KurulumSonucu = { publishable_key: string; region_id: string; location_id: string; sales_channel_id: string }
 
 // Boş bir veritabanına Türkiye bölgesi, kargo, satış kanalı, yayın anahtarı ve ayakkabı kataloğunu kurar.
 // Hem `npm run seed` hem de entegrasyon testleri bunu kullanır.
-export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = KARTLAR): Promise<KurulumSonucu> {
+export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = KARTLAR, stok: StokAyari = MAGAZA_STOK): Promise<KurulumSonucu> {
   const link = container.resolve(ContainerRegistrationKeys.LINK)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillment = container.resolve(Modules.FULFILLMENT)
@@ -82,7 +82,7 @@ export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = K
 
   const { data: items } = await query.graph({ entity: "inventory_item", fields: ["id", "sku"] })
   const levels: CreateInventoryLevelInput[] = items.map((i: any) => ({
-    location_id: location.id, inventory_item_id: i.id, stocked_quantity: OZEL_STOK[i.sku] ?? VARSAYILAN_STOK,
+    location_id: location.id, inventory_item_id: i.id, stocked_quantity: stok.ozel[i.sku] ?? stok.varsayilan,
   }))
   await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } })
 

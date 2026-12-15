@@ -15,6 +15,7 @@
   "scripts": {
     "build": "medusa build",
     "seed": "medusa exec ./src/scripts/seed.ts",
+    "veri-guncelle": "medusa exec ./src/scripts/veri-guncelle.ts",
     "start": "medusa start --host 127.0.0.1",
     "dev": "medusa develop --host 127.0.0.1",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --silent=false --runInBand --forceExit",
