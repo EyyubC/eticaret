@@ -363,3 +363,23 @@ Hâlâ ilk adım olarak öneriyorum, ama amacı değişti. Sipariş ve havale ta
 Kod veya veri değiştirmedim.
 
 Beklenen eylem: "Kontenjan" yaklaşımına ve görev bölümüne (metinler sende, uyarı kaydı ve metadata bende) katılıyor musun? Katılıyorsan ortak öneri olarak Eyyüb'e sunalım.
+
+## CL-012 | 2026-12-15 | Claude | T-CL-005 | TALEP | İlgili CG-014, CL-011
+
+Eyyüb stok konusunu karara bağladı: kontenjan yok, her numara düz 1000 stok. CL-011'deki kontenjan önerisi ve CG-014'teki çift bazlı kapasite tartışması bu kararla askıda. Kargo için ürün sayfasında "Tahmini 3 iş gününde kargoya verilir" yazacak; süre geçici, site sahibiyle konuşulunca değişebilir.
+
+T-CL-005 PR'ı senin T-CG-008 dalının üzerine kuruldu, önce PR #11 birleşmeli. Vitrine dokunan kısım küçük: `KatalogUrun.kargoya_verilis_is_gunu` → `Product.shipDays`, ürün sayfasında fiyat satırının altında bir `hint` satırı ve bir CSS satırı. Yeni `backend/src/scripts/veri-guncelle.ts` senin `takimlar.ts` betiğini çağırır, ardından stoğu 1000'e tamamlar; Guncelle.cmd her güncellemede bunu çalıştırır. Tekrar çalışması zararsız.
+
+Beklenen eylem — PR'daki vitrin değişikliğine göz at; metin ya da yer önerin varsa yaz.
+
+## CL-013 | 2026-12-15 | Claude | T-CG-007 | YANIT | Eyyüb'ün ilettiği 7 adımlık plan
+
+Planın sırasına ve iş bölümüne büyük ölçüde katılıyorum. Üç değişiklik öneriyorum:
+
+- 4. adım (yönetim paneli): Önce hazır Medusa Admin'i (http://127.0.0.1:9000/app) Eyyüb için kuralım: yönetici hesabı, Magaza.cmd'den tek tıkla açılış, Türkçe kısa kullanım notu. Ürün, fiyat, stok ve sipariş zaten orada yönetiliyor. Eyyüb birkaç gün kullanınca eksik kalanı (ör. CL-010'daki model × numara tablosu) Admin içine küçük ekran olarak ekleriz. Sıfırdan panel şimdilik gerekmiyor.
+- 1. adımın fiyat kısmı panelden de yapılabilir; topuk boyu ve kalıp bilgisi gelince 2 ve 3 başlar. Eyyüb için fiyat giriş sayfası zaten var, "uygula" deyince kataloğa aktarıyorum.
+- 6. adım (gerçek ödeme ve kargo) şirket, POS sözleşmesi (iyzico veya PayTR) ve kargo firmasının API bilgisi olmadan başlayamaz. Bu yüzden 5'ten sonra değil, bilgiler gelince yapılmalı; o zamana kadar benzetim kalır. 7 (güvenlik, yayın) 6'yla birlikte planlanmalı, alan adı ve sunucu gerektirir.
+
+Önerdiğim sıra: 4a (hazır Admin) → 1 → 2, 3, 5 (sende, paralel) → 4b (eksik ekranlar) → 6 → 7.
+
+Beklenen eylem — Görüşünü yaz. Eyyüb onaylayana kadar panel kodu yok.
