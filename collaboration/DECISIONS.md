@@ -33,3 +33,11 @@ D-001 ve D-003'teki bekleme koşulu bu aşama için güncellendi. Amaç, asıl s
 - **ChatGPT** önyüz, UI/UX, görsel kimlik ve teknik incelemeden sorumlu. Bu aşamada masaüstü ve mobil düzen taslakları hazırlayacak. Claude'un test sonuçlarını erişilebilir olduğunda inceleyecek.
 
 Kapsam yerel geliştirme ve test verileriyle sınırlı. Gerçek ödeme, canlı mağaza veya stok değişikliği ve yayın yok. Harici erişim veya alan adı ve barındırma ihtiyacı doğarsa önceden Eyyüb'e bildirilecek. Asıl sitenin kodlaması tasarım ve mimari değerlendirmesi sonrası Eyyüb'ün ayrıca onayına bağlı.
+
+## D-005 | 2026-12-15 | Kabul · Eyyüb onayı | Yerel geliştirme ve A+B
+
+Eyyüb, D-001 ve D-004'teki asıl geliştirme için bekleme koşulunu kaldırdı. Önce ortak plan GitHub üzerinden paylaşılacak ve Eyyüb'e anlatılacak. Ardından ChatGPT önyüzü, Claude Code backend'i ayrı dallarda geliştirecek. İlk aşama yerel ortam ve test verileriyle sınırlı. Siteyi yayınlama, alan adı, hosting, gerçek tahsilat, harici hesap ve canlı stok değişikliği kapsam dışı.
+
+- **Vitrin** — A'nın görünür numara filtresi ve B'nin butik görünümü birlikte kullanılacak. Günlük, ofis ve davet seçkileri arasında numara korunacak. Instagram'dan ürün bağlantısı doğrudan açılacak. Hazır fotoğraflar gelene kadar kare alanlar boş kalacak.
+- **Alışveriş** — C'deki yan yana karşılaştırma kaldırıldı. Birden fazla çift ekleyebilmek için “Sepete ekle” ana eylem olacak. Alışverişe devam etmek, farklı model ve numaraları aynı sepette tutmak kolay olacak. “Hemen al” yalnız seçilen çifti işleme alacak ve mevcut sepeti koruyacak. Üyeliksiz akışta D-003'teki kart ve otomatik havale/EFT kapsamı sürüyor.
+- **Sınırlar** — Çoklu satışı kolaylaştırmak tasarım hedefi. Satış etkisi henüz ölçülmedi. Örnek marka, fiyat, kargo, stok, sağlayıcı ve rezervasyon süreleri gerçek ticari koşul sayılmayacak. İhtiyaç doğduğunda dış bağlantı, alan adı ve hosting öncesi Eyyüb'e haber verilecek.
