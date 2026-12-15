@@ -26,3 +26,15 @@ Her şey yalnız senin bilgisayarında çalışır. Ödemeler deneme bankasında
 4. Havaleyi denemek için bir üründe **Hemen al** → **Havale / EFT** → **Havale ile sipariş ver** → **Deneme: havaleyi gönder** → **Havaleyi gönder**. Mağazaya dönünce sipariş onaylanır. Sepetindeki diğer ürünler yerinde kalır.
 
 Stoklar gerçekten düşer: aynı numarayı birkaç kez alırsan "tükendi" görünür. Baştan başlamak için Claude'a "deneme verisini sıfırla" demen yeterli.
+
+## Güncelleme (yeni sürüm gelince)
+
+1. Mağaza açıksa önce Magaza.cmd'nin açtığı üç pencereyi kapat.
+2. **Guncelle.cmd** dosyasına çift tıkla.
+   - İlk seferde "Git" adlı güncelleme aracını kendisi kurar (Windows izin sorabilir, **Evet** de).
+   - İlk seferde tarayıcıda GitHub girişi açılabilir: hesabınla giriş yap ve izin ver. Sonra bir daha sormaz.
+3. "Güncelleme tamam" yazınca **Magaza.cmd** ile mağazayı yeniden aç.
+
+Ayarların, PostgreSQL şifren ve deneme siparişlerin korunur. Yalnız depodaki dosyalar yenilenir; paketler sadece değiştiyse yeniden indirilir.
+
+Windows "Bilgisayarınız korundu" (SmartScreen) uyarısı gösterirse: **Ek bilgi** → **Yine de çalıştır**. Bu uyarı yalnız internetten indirilen dosyalarda çıkar; Guncelle.cmd ile gelen yeni dosyalarda çıkmaz.
