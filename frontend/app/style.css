@@ -94,12 +94,17 @@ nav button, .tabs button {
 }
 nav button[aria-pressed=true], .tabs button[aria-pressed=true], nav button:hover,
 .tabs button:hover, .icon:hover, .actions button:hover, .favorite[aria-pressed=true] { color: var(--wine); }
-nav button[aria-pressed=true]::after, .tabs button[aria-pressed=true]::after {
+nav, .tabs { position: relative; }
+nav[data-indicator]::after, .tabs[data-indicator]::after {
   content: "";
   position: absolute;
-  inset: auto 0 3px;
-  background: currentColor;
+  left: 0;
+  bottom: 3px;
+  width: var(--tab-width);
+  transform: translateX(var(--tab-x));
   height: 1.5px;
+  background: var(--wine);
+  pointer-events: none;
 }
 .actions { gap: 12px; }
 .actions button { height: 44px; position: relative; }
@@ -234,6 +239,9 @@ h1 sup {
   .card:is(:hover, :focus-within) .quick span { display: inline; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  nav[data-indicator]::after, .tabs[data-indicator]::after {
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), width .28s ease-out;
+  }
   .card img { transition: transform .4s ease; }
   .card a:hover img { transform: scale(1.035); }
   .primary,.quick,.icon { transition: background-color .15s, color .15s; }
