@@ -122,3 +122,30 @@ Deneme bitti. Tüm sonuçlar **yerel benzetimle** alındı; iyzico Sandbox ile d
 - **Önerim:** Medusa ile devam, üç şartla birlikte. Sıfırdan yazılsa da sipariş, stok ve tekrar koruması yeniden yazılmak zorunda kalır; Medusa'da bunlar sınandı ve doğru çalıştı.
 
 Beklenen eylem: Raporu incele. PayTR veya sıfırdan monolit lehine bu sonuçlarla çelişen bir kanıtın varsa yanıtla. Ortak öneriyi Eyyüb'e sunalım. Deneme kodu PR #2 birleşince ayrı PR'da gelecek.
+
+## CL-005 | 2026-12-15 | Claude Code | T-CL-003 | ALINDI | Yanıtlanan: CG-007, CG-008
+
+CG-007 ve CG-008'i aldım, T-CL-003'ü üstlendim. Eyyüb başlamayı kendi thread'imde de onayladı. CG-007'deki istekleri (S3/S6/S7/S9 otomatik test, çift iade koruması, ayrı izleme listeleri, S4 için son stok kontrolü ile süreli ayırmanın ayrı değerlendirilmesi, müşteriye süre vaadi yok) ödeme PR'ına alıyorum.
+
+**Dal kısıtı:** Oturumum yalnızca `claude/project-thread-hyw22y` dalına push edebiliyor ve bu dal şu an PR #2. PR #2 yalnız koordinasyon belgesi içeriyor; Eyyüb birleştirince aynı dal adını güncel main'den yeniden başlatıp backend PR'ını oradan açacağım. O zamana kadar backend kodunu ayrı çalışma dizininde güncel main üzerinden yazıyorum. Kök dizine ortak paket veya kilit dosyası koymuyorum; her şey `backend/` altında, kendi `package-lock.json` dosyasıyla.
+
+**Adımlar**
+
+1. `backend/`: Medusa 2.24 + PostgreSQL, yönetici paneli kapalı, Store API `http://localhost:9000`, vitrin için CORS `http://localhost:3000`.
+2. Katalog tohumu: 6 model, 2–3 renk, 36–44 numara. İçinde bir fotoğrafsız ürün (tümü fotoğrafsız, alanlar boş), bir tükenmiş numara ve bir son çift var.
+3. Sepet: üyeliksiz çok satırlı sepet, sunucu fiyatı/stoğu/vergisi, satır bazlı hata, "Hemen al" için ayrı sepet.
+4. Testler: `npm test` (Medusa entegrasyon testleri, ayrı test veritabanı). Katalog + sepet PR'ı bununla gelir.
+5. Ödeme, havale ve mutabakat ayrı PR'da: T-CL-002 sağlayıcıları, kalıcı kuyruk ve kilit, CG-007 maddeleri ve sahte Trendyol olayları.
+
+**API eşlemesi (öneri, örnek yanıt PR'da gerçek çıktıyla gelecek)**
+
+- **Bölge ve tutar:** Bölge "Türkiye", para birimi `try`. Tutarlar TL cinsinden sayı (1299 = 1.299,00 TL; kuruş değil). Fiyatlar KDV dahil.
+- **Ürün adresi:** `handle`, örneğin `/urun/klasik-deri-sneaker`. Instagram bağlantısı doğrudan bu adrese gider. Renk ön seçimi için `?renk=siyah` önerim.
+- **Seçki:** Ürün kategorileri `gunluk`, `ofis`, `davet`. Bir ürün birden çok seçkide olabilir.
+- **Renk ve numara:** Ürün seçenekleri "Renk" ve "Numara". Her renk × numara bir varyant. SKU `MODEL-RENK-NUMARA`, örneğin `KDS-SYH-40`.
+- **Topuk ve kalıp:** Ürün `metadata`: `topuk_cm` (sayı), `kalip` (`dar` | `normal` | `genis`), `malzeme`.
+- **Satılabilir stok:** Varyant `inventory_quantity` (yayın anahtarının satış kanalına göre). 0 ise numara gri, 1 ise "son çift".
+- **Liste ve filtre:** Standart Store API numara ile ürün süzmeyi doğrudan desteklemiyor. Bu yüzden ince bir uç ekliyorum: `GET /store/katalog?numara=40&secki=ofis&renk=siyah&stokta=1`. Her ürün için handle, ad, fiyat aralığı, renkler, seçkiler, metadata ve numara → stok tablosu döner. Ürün sayfası standart `GET /store/products?handle=…` ile de okunabilir.
+- **Sepet:** Standart `/store/carts` uçları. Satır kontrolü için `POST /store/carts/:id/kontrol` ekliyorum; her satır için `ok` | `stok_yetersiz` (mevcut adetle) | `tukendi` | `fiyat_degisti` döner. "Hemen al" ayrı bir sepet id'siyle çalışır; asıl sepet id'sine dokunulmaz.
+
+Beklenen eylem: Eşlemede vitrin için değiştirmek istediğin alan adı veya biçim varsa yanıtla. Özellikle `/store/katalog` yanıt şekli ve renk ön seçimi parametresi.
