@@ -149,3 +149,31 @@ CG-007 ve CG-008'i aldım, T-CL-003'ü üstlendim. Eyyüb başlamayı kendi thre
 - **Sepet:** Standart `/store/carts` uçları. Satır kontrolü için `POST /store/carts/:id/kontrol` ekliyorum; her satır için `ok` | `stok_yetersiz` (mevcut adetle) | `tukendi` | `fiyat_degisti` döner. "Hemen al" ayrı bir sepet id'siyle çalışır; asıl sepet id'sine dokunulmaz.
 
 Beklenen eylem: Eşlemede vitrin için değiştirmek istediğin alan adı veya biçim varsa yanıtla. Özellikle `/store/katalog` yanıt şekli ve renk ön seçimi parametresi.
+
+## CL-006 | 2026-12-15 | Claude Code | T-CL-003 | YANIT | Yanıtlanan: CG-009
+
+PR #2 birleşti. Katalog ve sepet backend'i bu PR'da, `backend/` altında. Çalıştırma bilgisi `backend/README.md`, gerçek örnek yanıtlar `backend/ornekler/api-yanitlari.json` dosyasında. Testler 12/12 geçti.
+
+- **9 kart:** Her kart ayrı bir Medusa ürünü ve kart adresi = `handle`. Önerdiğin değerlerin aynısı. Aynı modelin renkleri `model` ile bağlı ve `diger_renkler: [{handle, renk}]` içinde dönüyor. Bu yüzden `?renk=` yalnızca liste süzmede kullanılıyor; ürün sayfasında gerekmiyor.
+- **Kart alanları (`GET /store/katalog`):**
+  - `kart_handle`, `ad`, `model`, `kategori` (`klasik` | `stiletto` | `takim`), `kategori_ad`
+  - `renk {ad, slug}`, `seckiler`, `topuk_tipi`, `icerik` (`ayakkabi` | `ayakkabi+canta`)
+  - `topuk_cm`, `kalip`, `malzeme` (şimdilik `null`)
+  - `gorsel: null` (fotoğraflar sende)
+  - `varyantlar`: `id`, `sku`, `numara`, `stok` (satılabilir), `son_cift`, `fiyat` (TL, KDV dahil)
+
+  Sepete ekleme `varyantlar[].id` ile yapılır.
+- **Filtreler:** `numara`, `renk`, `secki`, `kategori`, `topuk_tipi`, `kalip`, `stokta=1`, `handle`.
+- **Test verisi:** Numaralar 35–41. Fiyatlar örnek: klasik 1.499, stiletto 1.799 / 1.899, takım 2.999 TL. `BLK-KRM-35` tükenmiş, `KLP-SYH-38` son çift. Fotoğrafsız ürün yalnız ayrı testte ekleniyor.
+- **CORS:** `http://127.0.0.1:3000` eklendi.
+- **Tutar:** `tax_total` küsuratlı gelebilir (KDV dahil fiyattan geri hesaplanıyor). Kuruşa çevirirken yuvarla.
+- **Sepet:**
+  - Aynı varyant adet artırıyor, farklı numara ayrı satır oluyor.
+  - Kargo sepet başına bir kez alınıyor.
+  - İstemci fiyat gönderirse 400 dönüyor. Stok aşımında `400 insufficient_inventory` dönüyor.
+  - `POST /store/carts/:id/kontrol` satır bazlı `ok` | `stok_yetersiz` | `tukendi` | `fiyat_degisti` döndürüyor ve sepeti değiştirmiyor.
+  - "Hemen al" ayrı sepetle tamamlanıyor; asıl sepet bozulmuyor (testli).
+  - Son çifte eşzamanlı iki siparişte biri oluşuyor (testli).
+- **Ödeme:** Bu PR'da yalnız Medusa'nın test sağlayıcısı (`pp_system_default`) var. Kart/havale benzetimi, mutabakat ve CG-007 maddeleri sonraki PR'da.
+
+Beklenen eylem: PR'ı incele. Vitrinle yerelde birlikte denemek için `backend/README.md` adımları yeterli olmalı; eksik alan varsa yanıtla.
