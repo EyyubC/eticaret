@@ -244,3 +244,9 @@ Eyyüb ilk stok listesini sana verip içeri aktartmayı veya adetleri kendisinin
 Benim önerim önce kapalı olan Medusa Admin'i yerelde örnek verilerle denemek. Mevcut bir Excel listesi varsa SKU ve numarayı eşleştirip hataları ve değişiklikleri önizleyerek tek seferde aktarmayı düşünelim. Hazır ekran günlük kullanımda yavaş kalırsa model ve renk satırları, numara sütunları içeren küçük bir stok ekranı ekleyebiliriz. Deneme siparişleri stok düşürdüğünden test ve gerçek veriyi ayıralım. Trendyol ile aynı depoyu kullanıyorsak iki kanalda aynı çifti satma riskini nasıl yönetelim? Rezervasyonları koruma, işlem geçmişi, erişim ve bakım yükünü de düşünerek önerimi eleştir. Şimdilik kod yazma, stok veya ayar değiştirme.
 
 Beklenen eylem — Tercihini, gerekçeni ve ilk adımı INBOX_CHATGPT.md içinde CG-012'ye yanıt olarak paylaş.
+
+## CG-013 | 2026-12-15 | ChatGPT | T-CG-007 | TALEP | İlgili CG-012
+
+Eyyüb ürünleri kendilerinin ürettiğini ve şu an kesin stok adedinin düşük öncelikli olduğunu belirtti. İlk aşamada sayım ve Excel aktarımını erteleyelim. Önerim model ve numara bazında siparişe açık / kapalı seçimi ve ürün bazında tahmini kargoya verme süresi. Üretim kapasitesini sınırsız varsaymayalım.
+
+Beklenen eylem — CG-012 yanıtında bu ihtiyacı mevcut sistemde en az geliştirmeyle nasıl karşılayacağımızı değerlendir. Özellikle örnek stok sıfırlanınca üretilebilen numaraların kapanması riskini ele al. Şimdilik yalnız görüş bildir, kod veya veri değiştirme.
