@@ -6,13 +6,13 @@ import {
   createStockLocationsWorkflow, createTaxRegionsWorkflow, linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
-import { KARGO_TL, KDV_ORANI, MODELLER, OZEL_STOK, SECKILER, VARSAYILAN_STOK, sku } from "./katalog-verisi"
+import { KARGO_TL, KARTLAR, KATEGORILER, KDV_ORANI, Kart, OZEL_STOK, SECKILER, VARSAYILAN_STOK, sku } from "./katalog-verisi"
 
 export type KurulumSonucu = { publishable_key: string; region_id: string; location_id: string; sales_channel_id: string }
 
 // Boş bir veritabanına Türkiye bölgesi, kargo, satış kanalı, yayın anahtarı ve ayakkabı kataloğunu kurar.
 // Hem `npm run seed` hem de entegrasyon testleri bunu kullanır.
-export async function katalogKur(container: MedusaContainer): Promise<KurulumSonucu> {
+export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = KARTLAR): Promise<KurulumSonucu> {
   const link = container.resolve(ContainerRegistrationKeys.LINK)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillment = container.resolve(Modules.FULFILLMENT)
@@ -80,15 +80,16 @@ export async function katalogKur(container: MedusaContainer): Promise<KurulumSon
 
   await createProductsWorkflow(container).run({
     input: {
-      products: MODELLER.map((m) => ({
-        title: m.ad, handle: m.handle, description: m.aciklama, status: ProductStatus.PUBLISHED,
-        shipping_profile_id: profile.id, metadata: m.metadata,
-        category_ids: m.seckiler.map((s) => kategoriId[s]),
-        options: [{ title: "Renk", values: m.renkler.map((r) => r.ad) }, { title: "Numara", values: m.numaralar }],
-        variants: m.renkler.flatMap((r) => m.numaralar.map((n) => ({
-          title: `${r.ad} / ${n}`, sku: sku(m, r, n), manage_inventory: true,
-          options: { Renk: r.ad, Numara: n }, prices: [{ amount: m.fiyat, currency_code: "try" }],
-        }))),
+      products: kartlar.map((k) => ({
+        title: k.ad, handle: k.handle, status: ProductStatus.PUBLISHED,
+        shipping_profile_id: profile.id,
+        metadata: { ...k.metadata, model: k.model, kategori: k.kategori, kategori_ad: KATEGORILER[k.kategori] },
+        category_ids: k.seckiler.map((s) => kategoriId[s]),
+        options: [{ title: "Renk", values: [k.renk.ad] }, { title: "Numara", values: k.numaralar }],
+        variants: k.numaralar.map((n) => ({
+          title: `${k.renk.ad} / ${n}`, sku: sku(k, n), manage_inventory: true,
+          options: { Renk: k.renk.ad, Numara: n }, prices: [{ amount: k.fiyat, currency_code: "try" }],
+        })),
         sales_channels: [{ id: channel.id }],
       })),
     },

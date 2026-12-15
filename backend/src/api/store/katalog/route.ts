@@ -1,8 +1,9 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, QueryContext, getVariantAvailability } from "@medusajs/framework/utils"
 
-// GET /store/katalog?numara=40&renk=siyah&secki=ofis&kalip=dar&stokta=1&handle=…
-// Vitrin için sade katalog: her ürünün numara/renk/stok tablosu tek yanıtta gelir.
+// GET /store/katalog?numara=38&renk=siyah&secki=ofis&kategori=stiletto&kalip=dar&stokta=1&handle=…
+// Vitrin için sade katalog. Her ürün bir karttır (tek renk); kart adresi = handle.
+// Aynı modelin diğer renk kartları `diger_renkler` ile gelir. Numara/stok tablosu tek yanıtta.
 // Fiyat, stok ve vergi sunucudan gelir; tutarlar TL (KDV dahil), kuruş değil.
 
 const slug = (s: string) =>
@@ -37,7 +38,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       "variants.calculated_price.currency_code", "variants.calculated_price.is_calculated_price_tax_inclusive",
       "sales_channels.id",
     ],
-    filters: { status: "published", ...(q.handle ? { handle: q.handle } : {}) },
+    filters: { status: "published" },
     context: { variants: { calculated_price: QueryContext({ region_id: regionId, currency_code: "try" }) } },
   })
 
@@ -68,23 +69,34 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     }).sort((a: any, b: any) => (a.renk ?? "").localeCompare(b.renk ?? "", "tr") || numaraSirala(a.numara ?? "", b.numara ?? ""))
     const fiyatlar = varyantlar.map((v: any) => v.fiyat).filter((x: any) => x != null)
     const renkler = [...new Map(varyantlar.filter((v: any) => v.renk).map((v: any) => [v.renk_slug, { ad: v.renk, slug: v.renk_slug }])).values()]
+    const md = p.metadata ?? {}
     return {
-      id: p.id, handle: p.handle, ad: p.title, aciklama: p.description,
-      gorsel: p.thumbnail ?? null, // null: vitrin kare boş alan gösterir
+      id: p.id, handle: p.handle, kart_handle: p.handle, ad: p.title, aciklama: p.description,
+      gorsel: p.thumbnail ?? null, // null: fotoğraflar vitrinde (frontend/public/urunler/<handle>/)
+      model: md.model ?? null, kategori: md.kategori ?? null, kategori_ad: md.kategori_ad ?? null,
+      renk: renkler[0] ?? null, renkler,
       seckiler: (p.categories ?? []).map((c: any) => c.handle),
-      renkler,
-      topuk_cm: p.metadata?.topuk_cm ?? null, kalip: p.metadata?.kalip ?? null, malzeme: p.metadata?.malzeme ?? null,
+      topuk_tipi: md.topuk_tipi ?? null, topuk_cm: md.topuk_cm ?? null, kalip: md.kalip ?? null, malzeme: md.malzeme ?? null,
+      icerik: md.icerik ?? null, // "ayakkabi" | "ayakkabi+canta" (takım tek satır, tek fiyat)
       fiyat: { en_az: fiyatlar.length ? Math.min(...fiyatlar) : null, en_cok: fiyatlar.length ? Math.max(...fiyatlar) : null, para_birimi: "try", kdv_dahil: true },
       stokta_numaralar: [...new Set(varyantlar.filter((v: any) => v.stok === null || v.stok > 0).map((v: any) => v.numara))].sort(numaraSirala),
       varyantlar,
     }
   })
 
+  // Aynı modelin diğer renk kartları (ürün sayfasındaki renk seçici için).
+  for (const u of urunler as any[]) {
+    u.diger_renkler = u.model
+      ? (urunler as any[]).filter((x) => x.model === u.model && x.handle !== u.handle).map((x) => ({ handle: x.handle, renk: x.renk }))
+      : []
+  }
+
   const stokta = q.stokta === "1" || q.stokta === "true"
   const uygun = (v: any) =>
     (!q.numara || v.numara === q.numara) && (!q.renk || v.renk_slug === q.renk) && (!stokta || v.stok === null || v.stok > 0)
   const sonuc = urunler.filter((u: any) =>
-    (!q.secki || u.seckiler.includes(q.secki)) && (!q.kalip || u.kalip === q.kalip) &&
+    (!q.handle || u.handle === q.handle) && (!q.secki || u.seckiler.includes(q.secki)) && (!q.kalip || u.kalip === q.kalip) &&
+    (!q.kategori || u.kategori === q.kategori) && (!q.topuk_tipi || u.topuk_tipi === q.topuk_tipi) &&
     ((!q.numara && !q.renk && !stokta) || u.varyantlar.some(uygun)))
 
   res.json({
@@ -94,7 +106,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       numaralar: [...tumNumaralar].sort(numaraSirala),
       renkler: [...tumRenkler].map(([s, ad]) => ({ slug: s, ad })).sort((a, b) => a.ad.localeCompare(b.ad, "tr")),
       seckiler: [...new Map(visible.flatMap((p: any) => p.categories ?? []).map((c: any) => [c.handle, { handle: c.handle, ad: c.name }])).values()],
-      kaliplar: ["dar", "normal", "genis"],
+      kategoriler: [...new Map(urunler.filter((u: any) => u.kategori).map((u: any) => [u.kategori, { kod: u.kategori, ad: u.kategori_ad }])).values()],
+      topuk_tipleri: [...new Set(urunler.map((u: any) => u.topuk_tipi).filter(Boolean))],
     },
   })
 }

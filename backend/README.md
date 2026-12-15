@@ -18,18 +18,26 @@ node scripts/ornekler.mjs    # isteğe bağlı: ornekler/api-yanitlari.json üre
 npm test                     # entegrasyon testleri (her dosya kendi geçici veritabanını kurar)
 ```
 
-Vitrin her istekte `x-publishable-api-key: <.yerel.json içindeki publishable_key>` başlığını gönderir. CORS `http://localhost:3000` için açık.
+Vitrin her istekte `x-publishable-api-key: <.yerel.json içindeki publishable_key>` başlığını gönderir. CORS `http://localhost:3000` ve `http://127.0.0.1:3000` için açık.
 
 ## Test kataloğu
 
-`src/lib/katalog-verisi.ts`: 6 model, renk × numara (36–44) varyantları, seçkiler `gunluk` / `ofis` / `davet`. Ad, fiyat, stok ve vergi oranı örnektir.
+`src/lib/katalog-verisi.ts` dosyası, Eyyüb'ün fotoğraflarındaki 9 kartı içerir (CG-009). **Her kart ayrı bir üründür**; kart adresi ürünün `handle` değeridir (`/urun/<handle>`). Aynı modelin renkleri `model` alanıyla bağlıdır ve `diger_renkler` içinde döner.
 
-- Fotoğraf yok: `gorsel` ve `thumbnail` `null` döner.
-- Tükenmiş numara: `KDS-BYZ-36` (stok 0).
-- Son çift: `KDS-SYH-40` (stok 1).
-- Diğer tüm numaralar 3'er adet.
-- Kargo sabit 49 TL, sepet başına bir kez.
-- Fiyatlar KDV dahil (örnek oran %10).
+| Kategori | Kartlar | Seçkiler |
+|---|---|---|
+| Klasik | `blok-krem`, `blok-siyah` | günlük, ofis |
+| Stiletto | `kalp-krem`, `kalp-siyah` | davet, ofis |
+| Stiletto | `sivri-kahve` | ofis, davet |
+| Stiletto | `tas-tokali-siyah` | davet |
+| Çantalı takım (ayakkabı + çanta tek satır, tek fiyat) | `sampanya-takim`, `gumus-takim`, `antrasit-takim` | davet |
+
+- **Numaralar:** 35–41 (deneme aralığı).
+- **Örnek değerler:** Ad, fiyat, stok ve KDV oranı (%10) örnektir. Gerçek topuk cm, kalıp ve malzeme bilinmiyor; bu alanlar `null` döner.
+- **Görsel:** Backend görsel tutmaz, `gorsel` `null` döner. Fotoğraflar vitrinde `frontend/public/urunler/<handle>/` altındadır.
+- **Tükenmiş numara:** `BLK-KRM-35`. **Son çift:** `KLP-SYH-38`. Diğer numaralar 3'er adet.
+- **Fotoğrafsız ürün:** Yalnız `fotografsiz.spec.ts` testinde eklenir.
+- **Kargo:** Sabit 49 TL, KDV dahil, sepet başına bir kez.
 
 ## Vitrin için uçlar
 
@@ -37,7 +45,7 @@ Tutarlar TL cinsinden sayıdır (1299 = 1.299,00 TL), kuruş değildir. `tax_tot
 
 | Uç | Ne için |
 |---|---|
-| `GET /store/katalog` | Liste ve filtre. Parametreler: `numara`, `renk` (slug), `secki`, `kalip` (`dar`/`normal`/`genis`), `stokta=1`, `handle`. Her ürün için numara → stok tablosu, `son_cift`, fiyat aralığı, seçkiler, topuk/kalıp/malzeme ve vitrin filtre listesi. |
+| `GET /store/katalog` | Liste ve filtre. Parametreler: `numara`, `renk` (slug), `secki`, `kategori` (`klasik`/`stiletto`/`takim`), `topuk_tipi`, `kalip`, `stokta=1`, `handle`. Her kart için `kart_handle`, `model`, `kategori`, `renk`, `diger_renkler`, `seckiler`, `topuk_tipi`, `icerik` ve varyantlar (`id`, `sku`, `numara`, satılabilir `stok`, `son_cift`, KDV dahil TL `fiyat`). Ayrıca vitrin filtre listeleri. |
 | `GET /store/products?handle=…` | Standart Medusa ürün yanıtı. `fields=*variants.calculated_price,+variants.inventory_quantity` ile aynı fiyat ve stok gelir. |
 | `POST /store/carts` | Üyeliksiz sepet (`region_id`, `email`, `shipping_address`). |
 | `POST /store/carts/:id/line-items` | Ekle. Aynı varyant adedi artırır, farklı numara ayrı satırdır. Stok yoksa `400 insufficient_inventory`. Fiyat gönderilemez. |
@@ -54,7 +62,8 @@ Tutarlar TL cinsinden sayıdır (1299 = 1.299,00 TL), kuruş değildir. `tax_tot
 
 `integration-tests/http/`:
 
-- `katalog.spec.ts` (5 test): yayın anahtarı zorunlu, fotoğrafsız ürün, tükenmiş ve son çift, filtreler, handle, standart API ile tutarlılık.
+- `katalog.spec.ts` (5 test): yayın anahtarı zorunlu, 9 kart ve alanları, tükenmiş ve son çift, filtreler, kart adresi ve diğer renkler, standart API ile tutarlılık.
+- `fotografsiz.spec.ts` (1 test): fotoğrafsız ürün katalogda görünür.
 - `sepet.spec.ts` (6 test):
   - çok satır ve adet birleştirme,
   - kargo sepet başına,

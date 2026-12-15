@@ -14,45 +14,50 @@ medusaIntegrationTestRunner({
         expect(e.status).toBe(400)
       })
 
-      it("altı modeli fotoğrafsız, numara ve stok tablosuyla döner", async () => {
+      it("9 kartı kart adresi, renk, kategori ve numara/stok tablosuyla döner", async () => {
         const { data } = await api.get("/store/katalog", o.h)
-        expect(data.sayi).toBe(6)
-        expect(data.filtreler.numaralar).toEqual(["36", "37", "38", "39", "40", "41", "42", "43", "44"])
-        expect(data.filtreler.seckiler.map((s: any) => s.handle).sort()).toEqual(["davet", "gunluk", "ofis"])
-        const kds = data.urunler.find((u: any) => u.handle === "klasik-deri-sneaker")
-        expect(kds.gorsel).toBeNull()
-        expect(kds.fiyat).toEqual({ en_az: 1299, en_cok: 1299, para_birimi: "try", kdv_dahil: true })
-        expect(kds.kalip).toBe("normal")
-        expect(kds.topuk_cm).toBe(3)
-        expect(kds.renkler.map((r: any) => r.slug).sort()).toEqual(["beyaz", "siyah"])
-        const v = (s: string) => kds.varyantlar.find((x: any) => x.sku === s)
-        expect(v("KDS-BYZ-36")).toMatchObject({ renk: "Beyaz", numara: "36", stok: 0, son_cift: false, fiyat: 1299 })
-        expect(v("KDS-SYH-40")).toMatchObject({ stok: 1, son_cift: true })
-        expect(v("KDS-SYH-41")).toMatchObject({ stok: 3, son_cift: false })
+        expect(data.sayi).toBe(9)
+        expect(data.urunler.map((u: any) => u.kart_handle).sort()).toEqual([
+          "antrasit-takim", "blok-krem", "blok-siyah", "gumus-takim", "kalp-krem", "kalp-siyah", "sampanya-takim", "sivri-kahve", "tas-tokali-siyah"])
+        expect(data.filtreler.numaralar).toEqual(["35", "36", "37", "38", "39", "40", "41"])
+        expect(data.filtreler.kategoriler.map((k: any) => k.kod).sort()).toEqual(["klasik", "stiletto", "takim"])
+        const kalp = data.urunler.find((u: any) => u.handle === "kalp-siyah")
+        expect(kalp).toMatchObject({
+          kart_handle: "kalp-siyah", model: "kalp", kategori: "stiletto", renk: { ad: "Siyah", slug: "siyah" },
+          seckiler: expect.arrayContaining(["davet", "ofis"]), topuk_tipi: "kalp", topuk_cm: null, malzeme: null, icerik: "ayakkabi",
+          fiyat: { en_az: 1799, en_cok: 1799, para_birimi: "try", kdv_dahil: true },
+          diger_renkler: [{ handle: "kalp-krem", renk: { ad: "Krem", slug: "krem" } }],
+        })
+        expect(kalp.varyantlar.find((v: any) => v.sku === "KLP-SYH-38")).toMatchObject({ numara: "38", stok: 1, son_cift: true, fiyat: 1799 })
+        const blok = data.urunler.find((u: any) => u.handle === "blok-krem")
+        expect(blok.varyantlar.find((v: any) => v.sku === "BLK-KRM-35")).toMatchObject({ stok: 0, son_cift: false })
+        expect(blok.stokta_numaralar).not.toContain("35")
+        const takim = data.urunler.find((u: any) => u.handle === "antrasit-takim")
+        expect(takim).toMatchObject({ icerik: "ayakkabi+canta", kategori: "takim" })
+        expect(takim.diger_renkler.map((d: any) => d.handle).sort()).toEqual(["gumus-takim", "sampanya-takim"])
       })
 
-      it("seçki, renk, numara, kalıp ve stokta filtreleri", async () => {
+      it("seçki, kategori, renk, numara ve stokta filtreleri", async () => {
         const g = async (qs: string) => (await api.get(`/store/katalog?${qs}`, o.h)).data.urunler.map((u: any) => u.handle).sort()
-        expect(await g("secki=davet")).toEqual(["deri-oxford", "stiletto", "suet-loafer"])
-        expect(await g("secki=ofis&kalip=dar")).toEqual(["deri-oxford"])
-        expect(await g("renk=beyaz&numara=37")).toEqual(["klasik-deri-sneaker"])
-        // Beyaz 36 tükendi: yalnız stoktakiler istenince sneaker çıkmaz, istenmezse çıkar.
-        expect(await g("renk=beyaz&numara=36")).toEqual(["klasik-deri-sneaker"])
-        expect(await g("renk=beyaz&numara=36&stokta=1")).toEqual([])
-        expect(await g("numara=44&stokta=1")).toEqual(["deri-oxford", "kisa-bot", "klasik-deri-sneaker", "suet-loafer"])
+        expect(await g("secki=gunluk")).toEqual(["blok-krem", "blok-siyah"])
+        expect(await g("kategori=takim")).toEqual(["antrasit-takim", "gumus-takim", "sampanya-takim"])
+        expect(await g("secki=ofis&kategori=stiletto")).toEqual(["kalp-krem", "kalp-siyah", "sivri-kahve"])
+        expect(await g("renk=siyah")).toEqual(["blok-siyah", "kalp-siyah", "tas-tokali-siyah"])
+        expect(await g("renk=krem&numara=35")).toEqual(["blok-krem", "kalp-krem"])
+        expect(await g("renk=krem&numara=35&stokta=1")).toEqual(["kalp-krem"])
       })
 
-      it("ürün adresiyle (handle) tek ürün", async () => {
-        const { data } = await api.get("/store/katalog?handle=stiletto", o.h)
-        expect(data.urunler.map((u: any) => u.ad)).toEqual(["Stiletto"])
-        expect(data.urunler[0].topuk_cm).toBe(9)
+      it("kart adresiyle tek ürün, diğer renkleriyle", async () => {
+        const { data } = await api.get("/store/katalog?handle=blok-krem", o.h)
+        expect(data.urunler.map((u: any) => u.handle)).toEqual(["blok-krem"])
+        expect(data.urunler[0].diger_renkler.map((d: any) => d.handle)).toEqual(["blok-siyah"])
       })
 
       it("standart Store API aynı stok ve fiyatı verir", async () => {
-        const { data } = await api.get(`/store/products?handle=klasik-deri-sneaker&region_id=${o.region_id}&fields=*variants.calculated_price,+variants.inventory_quantity,+variants.sku`, o.h)
-        const v = data.products[0].variants.find((x: any) => x.sku === "KDS-SYH-40")
+        const { data } = await api.get(`/store/products?handle=kalp-siyah&region_id=${o.region_id}&fields=*variants.calculated_price,+variants.inventory_quantity,+variants.sku`, o.h)
+        const v = data.products[0].variants.find((x: any) => x.sku === "KLP-SYH-38")
         expect(v.inventory_quantity).toBe(1)
-        expect(v.calculated_price.calculated_amount).toBe(1299)
+        expect(v.calculated_price.calculated_amount).toBe(1799)
       })
     })
   },

@@ -1,32 +1,171 @@
 {
-  "GET /store/katalog?numara=40&secki=ofis&stokta=1": {
+  "GET /store/katalog?secki=ofis&numara=38&stokta=1 (ilk kart tam, diğerleri kısaltıldı)": {
     "urunler": [
       {
-        "id": "prod_01M9WWNBQD1FZAQ81TKBB51DYJ",
-        "handle": "gunluk-babet",
-        "ad": "Günlük Babet",
-        "aciklama": "Geniş kalıplı, rahat babet.",
+        "id": "prod_01M9WX55KM358CVVD92FM0K0X2",
+        "handle": "kalp-siyah",
+        "kart_handle": "kalp-siyah",
+        "ad": "Kalp Topuklu Stiletto",
+        "aciklama": null,
         "gorsel": null,
-        "seckiler": [
-          "gunluk",
-          "ofis"
-        ],
+        "model": "kalp",
+        "kategori": "stiletto",
+        "kategori_ad": "Stiletto",
+        "renk": {
+          "ad": "Siyah",
+          "slug": "siyah"
+        },
         "renkler": [
-          {
-            "ad": "Bej",
-            "slug": "bej"
-          },
           {
             "ad": "Siyah",
             "slug": "siyah"
           }
         ],
-        "topuk_cm": 1,
-        "kalip": "genis",
-        "malzeme": "Deri",
+        "seckiler": [
+          "ofis",
+          "davet"
+        ],
+        "topuk_tipi": "kalp",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
         "fiyat": {
-          "en_az": 999,
-          "en_cok": 999,
+          "en_az": 1799,
+          "en_cok": 1799,
+          "para_birimi": "try",
+          "kdv_dahil": true
+        },
+        "stokta_numaralar": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "varyantlar": [
+          {
+            "id": "variant_01M9WX55QWKP8ECAW90E3AXWQE",
+            "sku": "KLP-SYH-35",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "35",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QW9FD052AJN99DE6WJ",
+            "sku": "KLP-SYH-36",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "36",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QWFAQY797NHNJQM8DH",
+            "sku": "KLP-SYH-37",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "37",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QWY47BHTXP9G2XKF0B",
+            "sku": "KLP-SYH-38",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "38",
+            "stok": 1,
+            "son_cift": true,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QWX85NPZ8GZP3H7E37",
+            "sku": "KLP-SYH-39",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "39",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QX21KSQERFAMWK1D2H",
+            "sku": "KLP-SYH-40",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "40",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QX2F40QS9CXGQ48ZFS",
+            "sku": "KLP-SYH-41",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "41",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          }
+        ],
+        "diger_renkler": [
+          {
+            "handle": "kalp-krem",
+            "renk": {
+              "ad": "Krem",
+              "slug": "krem"
+            }
+          }
+        ]
+      },
+      {
+        "id": "prod_01M9WX55KMAF6W1V3F21BQZ479",
+        "handle": "blok-krem",
+        "kart_handle": "blok-krem",
+        "ad": "Blok Topuklu Ayakkabı",
+        "aciklama": null,
+        "gorsel": null,
+        "model": "blok",
+        "kategori": "klasik",
+        "kategori_ad": "Klasik",
+        "renk": {
+          "ad": "Krem",
+          "slug": "krem"
+        },
+        "renkler": [
+          {
+            "ad": "Krem",
+            "slug": "krem"
+          }
+        ],
+        "seckiler": [
+          "gunluk",
+          "ofis"
+        ],
+        "topuk_tipi": "blok",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
+        "fiyat": {
+          "en_az": 1499,
+          "en_cok": 1499,
           "para_birimi": "try",
           "kdv_dahil": true
         },
@@ -38,534 +177,213 @@
           "40",
           "41"
         ],
-        "varyantlar": [
+        "varyantlar": "(7 varyant)",
+        "diger_renkler": [
           {
-            "id": "variant_01M9WWNBTEZB6G0JPXZ2KRYC7Y",
-            "sku": "BBT-BEJ-36",
-            "renk": "Bej",
-            "renk_slug": "bej",
-            "numara": "36",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTEY3HX7PCRA2FYC7GM",
-            "sku": "BBT-BEJ-37",
-            "renk": "Bej",
-            "renk_slug": "bej",
-            "numara": "37",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTEH94XFQXWXWTD1D20",
-            "sku": "BBT-BEJ-38",
-            "renk": "Bej",
-            "renk_slug": "bej",
-            "numara": "38",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTE66G257ZCY35VDJS9",
-            "sku": "BBT-BEJ-39",
-            "renk": "Bej",
-            "renk_slug": "bej",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTE531E4GJNPA8M79Z4",
-            "sku": "BBT-BEJ-40",
-            "renk": "Bej",
-            "renk_slug": "bej",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTEH2R7N79P88H6SV1Z",
-            "sku": "BBT-BEJ-41",
-            "renk": "Bej",
-            "renk_slug": "bej",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTDJD3B1XYD1TZNRGQR",
-            "sku": "BBT-SYH-36",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "36",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTD0V5B5HPMSXQ1TM20",
-            "sku": "BBT-SYH-37",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "37",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTDR3JVZDSXW8XMP6YH",
-            "sku": "BBT-SYH-38",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "38",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTDGAZ6DDKNQ6J2ZVKX",
-            "sku": "BBT-SYH-39",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTDA3BDKX01TN52MS5J",
-            "sku": "BBT-SYH-40",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
-          },
-          {
-            "id": "variant_01M9WWNBTD15MMNBHE7KA9XMSM",
-            "sku": "BBT-SYH-41",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 999,
-            "indirimsiz_fiyat": 999
+            "handle": "blok-siyah",
+            "renk": {
+              "ad": "Siyah",
+              "slug": "siyah"
+            }
           }
         ]
       },
       {
-        "id": "prod_01M9WWNBQDFTTGDHKHS6719W1R",
-        "handle": "suet-loafer",
-        "ad": "Süet Loafer",
-        "aciklama": "Bağcıksız, yumuşak süet loafer.",
+        "id": "prod_01M9WX55KMTG8N67DAPZZ5Z3VH",
+        "handle": "sivri-kahve",
+        "kart_handle": "sivri-kahve",
+        "ad": "Sivri Burun Stiletto",
+        "aciklama": null,
         "gorsel": null,
-        "seckiler": [
-          "ofis",
-          "davet"
-        ],
-        "renkler": [
-          {
-            "ad": "Lacivert",
-            "slug": "lacivert"
-          },
-          {
-            "ad": "Taba",
-            "slug": "taba"
-          }
-        ],
-        "topuk_cm": 2,
-        "kalip": "normal",
-        "malzeme": "Süet",
-        "fiyat": {
-          "en_az": 1899,
-          "en_cok": 1899,
-          "para_birimi": "try",
-          "kdv_dahil": true
+        "model": "sivri",
+        "kategori": "stiletto",
+        "kategori_ad": "Stiletto",
+        "renk": {
+          "ad": "Kahve",
+          "slug": "kahve"
         },
-        "stokta_numaralar": [
-          "39",
-          "40",
-          "41",
-          "42",
-          "43",
-          "44"
-        ],
-        "varyantlar": [
-          {
-            "id": "variant_01M9WWNBTBE9G89AW00BJZP7NW",
-            "sku": "SLF-LCV-39",
-            "renk": "Lacivert",
-            "renk_slug": "lacivert",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTB1P3G6XFZXBBECX94",
-            "sku": "SLF-LCV-40",
-            "renk": "Lacivert",
-            "renk_slug": "lacivert",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTBZAGNXD07P9814QBM",
-            "sku": "SLF-LCV-41",
-            "renk": "Lacivert",
-            "renk_slug": "lacivert",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTB2M0YKMWA7SEYEQNZ",
-            "sku": "SLF-LCV-42",
-            "renk": "Lacivert",
-            "renk_slug": "lacivert",
-            "numara": "42",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTCEXY8HC2QP2B8HJZN",
-            "sku": "SLF-LCV-43",
-            "renk": "Lacivert",
-            "renk_slug": "lacivert",
-            "numara": "43",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTC03R3JGKVV0NDWPJY",
-            "sku": "SLF-LCV-44",
-            "renk": "Lacivert",
-            "renk_slug": "lacivert",
-            "numara": "44",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTBZXM83FCZYBK50A34",
-            "sku": "SLF-TBA-39",
-            "renk": "Taba",
-            "renk_slug": "taba",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTBMDE89G2X9QFXFDJE",
-            "sku": "SLF-TBA-40",
-            "renk": "Taba",
-            "renk_slug": "taba",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTB4HM145Y1NHD56QS0",
-            "sku": "SLF-TBA-41",
-            "renk": "Taba",
-            "renk_slug": "taba",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTB7JG7178NHJ6P9TFT",
-            "sku": "SLF-TBA-42",
-            "renk": "Taba",
-            "renk_slug": "taba",
-            "numara": "42",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTBCDC81AAB7KPM21T9",
-            "sku": "SLF-TBA-43",
-            "renk": "Taba",
-            "renk_slug": "taba",
-            "numara": "43",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          },
-          {
-            "id": "variant_01M9WWNBTBE3DYHDMMBVTV6VGJ",
-            "sku": "SLF-TBA-44",
-            "renk": "Taba",
-            "renk_slug": "taba",
-            "numara": "44",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1899,
-            "indirimsiz_fiyat": 1899
-          }
-        ]
-      },
-      {
-        "id": "prod_01M9WWNBQDM7ZSAX8A3YJRJBA2",
-        "handle": "deri-oxford",
-        "ad": "Deri Oxford",
-        "aciklama": "Klasik bağcıklı oxford.",
-        "gorsel": null,
-        "seckiler": [
-          "ofis",
-          "davet"
-        ],
         "renkler": [
           {
             "ad": "Kahve",
             "slug": "kahve"
-          },
+          }
+        ],
+        "seckiler": [
+          "ofis",
+          "davet"
+        ],
+        "topuk_tipi": "ince",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
+        "fiyat": {
+          "en_az": 1799,
+          "en_cok": 1799,
+          "para_birimi": "try",
+          "kdv_dahil": true
+        },
+        "stokta_numaralar": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "varyantlar": "(7 varyant)",
+        "diger_renkler": []
+      },
+      {
+        "id": "prod_01M9WX55KMTP71Q8GM82BNMR16",
+        "handle": "kalp-krem",
+        "kart_handle": "kalp-krem",
+        "ad": "Kalp Topuklu Stiletto",
+        "aciklama": null,
+        "gorsel": null,
+        "model": "kalp",
+        "kategori": "stiletto",
+        "kategori_ad": "Stiletto",
+        "renk": {
+          "ad": "Krem",
+          "slug": "krem"
+        },
+        "renkler": [
+          {
+            "ad": "Krem",
+            "slug": "krem"
+          }
+        ],
+        "seckiler": [
+          "ofis",
+          "davet"
+        ],
+        "topuk_tipi": "kalp",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
+        "fiyat": {
+          "en_az": 1799,
+          "en_cok": 1799,
+          "para_birimi": "try",
+          "kdv_dahil": true
+        },
+        "stokta_numaralar": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "varyantlar": "(7 varyant)",
+        "diger_renkler": [
+          {
+            "handle": "kalp-siyah",
+            "renk": {
+              "ad": "Siyah",
+              "slug": "siyah"
+            }
+          }
+        ]
+      },
+      {
+        "id": "prod_01M9WX55KMXZJ8AFWKTKVH483K",
+        "handle": "blok-siyah",
+        "kart_handle": "blok-siyah",
+        "ad": "Blok Topuklu Ayakkabı",
+        "aciklama": null,
+        "gorsel": null,
+        "model": "blok",
+        "kategori": "klasik",
+        "kategori_ad": "Klasik",
+        "renk": {
+          "ad": "Siyah",
+          "slug": "siyah"
+        },
+        "renkler": [
           {
             "ad": "Siyah",
             "slug": "siyah"
           }
         ],
-        "topuk_cm": 3,
-        "kalip": "dar",
-        "malzeme": "Deri",
+        "seckiler": [
+          "gunluk",
+          "ofis"
+        ],
+        "topuk_tipi": "blok",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
         "fiyat": {
-          "en_az": 2499,
-          "en_cok": 2499,
+          "en_az": 1499,
+          "en_cok": 1499,
           "para_birimi": "try",
           "kdv_dahil": true
         },
         "stokta_numaralar": [
+          "35",
+          "36",
+          "37",
+          "38",
           "39",
           "40",
-          "41",
-          "42",
-          "43",
-          "44"
+          "41"
         ],
-        "varyantlar": [
+        "varyantlar": "(7 varyant)",
+        "diger_renkler": [
           {
-            "id": "variant_01M9WWNBTCZDH7H4P0QXH4QVRQ",
-            "sku": "DOX-KHV-39",
-            "renk": "Kahve",
-            "renk_slug": "kahve",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTCPV9C6W5M2SVPRS5S",
-            "sku": "DOX-KHV-40",
-            "renk": "Kahve",
-            "renk_slug": "kahve",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTC0KZBDCNFXAVY1JVT",
-            "sku": "DOX-KHV-41",
-            "renk": "Kahve",
-            "renk_slug": "kahve",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTC6RQ5ZPNWM6018CXC",
-            "sku": "DOX-KHV-42",
-            "renk": "Kahve",
-            "renk_slug": "kahve",
-            "numara": "42",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTCSQ5N34NK7VM167HJ",
-            "sku": "DOX-KHV-43",
-            "renk": "Kahve",
-            "renk_slug": "kahve",
-            "numara": "43",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTC9S5TSAD2EBECHN4B",
-            "sku": "DOX-KHV-44",
-            "renk": "Kahve",
-            "renk_slug": "kahve",
-            "numara": "44",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTC48DTS15MFMCJWCKS",
-            "sku": "DOX-SYH-39",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTC46EZ88CZQFVAS7Q6",
-            "sku": "DOX-SYH-40",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTCZ8YNHMVP8BWNMATH",
-            "sku": "DOX-SYH-41",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTC04PDD0NT4D01FSW1",
-            "sku": "DOX-SYH-42",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "42",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTCK0EM22KK69Q7N3TA",
-            "sku": "DOX-SYH-43",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "43",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
-          },
-          {
-            "id": "variant_01M9WWNBTCGR702R73ES91XG8J",
-            "sku": "DOX-SYH-44",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "44",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 2499,
-            "indirimsiz_fiyat": 2499
+            "handle": "blok-krem",
+            "renk": {
+              "ad": "Krem",
+              "slug": "krem"
+            }
           }
         ]
       }
     ],
-    "sayi": 3,
+    "sayi": 5,
     "filtreler": {
       "numaralar": [
+        "35",
         "36",
         "37",
         "38",
         "39",
         "40",
-        "41",
-        "42",
-        "43",
-        "44"
+        "41"
       ],
       "renkler": [
         {
-          "slug": "bej",
-          "ad": "Bej"
+          "slug": "antrasit",
+          "ad": "Antrasit"
         },
         {
-          "slug": "beyaz",
-          "ad": "Beyaz"
+          "slug": "gumus",
+          "ad": "Gümüş"
         },
         {
           "slug": "kahve",
           "ad": "Kahve"
         },
         {
-          "slug": "lacivert",
-          "ad": "Lacivert"
-        },
-        {
-          "slug": "nude",
-          "ad": "Nude"
+          "slug": "krem",
+          "ad": "Krem"
         },
         {
           "slug": "siyah",
           "ad": "Siyah"
         },
         {
-          "slug": "taba",
-          "ad": "Taba"
+          "slug": "sampanya",
+          "ad": "Şampanya"
         }
       ],
       "seckiler": [
-        {
-          "handle": "gunluk",
-          "ad": "Günlük"
-        },
         {
           "handle": "ofis",
           "ad": "Ofis"
@@ -573,254 +391,165 @@
         {
           "handle": "davet",
           "ad": "Davet"
+        },
+        {
+          "handle": "gunluk",
+          "ad": "Günlük"
         }
       ],
-      "kaliplar": [
-        "dar",
-        "normal",
-        "genis"
+      "kategoriler": [
+        {
+          "kod": "stiletto",
+          "ad": "Stiletto"
+        },
+        {
+          "kod": "klasik",
+          "ad": "Klasik"
+        },
+        {
+          "kod": "takim",
+          "ad": "Çantalı takım"
+        }
+      ],
+      "topuk_tipleri": [
+        "kalp",
+        "blok",
+        "ince"
       ]
     }
   },
-  "GET /store/katalog?handle=klasik-deri-sneaker": {
+  "GET /store/katalog?handle=kalp-siyah": {
     "urunler": [
       {
-        "id": "prod_01M9WWNBQDDXT5S4VEYWBN2EWX",
-        "handle": "klasik-deri-sneaker",
-        "ad": "Klasik Deri Sneaker",
-        "aciklama": "Her gün giyilecek sade deri sneaker.",
+        "id": "prod_01M9WX55KM358CVVD92FM0K0X2",
+        "handle": "kalp-siyah",
+        "kart_handle": "kalp-siyah",
+        "ad": "Kalp Topuklu Stiletto",
+        "aciklama": null,
         "gorsel": null,
-        "seckiler": [
-          "gunluk"
-        ],
+        "model": "kalp",
+        "kategori": "stiletto",
+        "kategori_ad": "Stiletto",
+        "renk": {
+          "ad": "Siyah",
+          "slug": "siyah"
+        },
         "renkler": [
-          {
-            "ad": "Beyaz",
-            "slug": "beyaz"
-          },
           {
             "ad": "Siyah",
             "slug": "siyah"
           }
         ],
-        "topuk_cm": 3,
-        "kalip": "normal",
-        "malzeme": "Deri",
+        "seckiler": [
+          "ofis",
+          "davet"
+        ],
+        "topuk_tipi": "kalp",
+        "topuk_cm": null,
+        "kalip": null,
+        "malzeme": null,
+        "icerik": "ayakkabi",
         "fiyat": {
-          "en_az": 1299,
-          "en_cok": 1299,
+          "en_az": 1799,
+          "en_cok": 1799,
           "para_birimi": "try",
           "kdv_dahil": true
         },
         "stokta_numaralar": [
+          "35",
           "36",
           "37",
           "38",
           "39",
           "40",
-          "41",
-          "42",
-          "43",
-          "44"
+          "41"
         ],
         "varyantlar": [
           {
-            "id": "variant_01M9WWNBTAM55C7H96Z9ZYRBTQ",
-            "sku": "KDS-BYZ-36",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "36",
-            "stok": 0,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTAXPX43VJJDS39RX7Y",
-            "sku": "KDS-BYZ-37",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "37",
+            "id": "variant_01M9WX55QWKP8ECAW90E3AXWQE",
+            "sku": "KLP-SYH-35",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "35",
             "stok": 3,
             "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WWNBTA3SPME50EC5B6J4D8",
-            "sku": "KDS-BYZ-38",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "38",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTA871XWW90BZ3JCNJX",
-            "sku": "KDS-BYZ-39",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTB0E9ACN96YA062J13",
-            "sku": "KDS-BYZ-40",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "40",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTBQ0QKH5NVWFR585B3",
-            "sku": "KDS-BYZ-41",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "41",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTB9J9RV1XNQHJ4EKT5",
-            "sku": "KDS-BYZ-42",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "42",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTBEQM0PS3G3NB9266H",
-            "sku": "KDS-BYZ-43",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "43",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTBGMHG3HW5F95HVP36",
-            "sku": "KDS-BYZ-44",
-            "renk": "Beyaz",
-            "renk_slug": "beyaz",
-            "numara": "44",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBT94CGTKS8D60Z9GD32",
-            "sku": "KDS-SYH-36",
+            "id": "variant_01M9WX55QW9FD052AJN99DE6WJ",
+            "sku": "KLP-SYH-36",
             "renk": "Siyah",
             "renk_slug": "siyah",
             "numara": "36",
             "stok": 3,
             "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WWNBT9KBBYA4CCHJ1YZ2AZ",
-            "sku": "KDS-SYH-37",
+            "id": "variant_01M9WX55QWFAQY797NHNJQM8DH",
+            "sku": "KLP-SYH-37",
             "renk": "Siyah",
             "renk_slug": "siyah",
             "numara": "37",
             "stok": 3,
             "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WWNBTAX8PBEPTK7887141Q",
-            "sku": "KDS-SYH-38",
+            "id": "variant_01M9WX55QWY47BHTXP9G2XKF0B",
+            "sku": "KLP-SYH-38",
             "renk": "Siyah",
             "renk_slug": "siyah",
             "numara": "38",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTAZ88KJN7221W6Y5D1",
-            "sku": "KDS-SYH-39",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "39",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTAAMRGXTSRZ400QTHB",
-            "sku": "KDS-SYH-40",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "40",
             "stok": 1,
             "son_cift": true,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
           },
           {
-            "id": "variant_01M9WWNBTAQBJSEQ3TWFA0H6HB",
-            "sku": "KDS-SYH-41",
+            "id": "variant_01M9WX55QWX85NPZ8GZP3H7E37",
+            "sku": "KLP-SYH-39",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "39",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QX21KSQERFAMWK1D2H",
+            "sku": "KLP-SYH-40",
+            "renk": "Siyah",
+            "renk_slug": "siyah",
+            "numara": "40",
+            "stok": 3,
+            "son_cift": false,
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          },
+          {
+            "id": "variant_01M9WX55QX2F40QS9CXGQ48ZFS",
+            "sku": "KLP-SYH-41",
             "renk": "Siyah",
             "renk_slug": "siyah",
             "numara": "41",
             "stok": 3,
             "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
+            "fiyat": 1799,
+            "indirimsiz_fiyat": 1799
+          }
+        ],
+        "diger_renkler": [
           {
-            "id": "variant_01M9WWNBTABV8Y1ENRS7THZV6Q",
-            "sku": "KDS-SYH-42",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "42",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTAB3EJMA186SENKFYT",
-            "sku": "KDS-SYH-43",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "43",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
-          },
-          {
-            "id": "variant_01M9WWNBTAHCMSB3MJPXS4644M",
-            "sku": "KDS-SYH-44",
-            "renk": "Siyah",
-            "renk_slug": "siyah",
-            "numara": "44",
-            "stok": 3,
-            "son_cift": false,
-            "fiyat": 1299,
-            "indirimsiz_fiyat": 1299
+            "handle": "kalp-krem",
+            "renk": {
+              "ad": "Krem",
+              "slug": "krem"
+            }
           }
         ]
       }
@@ -828,43 +557,79 @@
     "sayi": 1,
     "filtreler": {
       "numaralar": [
+        "35",
         "36",
         "37",
         "38",
         "39",
         "40",
-        "41",
-        "42",
-        "43",
-        "44"
+        "41"
       ],
       "renkler": [
         {
-          "slug": "beyaz",
-          "ad": "Beyaz"
+          "slug": "antrasit",
+          "ad": "Antrasit"
+        },
+        {
+          "slug": "gumus",
+          "ad": "Gümüş"
+        },
+        {
+          "slug": "kahve",
+          "ad": "Kahve"
+        },
+        {
+          "slug": "krem",
+          "ad": "Krem"
         },
         {
           "slug": "siyah",
           "ad": "Siyah"
+        },
+        {
+          "slug": "sampanya",
+          "ad": "Şampanya"
         }
       ],
       "seckiler": [
+        {
+          "handle": "ofis",
+          "ad": "Ofis"
+        },
+        {
+          "handle": "davet",
+          "ad": "Davet"
+        },
         {
           "handle": "gunluk",
           "ad": "Günlük"
         }
       ],
-      "kaliplar": [
-        "dar",
-        "normal",
-        "genis"
+      "kategoriler": [
+        {
+          "kod": "stiletto",
+          "ad": "Stiletto"
+        },
+        {
+          "kod": "klasik",
+          "ad": "Klasik"
+        },
+        {
+          "kod": "takim",
+          "ad": "Çantalı takım"
+        }
+      ],
+      "topuk_tipleri": [
+        "kalp",
+        "blok",
+        "ince"
       ]
     }
   },
   "GET /store/shipping-options?cart_id=…": {
     "shipping_options": [
       {
-        "id": "so_01M9WWNBNDE6C98EG9JTRA662Q",
+        "id": "so_01M9WX55HNPKP4RFMA8FWGK6A6",
         "name": "Standart kargo",
         "amount": 49,
         "price_type": "flat"
@@ -873,32 +638,32 @@
   },
   "POST /store/carts/:id/shipping-methods (sade alanlar)": {
     "cart": {
-      "id": "cart_01M9WWP1VGBZPX7N8EFYHWKB8X",
+      "id": "cart_01M9WX5ADMYXR7EP2JXP4795PV",
       "currency_code": "try",
       "email": "misafir@ornek.test",
-      "item_total": 3897,
+      "item_total": 4797,
       "shipping_total": 49,
-      "tax_total": 358.72727272727275,
-      "total": 3946,
+      "tax_total": 440.54545454545456,
+      "total": 4846,
       "items": [
         {
-          "id": "cali_01M9WWP21KREHEKVPQF61C9ZPH",
-          "variant_id": "variant_01M9WWNBTAQBJSEQ3TWFA0H6HB",
-          "variant_sku": "KDS-SYH-41",
-          "title": "Klasik Deri Sneaker",
+          "id": "cali_01M9WX5AKVQHFH5XB29T887RXZ",
+          "variant_id": "variant_01M9WX55QVTAVPM3Q5JF8WT78Y",
+          "variant_sku": "BLK-SYH-39",
+          "title": "Blok Topuklu Ayakkabı",
           "thumbnail": null,
           "quantity": 2,
-          "unit_price": 1299,
+          "unit_price": 1499,
           "is_tax_inclusive": true
         },
         {
-          "id": "cali_01M9WWP2CYPR11T8YTK17V9MD3",
-          "variant_id": "variant_01M9WWNBTABV8Y1ENRS7THZV6Q",
-          "variant_sku": "KDS-SYH-42",
-          "title": "Klasik Deri Sneaker",
+          "id": "cali_01M9WX5B2MPPZEW5K8GJ8RBR8K",
+          "variant_id": "variant_01M9WX55QWDVGQYDFRKX55W9FD",
+          "variant_sku": "KLP-KRM-37",
+          "title": "Kalp Topuklu Stiletto",
           "thumbnail": null,
           "quantity": 1,
-          "unit_price": 1299,
+          "unit_price": 1799,
           "is_tax_inclusive": true
         }
       ],
@@ -910,43 +675,42 @@
     }
   },
   "POST /store/carts/:id/line-items (tükenmiş numara)": {
-    "status": 400,
+    "http_status": 400,
     "code": "insufficient_inventory",
     "type": "not_allowed",
     "message": "Some variant does not have the required inventory"
   },
   "POST /store/carts/:id/line-items (son çifte 2 adet)": {
-    "status": 400,
+    "http_status": 400,
     "code": "insufficient_inventory",
     "type": "not_allowed",
     "message": "Some variant does not have the required inventory"
   },
   "POST /store/carts/:id/kontrol": {
-    "status": 200,
-    "sepet_id": "cart_01M9WWP1VGBZPX7N8EFYHWKB8X",
+    "sepet_id": "cart_01M9WX5ADMYXR7EP2JXP4795PV",
     "tamamlandi": false,
     "uygun": true,
     "satirlar": [
       {
-        "satir_id": "cali_01M9WWP21KREHEKVPQF61C9ZPH",
-        "variant_id": "variant_01M9WWNBTAQBJSEQ3TWFA0H6HB",
-        "sku": "KDS-SYH-41",
-        "ad": "Klasik Deri Sneaker",
+        "satir_id": "cali_01M9WX5AKVQHFH5XB29T887RXZ",
+        "variant_id": "variant_01M9WX55QVTAVPM3Q5JF8WT78Y",
+        "sku": "BLK-SYH-39",
+        "ad": "Blok Topuklu Ayakkabı",
         "adet": 2,
         "mevcut": 3,
-        "birim_fiyat": 1299,
-        "guncel_fiyat": 1299,
+        "birim_fiyat": 1499,
+        "guncel_fiyat": 1499,
         "durum": "ok"
       },
       {
-        "satir_id": "cali_01M9WWP2CYPR11T8YTK17V9MD3",
-        "variant_id": "variant_01M9WWNBTABV8Y1ENRS7THZV6Q",
-        "sku": "KDS-SYH-42",
-        "ad": "Klasik Deri Sneaker",
+        "satir_id": "cali_01M9WX5B2MPPZEW5K8GJ8RBR8K",
+        "variant_id": "variant_01M9WX55QWDVGQYDFRKX55W9FD",
+        "sku": "KLP-KRM-37",
+        "ad": "Kalp Topuklu Stiletto",
         "adet": 1,
         "mevcut": 3,
-        "birim_fiyat": 1299,
-        "guncel_fiyat": 1299,
+        "birim_fiyat": 1799,
+        "guncel_fiyat": 1799,
         "durum": "ok"
       }
     ]
@@ -954,15 +718,15 @@
   "POST /store/carts/:id/complete (Hemen al, test ödemesi)": {
     "type": "order",
     "order": {
-      "id": "order_01M9WWP3BMKR6CYRTK59SKWJYZ",
+      "id": "order_01M9WX5CGCSTN5T2BB30CF5CEY",
       "display_id": 1,
       "status": "pending",
-      "total": 1348,
+      "total": 3048,
       "items": [
         {
-          "variant_sku": "KDS-SYH-43",
+          "variant_sku": "TKM-ANT-38",
           "quantity": 1,
-          "unit_price": 1299
+          "unit_price": 2999
         }
       ]
     }
@@ -970,6 +734,6 @@
   "GET /store/carts/:asil_id (Hemen al sonrası)": {
     "completed_at": null,
     "satir_sayisi": 2,
-    "total": 3946
+    "total": 4846
   }
 }

@@ -1,10 +1,11 @@
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { katalogKur, KurulumSonucu } from "../../src/lib/katalog-kur"
+import type { Kart } from "../../src/lib/katalog-verisi"
 
 export type Ortam = KurulumSonucu & { h: { headers: Record<string, string> } }
 
-export async function ortamKur(container: any): Promise<Ortam> {
-  const k = await katalogKur(container)
+export async function ortamKur(container: any, kartlar?: Kart[]): Promise<Ortam> {
+  const k = await katalogKur(container, kartlar)
   return { ...k, h: { headers: { "x-publishable-api-key": k.publishable_key } } }
 }
 

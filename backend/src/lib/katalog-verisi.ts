@@ -1,30 +1,41 @@
-// Yerel test kataloğu. Ürün adları, fiyatlar, stoklar ve vergi oranı örnektir; gerçek ticari koşul değildir.
-// Fotoğraf yok: vitrin kare boş alan gösterir. Eyyüb'ün fotoğrafları sonra eklenecek.
+// Yerel test kataloğu: Eyyüb'ün fotoğraflarındaki 9 ürün kartı (CG-009).
+// Ürün adları, fiyatlar, stoklar ve vergi oranı ÖRNEKTİR; gerçek ticari koşul değildir.
+// Fotoğraflar vitrinde (frontend/public/urunler/<handle>/); backend görsel tutmaz, `gorsel` null döner.
+// Her kart ayrı bir Medusa ürünüdür: kart adresi = ürün handle'ı. Aynı modelin renkleri `model` ile bağlanır.
 
+export type Kategori = "klasik" | "stiletto" | "takim"
+export type Secki = "gunluk" | "ofis" | "davet"
 export type Renk = { ad: string; kod: string; slug: string }
-export type Model = {
-  ad: string
+export type Kart = {
   handle: string
-  kod: string
+  ad: string
+  kod: string // SKU öneki
+  model: string // aynı modelin diğer renk kartlarını bağlar
+  kategori: Kategori
+  renk: Renk
   fiyat: number // TL, KDV dahil
-  renkler: Renk[]
   numaralar: string[]
-  seckiler: ("gunluk" | "ofis" | "davet")[]
-  metadata: { topuk_cm: number; kalip: "dar" | "normal" | "genis"; malzeme: string }
-  aciklama: string
+  seckiler: Secki[]
+  metadata: {
+    topuk_tipi: string
+    topuk_cm: number | null // gerçek değer henüz bilinmiyor
+    kalip: "dar" | "normal" | "genis" | null
+    malzeme: string | null
+    icerik: string // takımlarda ayakkabı + çanta tek satır ve tek fiyat
+  }
 }
 
 const R = {
+  krem: { ad: "Krem", kod: "KRM", slug: "krem" },
   siyah: { ad: "Siyah", kod: "SYH", slug: "siyah" },
-  beyaz: { ad: "Beyaz", kod: "BYZ", slug: "beyaz" },
-  taba: { ad: "Taba", kod: "TBA", slug: "taba" },
-  lacivert: { ad: "Lacivert", kod: "LCV", slug: "lacivert" },
   kahve: { ad: "Kahve", kod: "KHV", slug: "kahve" },
-  nude: { ad: "Nude", kod: "NUD", slug: "nude" },
-  bej: { ad: "Bej", kod: "BEJ", slug: "bej" },
+  sampanya: { ad: "Şampanya", kod: "SMP", slug: "sampanya" },
+  gumus: { ad: "Gümüş", kod: "GMS", slug: "gumus" },
+  antrasit: { ad: "Antrasit", kod: "ANT", slug: "antrasit" },
 } satisfies Record<string, Renk>
 
-const aralik = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => String(a + i))
+const NUMARALAR = ["35", "36", "37", "38", "39", "40", "41"] // deneme aralığı
+const bos = { topuk_cm: null, kalip: null, malzeme: null }
 
 export const SECKILER = [
   { handle: "gunluk", ad: "Günlük" },
@@ -32,28 +43,44 @@ export const SECKILER = [
   { handle: "davet", ad: "Davet" },
 ] as const
 
-export const MODELLER: Model[] = [
-  { ad: "Klasik Deri Sneaker", handle: "klasik-deri-sneaker", kod: "KDS", fiyat: 1299, renkler: [R.siyah, R.beyaz], numaralar: aralik(36, 44),
-    seckiler: ["gunluk"], metadata: { topuk_cm: 3, kalip: "normal", malzeme: "Deri" }, aciklama: "Her gün giyilecek sade deri sneaker." },
-  { ad: "Süet Loafer", handle: "suet-loafer", kod: "SLF", fiyat: 1899, renkler: [R.taba, R.lacivert], numaralar: aralik(39, 44),
-    seckiler: ["ofis", "davet"], metadata: { topuk_cm: 2, kalip: "normal", malzeme: "Süet" }, aciklama: "Bağcıksız, yumuşak süet loafer." },
-  { ad: "Deri Oxford", handle: "deri-oxford", kod: "DOX", fiyat: 2499, renkler: [R.siyah, R.kahve], numaralar: aralik(39, 44),
-    seckiler: ["ofis", "davet"], metadata: { topuk_cm: 3, kalip: "dar", malzeme: "Deri" }, aciklama: "Klasik bağcıklı oxford." },
-  { ad: "Stiletto", handle: "stiletto", kod: "STL", fiyat: 1799, renkler: [R.siyah, R.nude], numaralar: aralik(36, 40),
-    seckiler: ["davet"], metadata: { topuk_cm: 9, kalip: "dar", malzeme: "Rugan" }, aciklama: "İnce topuklu davet ayakkabısı." },
-  { ad: "Günlük Babet", handle: "gunluk-babet", kod: "BBT", fiyat: 999, renkler: [R.siyah, R.bej], numaralar: aralik(36, 41),
-    seckiler: ["gunluk", "ofis"], metadata: { topuk_cm: 1, kalip: "genis", malzeme: "Deri" }, aciklama: "Geniş kalıplı, rahat babet." },
-  { ad: "Kısa Bot", handle: "kisa-bot", kod: "KBT", fiyat: 2199, renkler: [R.kahve], numaralar: aralik(36, 44),
-    seckiler: ["gunluk"], metadata: { topuk_cm: 4, kalip: "normal", malzeme: "Deri" }, aciklama: "Fermuarlı kısa bot." },
+export const KATEGORILER: Record<Kategori, string> = { klasik: "Klasik", stiletto: "Stiletto", takim: "Çantalı takım" }
+
+const kart = (k: Omit<Kart, "numaralar"> & { numaralar?: string[] }): Kart => ({ numaralar: NUMARALAR, ...k })
+
+export const KARTLAR: Kart[] = [
+  kart({ handle: "blok-krem", ad: "Blok Topuklu Ayakkabı", kod: "BLK", model: "blok", kategori: "klasik", renk: R.krem, fiyat: 1499,
+    seckiler: ["gunluk", "ofis"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "blok-siyah", ad: "Blok Topuklu Ayakkabı", kod: "BLK", model: "blok", kategori: "klasik", renk: R.siyah, fiyat: 1499,
+    seckiler: ["gunluk", "ofis"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "kalp-krem", ad: "Kalp Topuklu Stiletto", kod: "KLP", model: "kalp", kategori: "stiletto", renk: R.krem, fiyat: 1799,
+    seckiler: ["davet", "ofis"], metadata: { topuk_tipi: "kalp", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "kalp-siyah", ad: "Kalp Topuklu Stiletto", kod: "KLP", model: "kalp", kategori: "stiletto", renk: R.siyah, fiyat: 1799,
+    seckiler: ["davet", "ofis"], metadata: { topuk_tipi: "kalp", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "sivri-kahve", ad: "Sivri Burun Stiletto", kod: "SVR", model: "sivri", kategori: "stiletto", renk: R.kahve, fiyat: 1799,
+    seckiler: ["ofis", "davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "tas-tokali-siyah", ad: "Taş Tokalı Stiletto", kod: "TST", model: "tas-tokali", kategori: "stiletto", renk: R.siyah, fiyat: 1899,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "sampanya-takim", ad: "Ayakkabı ve Çanta Takımı", kod: "TKM", model: "takim", kategori: "takim", renk: R.sampanya, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
+  kart({ handle: "gumus-takim", ad: "Ayakkabı ve Çanta Takımı", kod: "TKM", model: "takim", kategori: "takim", renk: R.gumus, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
+  kart({ handle: "antrasit-takim", ad: "Ayakkabı ve Çanta Takımı", kod: "TKM", model: "takim", kategori: "takim", renk: R.antrasit, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
 ]
 
-export const sku = (m: Model, r: Renk, n: string) => `${m.kod}-${r.kod}-${n}`
+export const sku = (k: Kart, n: string) => `${k.kod}-${k.renk.kod}-${n}`
 
 // Test için özel stoklar: bir tükenmiş numara, bir son çift. Diğerleri VARSAYILAN_STOK.
 export const VARSAYILAN_STOK = 3
 export const OZEL_STOK: Record<string, number> = {
-  "KDS-BYZ-36": 0, // tükenmiş numara
-  "KDS-SYH-40": 1, // son çift
+  "BLK-KRM-35": 0, // tükenmiş numara
+  "KLP-SYH-38": 1, // son çift
 }
 export const KARGO_TL = 49
 export const KDV_ORANI = 10 // örnek oran
+
+// Fotoğrafsız ürün: yalnız testlerde eklenir (CG-009: ayrı testte tutulsun).
+export const FOTOGRAFSIZ_TEST_KARTI: Kart = kart({
+  handle: "test-fotografsiz", ad: "Fotoğrafsız Test Ürünü", kod: "TST0", model: "test", kategori: "klasik", renk: R.siyah, fiyat: 999,
+  numaralar: ["38"], seckiler: ["gunluk"], metadata: { topuk_tipi: "duz", ...bos, icerik: "ayakkabi" },
+})
