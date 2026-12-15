@@ -8,6 +8,7 @@ Her şey yalnız senin bilgisayarında çalışır. Ödemeler deneme bankasında
 2. **PostgreSQL** kur: https://www.postgresql.org/download/windows/ → "Download the installer" → 16 veya 17 sürümü.
    - Kurulumda bir **şifre** sorar. Kolay hatırlayacağın bir şifre yaz ve not et.
    - Port 5432 kalsın. Sondaki "Stack Builder" penceresini kapatabilirsin.
+   - **Türkçe Windows uyarısı:** Kurulum "Locale" sorduğunda **C** seç. "Default locale" ile kurulum hata vermeden bitip veritabanı servisini oluşturmayabilir; o zaman Kurulum.cmd "PostgreSQL'e bağlanılamadı" der. Çözüm: PostgreSQL'i kaldırıp Locale=C ile yeniden kurmak.
 3. Proje klasörünü GitHub'dan indir: depo sayfasında yeşil **Code** → **Download ZIP**, sonra ZIP'e sağ tık → **Tümünü ayıkla**. (GitHub Desktop kullanıyorsan "Fetch/Pull" yeterli.)
 4. Klasördeki **Kurulum.cmd** dosyasına çift tıkla. PostgreSQL şifreni sorunca yaz, Enter'a bas. 5–10 dakika sürebilir. "Kurulum tamam" yazınca pencereyi kapat.
 
