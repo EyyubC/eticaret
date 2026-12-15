@@ -276,6 +276,7 @@ h1 sup {
 .warning { color: #a02635; font-weight: 700; }
 .fee { flex-wrap: wrap; gap: 8px; justify-content: flex-start; font-size: 14px; margin: 26px 0 14px; }
 .fee strong { margin-left: auto; }
+.fee + .hint { margin: -6px 0 14px; }
 .buy { display: flex; gap: 10px; }
 .buy .outline { width: 39%; flex-shrink: 0; }
 .options .under { margin-top: 20px; }

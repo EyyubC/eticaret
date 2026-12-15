@@ -54,7 +54,7 @@ medusaIntegrationTestRunner({
 
     describe("POST /store/carts/:id/kontrol", () => {
       it("stok bitince, azalınca ve fiyat değişince satırı işaretler, sepeti silmez", async () => {
-        const a = await varyant(c, "BLK-SYH-39"), b = await varyant(c, "SVR-KHV-40"), d = await varyant(c, "TST-SYH-36")
+        const a = await varyant(c, "BLK-SYH-39"), b = await varyant(c, "SVR-KHV-40"), d = await varyant(c, "STK-SYH-36")
         const cart = await sepetAc(api, o)
         await ekle(api, o, cart.id, a.id, 2)
         await ekle(api, o, cart.id, b.id, 1)
@@ -71,7 +71,7 @@ medusaIntegrationTestRunner({
         expect(k.uygun).toBe(false)
         expect(s("BLK-SYH-39")).toMatchObject({ durum: "stok_yetersiz", adet: 2, mevcut: 1 })
         expect(s("SVR-KHV-40")).toMatchObject({ durum: "tukendi", mevcut: 0 })
-        expect(s("TST-SYH-36")).toMatchObject({ durum: "fiyat_degisti", birim_fiyat: 1899, guncel_fiyat: 1699 })
+        expect(s("STK-SYH-36")).toMatchObject({ durum: "fiyat_degisti", birim_fiyat: 2999, guncel_fiyat: 1699 })
         expect(k.neden).toBe("satir_sorunu")
         // Aynı satırda stok ve fiyat birlikte değişirse ikisi de görünür
         await updateProductVariantsWorkflow(c).run({ input: { selector: { id: a.id }, update: { prices: [{ amount: 1399, currency_code: "try" }] } } })

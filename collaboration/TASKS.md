@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CL-005 | Claude Code | İncelemede | 2026-12-15
+
+Eyyüb'ün kararı: her numaraya düz 1000 stok, ürün sayfasında "tahmini 3 iş gününde kargoya verilir". Kapsam backend stok ayarı ve katalog yanıtı, vitrinde tek satırlık gösterim, `veri-guncelle` betiği ve Guncelle.cmd. T-CG-008 dalı üzerine kuruldu; önce PR #11 birleşmeli. Bitiş: testler geçer, kurulu mağaza Guncelle.cmd ile 1000 stoğa çıkar.
+
 ## T-CG-008 | ChatGPT | Sürüyor | 2026-12-15
 
 Siyah ve krem çantalı stiletto takımlarını fotoğraflarıyla yerel kataloğa ekle. Taş tokalı siyah modeli geçmiş siparişleri koruyarak vitrinden çıkar. Kapsam vitrin ve backend katalog dosyaları, yerel aktarım ve ilgili testler. Admin çalışması beklemede.

@@ -65,6 +65,8 @@ rem 4) Veritabani tablolarini yeni surume getir. Veriler silinmez.
 echo [4/4] Veritabani guncelleniyor...
 cd /d "%~dp0backend" || goto hata
 call npx.cmd medusa db:migrate || goto hata
+rem Yeni urunler ve stok ayarlari (1000 adet). Tekrar calistirmak zararsizdir.
+call npm.cmd run veri-guncelle || goto hata
 
 echo.
 echo Guncelleme tamam. Simdi Magaza.cmd dosyasina cift tikla.

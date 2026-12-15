@@ -11,10 +11,10 @@ const setViews = [
 // Fotoğraflar orijinaldir ve vitrinde durur: public/urunler/<handle>/1.webp, 2.webp ...
 export function photosFor(handle: string, family: string, name: string, color: string) {
   const views = family === "takim" ? setViews
-    : family === "tas" ? ["çapraz açı", "yan profil", "ayakkabı çifti", "toka detayı"] : pairViews;
+    : family === "stiletto-takim" ? [setViews[0], setViews[1], setViews[6]] : pairViews;
   return views.map((view, i) => ({
     src: "/urunler/" + handle + "/" + (i + 1) + ".webp",
-    fit: family === "tas" || view === "zincirli çanta detayı" ? "contain" as const : "cover" as const,
+    fit: view === "zincirli çanta detayı" ? "contain" as const : "cover" as const,
     alt: [color, name, view].join(" · "),
   }));
 }
@@ -36,8 +36,10 @@ function model(
 export const products: Product[] = [
   model("kalp-krem", "Kalp Tokalı Stiletto", "Stiletto", "Krem", "kalp",
     1490, "İnce topuk", ["Davet", "Ofis"], [0, 3, 1, 2, 0, 1, 0]),
-  model("tas-tokali-siyah", "Taş Tokalı Topuklu", "Stiletto", "Siyah", "tas",
-    1590, "Geometrik topuk", ["Davet"], [1, 2, 3, 1, 2, 1, 0]),
+  model("siyah-stiletto-takim", "Siyah Stiletto Çanta Takımı", "Çantalı takımlar", "Siyah", "stiletto-takim",
+    2999, "İnce topuk", ["Davet"], [3, 3, 3, 3, 3, 3, 3]),
+  model("krem-stiletto-takim", "Krem Stiletto Çanta Takımı", "Çantalı takımlar", "Krem", "stiletto-takim",
+    2999, "İnce topuk", ["Davet"], [3, 3, 3, 3, 3, 3, 3]),
   model("sampanya-takim", "Şampanya Çantalı Takım", "Çantalı takımlar", "Şampanya", "takim",
     1890, "Blok topuk", ["Davet"], [1, 2, 2, 3, 2, 0, 0]),
   model("sivri-kahve", "Sivri Burun Stiletto", "Stiletto", "Kahve", "sivri",

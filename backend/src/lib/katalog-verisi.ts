@@ -1,4 +1,4 @@
-// Yerel test kataloğu: Eyyüb'ün fotoğraflarındaki 9 ürün kartı (CG-009).
+// Yerel test kataloğu: Eyyüb'ün fotoğraflarındaki 10 ürün kartı (CG-009).
 // Ürün adları, fiyatlar, stoklar ve vergi oranı ÖRNEKTİR; gerçek ticari koşul değildir.
 // Fotoğraflar vitrinde (frontend/public/urunler/<handle>/); backend görsel tutmaz, `gorsel` null döner.
 // Her kart ayrı bir Medusa ürünüdür: kart adresi = ürün handle'ı. Aynı modelin renkleri `model` ile bağlanır.
@@ -58,8 +58,10 @@ export const KARTLAR: Kart[] = [
     seckiler: ["davet", "ofis"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
   kart({ handle: "sivri-kahve", ad: "Sivri Burun Stiletto", kod: "SVR", model: "sivri", kategori: "stiletto", renk: R.kahve, fiyat: 1799,
     seckiler: ["ofis", "davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi" } }),
-  kart({ handle: "tas-tokali-siyah", ad: "Taş Tokalı Topuklu", kod: "TST", model: "tas-tokali", kategori: "stiletto", renk: R.siyah, fiyat: 1899,
-    seckiler: ["davet"], metadata: { topuk_tipi: "geometrik", ...bos, icerik: "ayakkabi" } }),
+  kart({ handle: "siyah-stiletto-takim", ad: "Siyah Stiletto Çanta Takımı", kod: "STK", model: "stiletto-takim", kategori: "takim", renk: R.siyah, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
+  kart({ handle: "krem-stiletto-takim", ad: "Krem Stiletto Çanta Takımı", kod: "STK", model: "stiletto-takim", kategori: "takim", renk: R.krem, fiyat: 2999,
+    seckiler: ["davet"], metadata: { topuk_tipi: "ince", ...bos, icerik: "ayakkabi+canta" } }),
   kart({ handle: "sampanya-takim", ad: "Şampanya Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.sampanya, fiyat: 2999,
     seckiler: ["davet"], metadata: { topuk_tipi: "blok", ...bos, icerik: "ayakkabi+canta" } }),
   kart({ handle: "gumus-takim", ad: "Gümüş Çantalı Takım", kod: "TKM", model: "takim", kategori: "takim", renk: R.gumus, fiyat: 2999,
@@ -70,12 +72,18 @@ export const KARTLAR: Kart[] = [
 
 export const sku = (k: Kart, n: string) => `${k.kod}-${k.renk.kod}-${n}`
 
-// Test için özel stoklar: bir tükenmiş numara, bir son çift. Diğerleri VARSAYILAN_STOK.
-export const VARSAYILAN_STOK = 3
+// Mağaza stoğu (Eyyüb, 2026-12-15): ürünler siparişe üretildiği için her numara 1000 gösterilir.
+export const VARSAYILAN_STOK = 1000
+export type StokAyari = { varsayilan: number; ozel: Record<string, number> }
+export const MAGAZA_STOK: StokAyari = { varsayilan: VARSAYILAN_STOK, ozel: {} }
+// Yalnız otomatik testler: küçük stok, bir tükenmiş numara ve bir son çift.
 export const OZEL_STOK: Record<string, number> = {
   "BLK-KRM-35": 0, // tükenmiş numara
   "KLP-SYH-38": 1, // son çift
 }
+export const TEST_STOK: StokAyari = { varsayilan: 3, ozel: OZEL_STOK }
+// Siparişten kargoya tahmini süre (iş günü). Eyyüb: şimdilik 3, değişebilir. Kart metadata'sı `kargoya_verilis_is_gunu` ile ürün bazında değiştirilebilir.
+export const KARGOYA_VERILIS_IS_GUNU = 3
 export const KARGO_TL = 49
 export const KDV_ORANI = 10 // örnek oran
 

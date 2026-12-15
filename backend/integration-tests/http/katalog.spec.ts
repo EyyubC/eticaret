@@ -14,11 +14,11 @@ medusaIntegrationTestRunner({
         expect(e.status).toBe(400)
       })
 
-      it("9 kartı kart adresi, renk, kategori ve numara/stok tablosuyla döner", async () => {
+      it("10 kartı kart adresi, renk, kategori ve numara/stok tablosuyla döner", async () => {
         const { data } = await api.get("/store/katalog", o.h)
-        expect(data.sayi).toBe(9)
+        expect(data.sayi).toBe(10)
         expect(data.urunler.map((u: any) => u.kart_handle).sort()).toEqual([
-          "antrasit-takim", "blok-krem", "blok-siyah", "gumus-takim", "kalp-krem", "kalp-siyah", "sampanya-takim", "sivri-kahve", "tas-tokali-siyah"])
+          "antrasit-takim", "blok-krem", "blok-siyah", "gumus-takim", "kalp-krem", "kalp-siyah", "krem-stiletto-takim", "sampanya-takim", "sivri-kahve", "siyah-stiletto-takim"])
         expect(data.filtreler.numaralar).toEqual(["35", "36", "37", "38", "39", "40", "41"])
         expect(data.filtreler.kategoriler.map((k: any) => k.kod).sort()).toEqual(["klasik", "stiletto", "takim"])
         const kalp = data.urunler.find((u: any) => u.handle === "kalp-siyah")
@@ -40,14 +40,14 @@ medusaIntegrationTestRunner({
       it("seçki, kategori, renk, numara ve stokta filtreleri", async () => {
         const g = async (qs: string) => (await api.get(`/store/katalog?${qs}`, o.h)).data.urunler.map((u: any) => u.handle).sort()
         expect(await g("secki=gunluk")).toEqual(["blok-krem", "blok-siyah"])
-        expect(await g("kategori=takim")).toEqual(["antrasit-takim", "gumus-takim", "sampanya-takim"])
+        expect(await g("kategori=takim")).toEqual(["antrasit-takim", "gumus-takim", "krem-stiletto-takim", "sampanya-takim", "siyah-stiletto-takim"])
         expect(await g("secki=ofis&kategori=stiletto")).toEqual(["kalp-krem", "kalp-siyah", "sivri-kahve"])
-        expect(await g("renk=siyah")).toEqual(["blok-siyah", "kalp-siyah", "tas-tokali-siyah"])
-        expect(await g("renk=krem&numara=35")).toEqual(["blok-krem", "kalp-krem"])
-        expect(await g("renk=krem&numara=35&stokta=1")).toEqual(["kalp-krem"])
+        expect(await g("renk=siyah")).toEqual(["blok-siyah", "kalp-siyah", "siyah-stiletto-takim"])
+        expect(await g("renk=krem&numara=35")).toEqual(["blok-krem", "kalp-krem", "krem-stiletto-takim"])
+        expect(await g("renk=krem&numara=35&stokta=1")).toEqual(["kalp-krem", "krem-stiletto-takim"])
         expect(await g("topuk_tipi=blok")).toEqual(["antrasit-takim", "blok-krem", "blok-siyah", "gumus-takim", "sampanya-takim"])
-        expect(await g("topuk_tipi=ince")).toEqual(["kalp-krem", "kalp-siyah", "sivri-kahve"])
-        expect(await g("topuk_tipi=geometrik")).toEqual(["tas-tokali-siyah"])
+        expect(await g("topuk_tipi=ince")).toEqual(["kalp-krem", "kalp-siyah", "krem-stiletto-takim", "sivri-kahve", "siyah-stiletto-takim"])
+        expect(await g("topuk_tipi=geometrik")).toEqual([])
       })
 
       it("kart adresiyle tek ürün, diğer renkleriyle", async () => {

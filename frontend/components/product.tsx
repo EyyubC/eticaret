@@ -30,7 +30,7 @@ export function ProductCard({ product: p }: Props) {
         <p>{p.color} <span>·</span> {p.shape}</p>
       </div>
     </Link>
-    {p.family === "takim" && <span className="set-tag">Ayakkabı + Çanta</span>}
+    {p.category === "Çantalı takımlar" && <span className="set-tag">Ayakkabı + Çanta</span>}
     {filters.size && p.variants.some(v => v.size === filters.size && v.stock > 0) &&
       <span className="in-stock">{filters.size} numara var</span>}
     <Favorite product={p} />
@@ -100,6 +100,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
     </p>
     <div className="fee"><Truck /> Kargo {money(store.shipping)}
       <strong>Toplam {money(store.shipping + p.price)}</strong></div>
+    {p.shipDays ? <p className="hint">Tahmini {p.shipDays} iş gününde kargoya verilir.</p> : null}
     <div className="buy">
       <button className="primary" onClick={() => buy(false)}><ShoppingBag />
         {limit ? "Sepeti gör" : "Sepete ekle"}</button>
@@ -139,7 +140,7 @@ export function ProductPage({ product: p }: Props) {
         <div className="row"><h1>{p.name}</h1><Favorite product={p} /></div>
         <p className="detail-price">{money(p.price)}</p>
         <p>{p.color} <span>·</span> {p.shape}</p>
-        {p.family === "takim" && <p className="bundle">Bir çift ayakkabı ve aynı renkte zincirli çanta birlikte.</p>}
+        {p.category === "Çantalı takımlar" && <p className="bundle">Bir çift ayakkabı ve aynı renkte zincirli çanta birlikte.</p>}
         {colors.length > 1 && <div className="colors" aria-label="Renk seçenekleri">
           {colors.map(q => <Link key={q.handle} href={"/urun/" + q.handle}
             aria-current={p.handle === q.handle ? "page" : undefined}>{q.color}</Link>)}

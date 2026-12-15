@@ -15,12 +15,13 @@ const last = variant(cream, 37);
 const set = variant(products.find(p => p.handle === "gumus-takim"), 38);
 const item = (v, quantity = 1) => ({ variantId: v.id, quantity });
 
-test("nine cards cover all 45 original WebPs, with three seven-photo sets", () => {
-  assert.equal(new Set(products.map(p => p.handle)).size, 9);
+test("ten cards cover 47 photos and exclude the retired shoe", () => {
+  assert.equal(new Set(products.map(p => p.handle)).size, 10);
+  assert.ok(!products.some(p => p.handle === "tas-tokali-siyah"));
   assert.equal(products.filter(p => p.family === "takim").length, 3);
   const photos = new Set();
   for (const p of products) {
-    assert.equal(p.photos.length, p.family === "takim" ? 7 : 4);
+    assert.equal(p.photos.length, p.family === "takim" ? 7 : p.family === "stiletto-takim" ? 3 : 4);
     for (const photo of p.photos) {
       assert.ok(photo.alt.includes(p.color));
       assert.ok(photo.src.startsWith("/urunler/" + p.handle + "/"));
@@ -29,7 +30,7 @@ test("nine cards cover all 45 original WebPs, with three seven-photo sets", () =
       photos.add(createHash("sha256").update(buffer).digest("hex"));
     }
   }
-  assert.equal(photos.size, 45);
+  assert.equal(photos.size, 47);
 });
 
 test("unique variants and stocked sizes across every selection", () => {

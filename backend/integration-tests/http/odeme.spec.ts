@@ -141,7 +141,7 @@ medusaIntegrationTestRunner({
       })
 
       it("imzası sahte bildirim sipariş üretmez", async () => {
-        const k = await kartSepeti("TST-SYH-38")
+        const k = await kartSepeti("STK-SYH-38")
         await sim("/cf/pay", { token: k.token, webhook: 0 })
         await sim("/test/sahte-bildirim", { provider: "iyzico-sim_iyzico-sim", payload: { token: k.token, paymentConversationId: k.oturum.id, status: "SUCCESS" } })
         await bekle(7000)

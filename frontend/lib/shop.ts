@@ -17,6 +17,8 @@ export type Product = {
   family: string;
   variants: { id: string; size: number; stock: number }[];
   photos: Photo[];
+  /** Siparişten kargoya veriliş, tahmini iş günü. */
+  shipDays?: number;
 };
 
 export type Filters = {

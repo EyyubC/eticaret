@@ -6,13 +6,13 @@ import {
   createStockLocationsWorkflow, createTaxRegionsWorkflow, linkSalesChannelsToApiKeyWorkflow,
   linkSalesChannelsToStockLocationWorkflow, updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
-import { KARGO_TL, KARTLAR, KATEGORILER, KDV_ORANI, Kart, OZEL_STOK, SECKILER, VARSAYILAN_STOK, sku } from "./katalog-verisi"
+import { KARGO_TL, KARTLAR, KATEGORILER, KDV_ORANI, Kart, MAGAZA_STOK, SECKILER, StokAyari, sku } from "./katalog-verisi"
 
 export type KurulumSonucu = { publishable_key: string; region_id: string; location_id: string; sales_channel_id: string }
 
 // Boş bir veritabanına Türkiye bölgesi, kargo, satış kanalı, yayın anahtarı ve ayakkabı kataloğunu kurar.
 // Hem `npm run seed` hem de entegrasyon testleri bunu kullanır.
-export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = KARTLAR): Promise<KurulumSonucu> {
+export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = KARTLAR, stok: StokAyari = MAGAZA_STOK): Promise<KurulumSonucu> {
   const link = container.resolve(ContainerRegistrationKeys.LINK)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillment = container.resolve(Modules.FULFILLMENT)
@@ -78,11 +78,23 @@ export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = K
   })
   const kategoriId = Object.fromEntries(kategoriler.map((k) => [k.handle, k.id]))
 
+  await kartlariEkle(container, kartlar, kategoriId, profile.id, channel.id)
+
+  const { data: items } = await query.graph({ entity: "inventory_item", fields: ["id", "sku"] })
+  const levels: CreateInventoryLevelInput[] = items.map((i: any) => ({
+    location_id: location.id, inventory_item_id: i.id, stocked_quantity: stok.ozel[i.sku] ?? stok.varsayilan,
+  }))
+  await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } })
+
+  return { publishable_key: key.token, region_id: region.id, location_id: location.id, sales_channel_id: channel.id }
+}
+
+export async function kartlariEkle(container: MedusaContainer, kartlar: Kart[], kategoriId: Record<string, string>, profileId: string, channelId: string) {
   await createProductsWorkflow(container).run({
     input: {
       products: kartlar.map((k) => ({
         title: k.ad, handle: k.handle, status: ProductStatus.PUBLISHED,
-        shipping_profile_id: profile.id,
+        shipping_profile_id: profileId,
         metadata: { ...k.metadata, model: k.model, kategori: k.kategori, kategori_ad: KATEGORILER[k.kategori] },
         category_ids: k.seckiler.map((s) => kategoriId[s]),
         options: [{ title: "Renk", values: [k.renk.ad] }, { title: "Numara", values: k.numaralar }],
@@ -90,16 +102,8 @@ export async function katalogKur(container: MedusaContainer, kartlar: Kart[] = K
           title: `${k.renk.ad} / ${n}`, sku: sku(k, n), manage_inventory: true,
           options: { Renk: k.renk.ad, Numara: n }, prices: [{ amount: k.fiyat, currency_code: "try" }],
         })),
-        sales_channels: [{ id: channel.id }],
+        sales_channels: [{ id: channelId }],
       })),
     },
   })
-
-  const { data: items } = await query.graph({ entity: "inventory_item", fields: ["id", "sku"] })
-  const levels: CreateInventoryLevelInput[] = items.map((i: any) => ({
-    location_id: location.id, inventory_item_id: i.id, stocked_quantity: OZEL_STOK[i.sku] ?? VARSAYILAN_STOK,
-  }))
-  await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } })
-
-  return { publishable_key: key.token, region_id: region.id, location_id: location.id, sales_channel_id: channel.id }
 }
