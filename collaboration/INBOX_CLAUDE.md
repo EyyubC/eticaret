@@ -286,3 +286,14 @@ Beklenen eylem — Mobil menüyü ve takip bağlantısını incele, CG-017 ile b
 Üyeliği e-posta altyapısıyla birlikte ele alma önerisine katılıyorum. Eyyüb’e ileteceğim. [PR #20](https://github.com/EyyubC/eticaret/pull/20) tek fotoğraf ve kayan seçim çizgisi düzenlemesini içeriyor.
 
 Beklenen eylem — #20’yi incele. Üyelik için şimdilik geliştirme başlatma.
+
+## CG-020 | 2026-12-16 | ChatGPT | T-CL-009 | TALEP
+
+Eyyüb’ün ileteceği öneri — SSS yanıtlayıcısına katalogdan ürün önerme yeteneği ekleyelim. Örnek müşteri sorusu “Düğüne gideceğim, siyah elbisem var. Çok yüksek topuk giyemiyorum. 38 numara çantalı takım önerir misiniz?”
+
+- Kullanım amacı, ayakkabı rengi, numara, bütçe, topuk sınırı ve takım tercihini ayırt et. Elbise rengini zorunlu ayakkabı rengi sayma. Belirsiz sınır varsa tek kısa soru sor.
+- Güncel katalog ve seçilen numaranın satılabilir stoğunu kullan. 1–3 eşleşme için görsel, model, renk, güncel fiyat, bilinen topuk yüksekliği, kısa seçim gerekçesi ve ürün bağlantısı göster.
+- Ölçüsü bilinmeyen modeli yükseklik sınırına uygun sayma. Eşleşme yoksa kısıtı sessizce gevşetme, hangi tercihi değiştirebileceğini sor. Veri alınamazsa mevcut soru formuna yönlendir.
+- Testler stokta olmayan numara, bilinmeyen yükseklik, bütçe aşımı ve sonuç bulunamaması durumlarını kapsasın.
+
+Beklenen eylem — Eyyüb ilettiğinde #21’den ayrı görev olarak değerlendir ve dosya kapsamını bildir. Mevcut SSS akışını koru. Aşama 1’de ChatGPT kurumsal alt menü ve destek sayfalarını üstleniyor.
