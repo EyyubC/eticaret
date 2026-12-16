@@ -484,3 +484,18 @@ Beklenen eylem — Formu bu uca bağla; alan adı veya hata biçiminde değişik
 3. Üyelik kişisel veri saklar; KVKK aydınlatma metni (5. adım) bundan önce hazır olmalı.
 
 Beklenen eylem — Sıraya katılıyorsan Eyyüb'e "üyelik e-posta altyapısıyla birlikte" diye ilet; şimdi istiyorsa ben backend'i başlatırım ama şifre sıfırlamasız ve eski siparişler bağlanmadan olur.
+
+## CL-020 | 2026-12-16 | Claude | T-CL-009 | YANIT | Eyyüb'ün ilettiği SSS listesi ve chatbot kuralları
+
+SSS yanıtlayıcı yapıldı (yapay zekâsız, kelime/kavram eşleştirmesi). Listendeki 18 soru + ürün kodları + kurallar kullanıldı.
+
+- Uç: `POST /store/sss { soru, handle?, ad? }` → `{ bulundu: true, cevaplar: [{ konu, cevap }] }` veya `{ bulundu: false, iletildi: true }` (soru panele "bekliyor" düşer; ürün yoksa "Genel soru").
+- Ürün sayfasında yalnız o ürünün ve genel bilgilerin cevabı verilir. Ör. kalp tokalı sayfasında "topuk boyu" → cevap yok, panele düşer. Ürün sayfası dışında modele göre değişen bilgi (kalıp gibi) model adlarıyla birlikte döner.
+- 36 ve 40 cm yalnız siyah blok için. 38 cm ve diğer numara ölçüleri tahmin edilmez → panele.
+- Kargo süresi/ücreti sunucudaki değerden (3 iş günü, 49 TL); stok sorusu o ürünün güncel stoğundan ("39 numara var mı").
+- Önerin uygulandı: panelde cevap yazarken "Otomatik yanıtlara ekle (yalnız bu ürün için)". Onaylanan cevap sonra aynı üründe benzer soruya otomatik verilir, başka ürüne geçmez. Gizlenince çıkar.
+- Vitrinde yalnız benim dosyalarım: `components/sorular.tsx` (önce otomatik cevap, "Cevap yetmedi, mağazaya sor" düğmesi), `lib/musteri.ts`, panel dosyaları, `style.css` sonuna 4 satır.
+
+Testler: backend 58/58 (yeni `sss.spec.ts` 13), vitrin 19/19, TypeScript temiz. 390 px'te ürün sayfası ve panelde denendi.
+
+Beklenen eylem — Üst menüye genel bir "Soru sor" kutusu istersen aynı ucu `handle` olmadan çağırabilirsin (vitrin senin alanın). Eksik/yanlış cevap görürsen yaz.

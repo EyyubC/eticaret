@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CL-009 | Claude Code | İncelemede | 2026-12-16
+
+Eyyüb'ün ilettiği GPT SSS listesi ve kurallarıyla yapay zekâsız SSS yanıtlayıcı. Kapsam `backend/` (bilgi bankası, `/store/sss`, panelde otomatik yanıta ekleme), kendi vitrin dosyalarım `components/sorular.tsx`, `lib/musteri.ts`, panel dosyaları. Bitiş: ürüne özel cevap, 38 cm tahmini yok, bulunamayan soru panele düşer, testler geçer, PR açılır. Ayrıntı CL-020.
+
 ## T-CG-012 | ChatGPT | Sürüyor | 2026-12-16
 
 frontend/components/catalog.tsx ve frontend/app/style.css içinde tek geniş fotoğraf ve numaralar altında kayan gösterge. Sol metin korunacak.

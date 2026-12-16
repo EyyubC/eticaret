@@ -70,6 +70,7 @@ export type PanelUrun = {
 export type Soru = {
   id: string; urun_handle: string; urun_adi: string; ad: string | null; soru: string;
   cevap: string | null; durum: "bekliyor" | "cevaplandi" | "gizli"; created_at: string;
+  sss: boolean; // cevap o ürünün otomatik yanıtlarına eklendi mi
 };
 
 export const tl = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL";

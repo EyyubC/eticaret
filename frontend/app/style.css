@@ -553,3 +553,7 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
   .mast .logo { font-size: 15px; letter-spacing: .04em; }
   .mast .actions button { width: 38px; min-width: 0; }
 }
+.sss-sonuc { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--rule); border-radius: 6px; padding: 14px; }
+.sss-sonuc .cevap { color: inherit; }
+.sss-dugmeler { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.sss-dugmeler .outline { width: auto; }
