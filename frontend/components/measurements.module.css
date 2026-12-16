@@ -1,0 +1,12 @@
+.guide {
+  margin-top: 10px;
+  padding: 4px 14px 14px;
+  background: #faf7f5;
+  border-radius: 12px;
+}
+.guide table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.guide caption { text-align: left; padding-bottom: 6px; font-weight: 600; }
+.guide th, .guide td { padding: 6px; text-align: left; border-bottom: 1px solid #e7deda; }
+.guide tr > :last-child { text-align: right; }
+.guide tr[aria-current] { background: var(--wine); color: white; }
+.guide a { display: inline-block; margin-top: 10px; }

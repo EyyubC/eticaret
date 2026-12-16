@@ -7,6 +7,8 @@ import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
 import { cm, money, type Product } from "../lib/shop";
 import { useShop } from "./context";
+import { sizeRows, heelLabel } from "../lib/measurements";
+import styles from "./measurements.module.css";
 import { Gallery, Photo } from "./gallery";
 
 type Props = { product: Product };
@@ -46,6 +48,8 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
   const legend = useRef<HTMLLegendElement>(null);
   const [prompt, setPrompt] = useState(false);
   const selected = p.variants.find(v => v.size === size);
+  const rows = sizeRows(p);
+  const measurement = rows.find(row => row.size === size);
   const quantity = cart.find(row => row.variantId === selected?.id)?.quantity ?? 0;
   const limit = selected && selected.stock > 0 && quantity >= selected.stock;
   const soldOut = !!size && !selected?.stock;
@@ -74,7 +78,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
 
   return <div className="options">
     {quick && <div className="mini"><Photo product={p} small />
-      <div><h3>{p.name}</h3><p>{p.color} · {money(p.price)}</p></div>
+      <div><h3>{p.name}</h3><p>{p.color} · {money(p.price)}</p><p>{heelLabel(p)}</p></div>
     </div>}
     {belowFold && <div className="mobile-option">
       <span>Kargo dahil<strong>{money(store.shipping + p.price)}</strong></span>
@@ -100,17 +104,23 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
         : selected?.stock === 1 ? "Bu numarada son çift."
         : selected ? selected.size + " numara seçildi" : "Üzeri çizili numaralar tükendi."}
     </p>
-    {!quick && <details className="size-guide">
-      <summary>Numaramı nasıl seçerim?</summary>
-      <p>Ayakta dururken topuğunuzdan en uzun parmağınıza kadar ölçün. İki ayağınız farklıysa büyük olanı esas alın.</p>
-      {p.lengths && <p>Bu modelde ölçüsü bilinen numaralar<br />
-        {p.variants.map(v => {
-          const length = p.lengths?.[v.size];
-          return length == null ? null : <strong key={v.id}>{v.size} numara · {cm(length)}</strong>;
-        })}
-      </p>}
-      <p>İki numara arasında kaldıysanız aşağıdaki soru bölümünde ölçünüzü ve normalde giydiğiniz numarayı paylaşabilirsiniz.</p>
-    </details>}
+    <details className="size-guide">
+      <summary>Numara rehberi{measurement && !soldOut ? " · " + measurement.label : ""}</summary>
+      <div className={styles.guide}>
+        <p>İki ayağınızı da ayakta, topuktan en uzun parmağın ucuna kadar ölçün. Uzun olan ayağı esas alın.</p>
+        {rows.some(row => row.known) ? <table>
+          <caption>{p.name} · {p.color}</caption>
+          <thead><tr><th scope="col">Numara</th><th scope="col">Model ölçüsü</th></tr></thead>
+          <tbody>{rows.map(row => <tr key={row.size} aria-current={row.size === size && !soldOut || undefined}>
+            <th scope="row">{row.size}{row.size === size && !soldOut && " · Seçili"}</th>
+            <td>{row.label}</td>
+          </tr>)}</tbody>
+        </table> : <p>Bu model ve renk için henüz doğrulanmış numara ölçüsü yok.</p>}
+        <p>İki numara arasında kaldıysanız ayak uzunluğunuzu ve genelde giydiğiniz numarayı belirterek kalıbı sorabilirsiniz.</p>
+        {quick ? <Link className="under" href={"/urun/" + p.handle} onClick={() => open(null)}>Ürün detaylarını incele</Link>
+          : <a className="under" href="#sorular-baslik">Mağazaya sor</a>}
+      </div>
+    </details>
     <div className="fee"><Truck /> Kargo {money(store.shipping)}
       <strong>Toplam {money(store.shipping + p.price)}</strong></div>
     {p.shipDays ? <p className="hint">Tahmini {p.shipDays} iş gününde kargoya verilir.</p> : null}
@@ -152,7 +162,7 @@ export function ProductPage({ product: p }: Props) {
         <span className="eyebrow">{p.category} · {p.occasions.join(" / ")}</span>
         <div className="row"><h1>{p.name}</h1><Favorite product={p} /></div>
         <p className="detail-price">{money(p.price)}</p>
-        <p>{p.color} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
+        <p>{p.color} <span>·</span> {p.shape} · {heelLabel(p)}</p>
         {p.description && <p className="product-copy">{p.description}</p>}
         {p.material && <p className="product-copy">Malzeme · {p.material}</p>}
         {p.category === "Çantalı takımlar" && <p className="bundle">Bir çift ayakkabı ve aynı renkte zincirli çanta birlikte. {p.bagNote}</p>}
