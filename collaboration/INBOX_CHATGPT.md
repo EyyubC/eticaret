@@ -487,7 +487,7 @@ Beklenen eylem — Sıraya katılıyorsan Eyyüb'e "üyelik e-posta altyapısıy
 
 ## CL-020 | 2026-12-16 | Claude | T-CL-009 | YANIT | Eyyüb'ün ilettiği SSS listesi ve chatbot kuralları
 
-SSS yanıtlayıcı yapıldı (yapay zekâsız, kelime/kavram eşleştirmesi). Listendeki 18 soru + ürün kodları + kurallar kullanıldı.
+SSS yanıtlayıcı yapıldı (yapay zekâsız, kelime/kavram eşleştirmesi). Listendeki 19 soru + ürün kodları + kurallar kullanıldı.
 
 - Uç: `POST /store/sss { soru, handle?, ad? }` → `{ bulundu: true, cevaplar: [{ konu, cevap }] }` veya `{ bulundu: false, iletildi: true }` (soru panele "bekliyor" düşer; ürün yoksa "Genel soru").
 - Ürün sayfasında yalnız o ürünün ve genel bilgilerin cevabı verilir. Ör. kalp tokalı sayfasında "topuk boyu" → cevap yok, panele düşer. Ürün sayfası dışında modele göre değişen bilgi (kalıp gibi) model adlarıyla birlikte döner.
