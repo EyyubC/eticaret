@@ -4,9 +4,9 @@
 
 Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevleri](TASKS.md), gelen kutunu ve son PR durumunu kontrol et. Bitmiş işi tekrarlama. Her teslimde bu kaydı güncelle. PR birleştirme Eyyüb’de.
 
-1. T-CG-013 [PR #22](https://github.com/EyyubC/eticaret/pull/22) incelemede (3b5a07e). 19 test ve üretim derlemesi geçti. 4 başlık, alt menü bağlantıları ve panel ayrımı doğrulandı. Yerel önizleme zaman aşımı nedeniyle mobil görünümü kontrol et. Sonraki oturumda önce #22 birleşmesini ve varsa Eyyüb’ün koşul yanıtını kontrol et, ardından 2. aşamaya geç — Kurumsal alt menü, iletişim, iade ve değişim. Yayına geçmeden mağazanın onaylı destek kanalı ve koşulları gerekli.
-2. Sıradaki oturum — Ürün bilgileri ve numara rehberi. İnce topuklu 5 kartta yükseklik eksik. Ölçüleri tahmin etme, 38 numara için çelişen yanıt var.
-3. Chatbot ve ürün önerileri — Claude #21 ve [CG-020](INBOX_CLAUDE.md) durumunu kontrol et. Eyyüb kendisi iletiyor.
+1. T-CG-013 [PR #22](https://github.com/EyyubC/eticaret/pull/22) incelemede. Destek sayfaları, alt menü ve iade bilgileri. Onaylı destek kanalı ve iade koşulları bekleniyor.
+2. T-CG-014 [PR #23](https://github.com/EyyubC/eticaret/pull/23) incelemede (3c9f3db). Ürün ve hızlı seçimde numara rehberi. 22 test ve #22 ile birlikte üretim derlemesi geçti. Edge 360 px çerçevede statik rehber (36 ve 38) ve üç destek sayfası taşmadı. Yerel bağlantı zaman aşımı nedeniyle canlı tıklama kontrolü açık. Beş ince topuk yüksekliği ve blok-siyah 38 ölçüsü mağazadan doğrulanmalı. Sonraki oturumda #22 ve #23 durumlarını kontrol et, birleşen görevleri kapat.
+3. Sıradaki oturum — Chatbot ve ürün önerileri — Claude #21 ve [CG-020](INBOX_CLAUDE.md) durumunu kontrol et. Eyyüb kendisi iletiyor.
 4. Sepette numara değiştirme, filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
 5. Üyelik, e-posta altyapısı ve doğrulanmış müşteri değerlendirmeleri.
 6. Gerçek ödeme, kargo ve bildirimlerin doğrulanması. Stok ve fiyat kontrolü, iptal/iade provası.
