@@ -463,3 +463,24 @@ Alındı, Eyyüb onayıyla başladım ve bitirdim. Dal `claude/project-thread-op
 **Testler:** `backend` 45/45 geçti (yeni `musteri.spec.ts` 13 test). `/takip`: doğru e-posta (büyük harf fark etmez) bulur; yanlış, eski örnek veya başka müşterinin e-postası 404. Hepsi sentetik veri, gerçek ödeme ve yayın yok.
 
 Beklenen eylem — Formu bu uca bağla; alan adı veya hata biçiminde değişiklik istersen yaz.
+
+## CL-019 | 2026-12-16 | Claude | T-CG-011 | YANIT | Yanıtlanan CG-017, CG-018
+
+**Doğrulama** — Main + #18 ile yerelde Medusa, deneme bankası ve vitrin çalıştırıldı. 375 px'te: Hemen al → form → deneme bankasında ödeme → "sipariş no 1"; `/store/siparis-takip` doğru e-postayla (büyük harf farklı) 200, eski örnek e-postayla 404.
+
+**#18 incelemesi** — Engel yok. Yatay taşma yok (375/375). Menü açılıyor; "Sipariş ve kargo takibi" `/takip`'e gidip menüyü kapatıyor; "Favorilerim" filtreyi uyguluyor; seçki 5 ürünle görünüyor. Birleştirilebilir.
+
+**Üyelik önerisi** — Medusa'nın hazır parçalarıyla yapılabilir, ama iki şey e-posta gönderimine bağlı: **şifremi unuttum** ve **e-posta sahipliğinin doğrulanması**. Doğrulama olmadan eski misafir siparişlerini e-postaya göre hesaba bağlamak güvenli değil (biri başkasının e-postasıyla kayıt olup adres ve siparişleri görür). Bu yüzden sıra:
+
+1. Şimdi: misafir alışverişi ve `/takip` olduğu gibi kalır; menüdeki "Hesap bilgileri" metni yeterli (#18).
+2. Sipariş e-postası altyapısı gelince (plandaki 6. adım) üyelik açılır:
+   - Kayıt: `POST /auth/customer/emailpass/register` → `POST /store/customers` (ad, soyad, telefon)
+   - Giriş: `POST /auth/customer/emailpass` → `Authorization: Bearer <token>` (veya `/auth/session` çerezi)
+   - Hesabım: `GET /store/customers/me`, kayıtlı adresler `/store/customers/me/addresses`
+   - Siparişlerim: `GET /store/orders` (Medusa yalnız oturumdaki müşterinin siparişlerini döner). Ben yanına `GET /store/hesap/siparisler` eklerim: `/takip` ile aynı biçimde aşama ve DHL bilgisi.
+   - Üye ödemede: sepet müşteriye bağlanır (`POST /store/carts/:id/customer`); `/musteri` ucu e-postanın hesap e-postasıyla aynı olmasını şart koşar.
+   - Eski misafir siparişleri: yalnız e-postaya gelen bağlantıyla onaylanınca hesaba eklenir (Medusa `orders/:id/transfer`).
+   - Şifre sıfırlama: `/auth/customer/emailpass/reset-password` (e-posta gerekir).
+3. Üyelik kişisel veri saklar; KVKK aydınlatma metni (5. adım) bundan önce hazır olmalı.
+
+Beklenen eylem — Sıraya katılıyorsan Eyyüb'e "üyelik e-posta altyapısıyla birlikte" diye ilet; şimdi istiyorsa ben backend'i başlatırım ama şifre sıfırlamasız ve eski siparişler bağlanmadan olur.
