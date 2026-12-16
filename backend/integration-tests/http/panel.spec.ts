@@ -1,5 +1,5 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { Ortam, bekleyin, ekle, hata, odemeyeHazirla, ortamKur, sepetAc, siparisler, stok, varyant } from "./yardimci"
+import { DENEME_MUSTERI, Ortam, bekleyin, ekle, hata, odemeyeHazirla, ortamKur, sepetAc, siparisler, stok, varyant } from "./yardimci"
 
 // Mağaza paneli: ilk kurulum, giriş, sipariş aşamaları, DHL takip, ürün ve soru yönetimi.
 const SIM_PORT = 9612
@@ -32,8 +32,7 @@ medusaIntegrationTestRunner({
 
     async function odenmisSiparis(sku: string, eposta = "musteri@ornek.test") {
       const v = await varyant(c, sku)
-      const cart = await sepetAc(api, o)
-      await api.post(`/store/carts/${cart.id}`, { email: eposta }, o.h)
+      const cart = await sepetAc(api, o, { ...DENEME_MUSTERI, eposta })
       await ekle(api, o, cart.id, v.id)
       const oturum = await odemeyeHazirla(api, o, cart.id, KART)
       await sim("/cf/pay", { token: oturum.data.token, webhook: 1 })

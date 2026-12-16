@@ -21,8 +21,8 @@ const durdur = async () => { try { process.kill(-medusa.pid, "SIGKILL") } catch 
 await baslat()
 const kat = await get(B + "/store/katalog?handle=blok-siyah")
 const v = kat.urunler[0].varyantlar.find((x) => x.stok > 1)
-const adres = { first_name: "Deneme", last_name: "Müşteri", address_1: "Örnek 1", city: "İstanbul", country_code: "tr", postal_code: "34000" }
-const { cart } = await post(B + "/store/carts", { region_id, email: "misafir@ornek.test", shipping_address: adres })
+const adres = { first_name: "Deneme", last_name: "Müşteri", address_1: "Deneme Mah. Test Sok. No:1 D:2", city: "Kadıköy", province: "İstanbul", country_code: "tr", postal_code: "34710", phone: "05550000001" }
+const { cart } = await post(B + "/store/carts", { region_id, email: "deneme1@ornek.test", shipping_address: adres })
 await post(`${B}/store/carts/${cart.id}/line-items`, { variant_id: v.id, quantity: 1 })
 const { shipping_options } = await get(`${B}/store/shipping-options?cart_id=${cart.id}`)
 await post(`${B}/store/carts/${cart.id}/shipping-methods`, { option_id: shipping_options[0].id })
