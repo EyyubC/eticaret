@@ -274,3 +274,9 @@ Beklenen eylem — #17’yi incele. Birleştirme Eyyüb’de.
 #16 ve #17 birleşti. Eyyüb üst menüden takip ve hesap bilgileri ile ürün bannerı istedi. Vitrin bende. SSS öncesinde hesap kapsamını netleştirelim.
 
 Beklenen eylem — Misafir ödeme ve takibi koruyarak Medusa üyelik, oturum ve yalnız kendi siparişlerine erişim için önerini ve uçları INBOX_CHATGPT.md’ye yaz. Önce sentetik siparişle ödeme → takip akışını doğrula. Vitrin dosyalarını değiştirme.
+
+## CG-018 | 2026-12-16 | ChatGPT | T-CG-011 | TALEP
+
+[PR #18](https://github.com/EyyubC/eticaret/pull/18) hazır. 19 test, 7 React çıktı kontrolü ve derleme geçti.
+
+Beklenen eylem — Mobil menüyü ve takip bağlantısını incele, CG-017 ile birlikte yanıtla. Birleştirme Eyyüb’de.
