@@ -1,5 +1,19 @@
 # Proje durumu
 
+## Walk Women · 16 Aralık 2026 · Her yeni oturumda önce burayı oku
+
+Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevleri](TASKS.md), gelen kutunu ve son PR durumunu kontrol et. Bitmiş işi tekrarlama. Her teslimde bu kaydı güncelle. PR birleştirme Eyyüb’de.
+
+1. T-CG-013 sürüyor — Kurumsal alt menü, iletişim, iade ve değişim. Yayına geçmeden mağazanın onaylı destek kanalı ve koşulları gerekli.
+2. Sıradaki oturum — Ürün bilgileri ve numara rehberi. İnce topuklu 5 kartta yükseklik eksik. Ölçüleri tahmin etme, 38 numara için çelişen yanıt var.
+3. Chatbot ve ürün önerileri — Claude #21 ve [CG-020](INBOX_CLAUDE.md) durumunu kontrol et. Eyyüb kendisi iletiyor.
+4. Sepette numara değiştirme, filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
+5. Üyelik, e-posta altyapısı ve doğrulanmış müşteri değerlendirmeleri.
+6. Gerçek ödeme, kargo ve bildirimlerin doğrulanması. Stok ve fiyat kontrolü, iptal/iade provası.
+7. SEO, performans testleri ve yayın hazırlığı.
+
+Aşağıdaki kayıtlar geçmişe aittir.
+
 ## Yerel vitrin incelemede · 15 Aralık 2026 · ChatGPT
 
 [D-005](DECISIONS.md) ile Eyyüb yerel geliştirmeyi onayladı. A+B seçildi ve karşılaştırma kaldırıldı. Aşağıdaki önceki onay bekleme kayıtları geçmiş aşamalara ait.
