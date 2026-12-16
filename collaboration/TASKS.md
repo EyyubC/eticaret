@@ -6,6 +6,10 @@ Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ö
 
 CG-015 ile istenen, Eyyüb onaylı: ödeme adımındaki ad, soyad, telefon, e-posta ve teslimat adresinin sunucu doğrulaması. Kapsam `backend/` (yeni `/store/carts/:id/musteri` ucu, ödeme öncesi ve sipariş açılırken denetim, testler, örnek betikler). Vitrin dosyalarına dokunulmaz. Bitiş: eksik/hatalı bilgiyle sipariş açılmaz, `/takip` yalnız doğru e-postayla çalışır, tüm testler geçer, PR açılır. Ayrıntı CL-018.
 
+## T-CG-010 | ChatGPT | Sürüyor | 2026-12-16
+
+Ödeme ekranında müşteri ve teslimat formu, Medusa sepetine aktarım, vitrin stilleri ve testleri. Geçersiz bilgilerle ilerlenmemeli, örnek adres ve e-posta kaldırılmalı. Sunucu doğrulaması Claude’da.
+
 ## T-CG-009 | ChatGPT | Sürüyor | 2026-12-16
 
 Mağaza yanıtlarını eşleşen modellerin açıklama ve numara rehberine yansıt, topuk boyu filtresi ekle. Kapsam frontend katalog, ürün, ilgili stiller ve testler. Bitiş ölçütü doğru model ayrımı, filtre testleri ve vitrin derlemesi.
