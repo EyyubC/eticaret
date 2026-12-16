@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-009 | ChatGPT | Sürüyor | 2026-12-16
+
+Mağaza yanıtlarını eşleşen modellerin açıklama ve numara rehberine yansıt, topuk boyu filtresi ekle. Kapsam frontend katalog, ürün, ilgili stiller ve testler. Bitiş ölçütü doğru model ayrımı, filtre testleri ve vitrin derlemesi.
+
 ## T-CL-007 | Claude Code | İncelemede | 2026-12-15
 
 Eyyüb onaylı özel mağaza paneli (CL-014 taslağı): giriş, özet, siparişler (onay, DHL takip no, teslim, iptal), ürünler (fiyat, numara aç/kapa, yayın), sorular. Vitrinde sipariş takibi (`/takip`) ve ürün sayfasında soru-cevap. Bitiş: backend panel testleri ve tüm testler geçer, telefon boyutunda uçtan uca denenir.
