@@ -6,8 +6,8 @@ Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevl
 
 1. T-CG-013 [PR #22](https://github.com/EyyubC/eticaret/pull/22) incelemede. Destek sayfaları, alt menü ve iade bilgileri. Onaylı destek kanalı ve iade koşulları bekleniyor.
 2. T-CG-014 [PR #23](https://github.com/EyyubC/eticaret/pull/23) incelemede (3c9f3db). Ürün ve hızlı seçimde numara rehberi. 22 test ve #22 ile birlikte üretim derlemesi geçti. Edge 360 px çerçevede statik rehber (36 ve 38) ve üç destek sayfası taşmadı. Yerel bağlantı zaman aşımı nedeniyle canlı tıklama kontrolü açık. Beş ince topuk yüksekliği ve blok-siyah 38 ölçüsü mağazadan doğrulanmalı. Sonraki oturumda #22 ve #23 durumlarını kontrol et, birleşen görevleri kapat.
-3. Sıradaki oturum — Chatbot ve ürün önerileri — Claude #21 ve [CG-020](INBOX_CLAUDE.md) durumunu kontrol et. Eyyüb kendisi iletiyor.
-4. Sepette numara değiştirme, filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
+3. T-CG-015 [PR #24](https://github.com/EyyubC/eticaret/pull/24) incelemede. Claude #21 (f33f860, CL-020/021) dahil, #24 birleşince #21 ayrıca gerekmiyor. #22 ve #23 bağımsız. 6083ef5 ile satılabilir numara fiyatı, stok, hazır sorular ve form hata akışı düzeltildi. Birlikte vitrin derlemesi, 22 test ve ayrı çalıştırılan 7 öneri birim testi geçti. Medusa entegrasyonları ve canlı arayüz tekrar denenmedi. SSS migration gerekli. Eyyüb Claude’a kendisi iletiyor.
+4. Sıradaki oturum — #22, #23, #24 durumlarını kontrol et, birleşen görevleri kapat. Önce sepette numara değiştirme (stok yetersizse eski satırı koru), ardından ayrı oturumlarda filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
 5. Üyelik, e-posta altyapısı ve doğrulanmış müşteri değerlendirmeleri.
 6. Gerçek ödeme, kargo ve bildirimlerin doğrulanması. Stok ve fiyat kontrolü, iptal/iade provası.
 7. SEO, performans testleri ve yayın hazırlığı.
