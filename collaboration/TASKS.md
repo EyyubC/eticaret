@@ -6,8 +6,6 @@ Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ö
 
 Eyyüb'ün ilettiği GPT SSS listesi ve kurallarıyla yapay zekâsız SSS yanıtlayıcı. Kapsam `backend/` (bilgi bankası, `/store/sss`, panelde otomatik yanıta ekleme), kendi vitrin dosyalarım `components/sorular.tsx`, `lib/musteri.ts`, panel dosyaları. Bitiş: ürüne özel cevap, 38 cm tahmini yok, bulunamayan soru panele düşer, testler geçer, PR açılır. Ayrıntı CL-020.
 
-## T-CG-012 | ChatGPT | Sürüyor | 2026-12-16
-
 ## T-CG-013 | ChatGPT | Sürüyor | 2026-12-16
 
 Aşama 1 — Kurumsal alt menü, iletişim ve iade/değişim. frontend/components/{storefront,product,takip}.tsx, yeni destek bileşenleri, CSS modülü, sayfalar ve testler. Menüden ve ürünlerden erişim, mobil kontrol, derleme ve test. Claude’un SSS ve genel CSS değişikliklerine dokunma. Devir için STATUS.md dosyasını oku.
