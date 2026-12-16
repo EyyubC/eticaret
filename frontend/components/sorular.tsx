@@ -80,11 +80,11 @@ export function UrunSorulari({ handle }: { handle: string }) {
 }
 
 // Öneri kartı: fotoğraf vitrinin kataloğundan, fiyat ve gerekçe sunucunun güncel verisinden.
-function OneriKarti({ oneri }: { oneri: Oneri }) {
+export function OneriKarti({ oneri, onVisit }: { oneri: Oneri; onVisit?: () => void }) {
   const { products } = useShop();
   const urun = products.find(p => p.handle === oneri.handle);
   return <li>
-    <Link href={oneri.link} className="sss-oneri">
+    <Link href={oneri.link} onClick={onVisit} className="sss-oneri">
       {urun && <Photo product={urun} small />}
       <span>
         <strong>{oneri.ad}</strong>

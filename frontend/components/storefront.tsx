@@ -4,7 +4,8 @@ import { ShopFooter, helpLinks } from "./support";
 import { useTabIndicator } from "./use-tab-indicator";
 
 import { useEffect, useRef, useState } from "react";
-import { Heart, Menu, Truck, Search, ShoppingBag, X } from "lucide-react";
+import { Chat } from "./chat";
+import { MessageCircle, Heart, Menu, Truck, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { store } from "../lib/catalog";
@@ -94,7 +95,11 @@ export function Storefront({ children }: { children: React.ReactNode }) {
       </div>}
     </main>
     <ShopFooter />
-    {panel && <Drawer key={panel.type} panel={panel} />}
+    <button className="chat-launch" aria-haspopup="dialog" onClick={() => open({ type: "chat" })}>
+      <MessageCircle /> Sohbet
+    </button>
+    <Drawer key={pathname} panel={{ type: "chat" }} visible={panel?.type === "chat"} />
+    {panel && panel.type !== "chat" && <Drawer key={panel.type} panel={panel} />}
   </ShopContext.Provider>;
 }
 
@@ -157,27 +162,29 @@ function Header() {
   </header>;
 }
 
-function Drawer({ panel }: { panel: NonNullable<Panel> }) {
+function Drawer({ panel, visible = true }: { panel: NonNullable<Panel>; visible?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { open, cart } = useShop();
   const count = cart.reduce((n, row) => n + row.quantity, 0);
   const heading = {
-    menu: "Menü", cart: "Sepetim", quick: "Numara seç", checkout: "Üyeliksiz alışveriş", filter: "Filtrele",
+    chat: "Walk Women Asistan", menu: "Menü", cart: "Sepetim", quick: "Numara seç", checkout: "Üyeliksiz alışveriş", filter: "Filtrele",
   }[panel.type];
 
   useEffect(() => {
     const el = ref.current!;
+    if (!visible) return;
     el.showModal();
     return () => el.close();
-  }, []);
+  }, [visible]);
 
-  return <dialog ref={ref} aria-labelledby="drawer-title" onCancel={() => open(null)}
+  return <dialog ref={ref} data-panel={panel.type} aria-labelledby={panel.type + "-title"} onCancel={() => open(null)}
     onClick={e => { if (e.target === e.currentTarget) open(null); }}>
     <div className="drawer">
       <div className="drawer-top">
-        <h2 id="drawer-title">{heading}{panel.type === "cart" && count > 0 && " (" + count + ")"}</h2>
+        <h2 id={panel.type + "-title"}>{heading}{panel.type === "cart" && count > 0 && " (" + count + ")"}</h2>
         <button className="icon" onClick={() => open(null)} aria-label="Kapat"><X /></button>
       </div>
+      {panel.type === "chat" && <Chat visible={visible} />}
       {panel.type === "menu" && <CustomerMenu />}
       {panel.type === "filter" && <FilterPanel />}
       {panel.type === "cart" && <CartPanel />}
@@ -192,6 +199,7 @@ function CustomerMenu() {
   return <div className="customer-menu">
     <Link href="/takip" onClick={() => open(null)}><Truck /> Sipariş ve kargo takibi</Link>
     <p>Sipariş numaran ve alışverişte kullandığın e-posta adresiyle kargonu takip edebilirsin.</p>
+    <button onClick={() => open({ type: "chat" })}><MessageCircle /> Asistanla sohbet et</button>
     {helpLinks.slice(1).map(([href, label]) =>
       <Link key={href} href={href} onClick={() => open(null)}>{label}</Link>)}
     <h3>Hesap bilgileri</h3>

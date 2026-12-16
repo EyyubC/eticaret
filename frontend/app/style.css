@@ -528,7 +528,10 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 .showcase small { letter-spacing: .18em; font-weight: 700; }
 .showcase strong { font: 420 clamp(32px,3.5vw,54px)/1.04 var(--serif); margin: 22px 0 8px; }
 .showcase span { margin-top: 22px; text-decoration: underline; text-underline-offset: 5px; }
-.showcase .photo { flex: 1; min-width: 0; width: auto; aspect-ratio: auto; border-radius: 0; }
+.slide-window { flex: 1; min-width: 0; position: relative; overflow: hidden; }
+.slide-track { position: absolute; inset: 0; display: flex; }
+.slide-frame { flex: 0 0 100%; min-width: 0; }
+.showcase .photo { height: 100%; aspect-ratio: auto; border-radius: 0; }
 .showcase .photo img { object-fit: cover; object-position: center; }
 .slide-controls { position: absolute; bottom: 14px; left: 4%; display: flex; }
 .slide-controls button { width: 44px; height: 44px; color: #ead2d9; }
@@ -542,7 +545,7 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 @media (max-width: 620px) {
   .showcase { margin-top: 12px; }
   .showcase a { flex-direction: column-reverse; min-height: 0; }
-  .showcase .photo { flex: none; height: min(68vw,310px); }
+  .slide-window { flex: none; height: min(68vw,310px); }
   .showcase a > div:first-child { flex: auto; padding: 18px 20px 8px; }
   .showcase strong { font-size: 28px; margin: 10px 0 2px; }
   .showcase span { margin-top: 10px; }
@@ -565,3 +568,44 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 .sss-oneri small { color: var(--muted); }
 .sss-ek { flex-direction: row !important; align-items: flex-end; gap: 10px; }
 .sss-ek label { flex: 1; }
+
+.status .outline + .primary { margin-top: 18px; }
+.info .favorite { position: relative; }
+.favorite .heart-fill { position: absolute; color: var(--wine); opacity: 0; transform: scale(0); }
+.favorite[aria-pressed=true] .heart-fill { opacity: 1; transform: scale(1); }
+@keyframes drawer-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes shade-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .slide-track { transition: transform .28s cubic-bezier(.22, 1, .36, 1); }
+  dialog[open]:is([data-panel=menu],[data-panel=chat]) { animation: drawer-enter .3s cubic-bezier(.22, 1, .36, 1); }
+  dialog[open]:is([data-panel=menu],[data-panel=chat])::backdrop { animation: shade-enter .24s ease-out; }
+  .favorite .heart-fill { transition: transform .18s ease-in, opacity .18s ease-in; }
+  .favorite[aria-pressed=true] .heart-fill { transition: transform .32s cubic-bezier(.2,1.7,.45,1), opacity .15s; }
+}
+
+.chat-launch, .chat-body form button {
+  background: var(--wine); color: white; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; border-radius: 30px; gap: 8px; padding: 0 16px;
+}
+.chat-launch {
+  position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); right: 18px; z-index: 2;
+  box-shadow: 0 4px 18px #331d2130;
+}
+dialog[data-panel=chat] .drawer { height: 100%; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.chat-body, .chat-log { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; }
+.chat-log { overflow-y: auto; overflow-wrap: anywhere; min-height: 100px; padding: 2px; }
+.chat-bubble { width: fit-content; max-width: 94%; background: var(--wash); border-radius: 16px 16px 16px 3px; padding: 12px 16px; white-space: pre-line; }
+.chat-bubble strong { display: block; font-size: 12px; margin-bottom: 4px; }
+.chat-bubble.mine { margin-left: auto; background: var(--wine); color: white; border-radius: 16px 16px 3px; }
+.chat-log .sss-oneriler { margin-top: 12px; }
+.chat-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-prompts button { border: 1px solid var(--rule); padding: 9px 12px; color: var(--wine); border-radius: 22px; font-size: 13px; }
+.chat-prompts button:hover { background: var(--wash); }
+.chat-body form { display: flex; gap: 8px; }
+.chat-body form input { min-width: 0; flex: 1; border-radius: 24px; border: 1px solid var(--rule); padding: 0 16px; font-size: 16px; }
+.chat-body form button { width: 46px; padding: 0; }
+@media (max-width: 720px) {
+  .chat-launch { right: 12px; padding: 0 12px; }
+  body:has(.mobile-option) .chat-launch { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  dialog[data-panel=chat] .drawer-top h2 { font-size: 24px; }
+}
