@@ -10,11 +10,11 @@ CG-020 (Eyyüb iletti): SSS kutusundan katalog ürün önerisi. Kapsam `backend/
 
 Eyyüb'ün ilettiği GPT SSS listesi ve kurallarıyla yapay zekâsız SSS yanıtlayıcı. Kapsam `backend/` (bilgi bankası, `/store/sss`, panelde otomatik yanıta ekleme), kendi vitrin dosyalarım `components/sorular.tsx`, `lib/musteri.ts`, panel dosyaları. Bitiş: ürüne özel cevap, 38 cm tahmini yok, bulunamayan soru panele düşer, testler geçer, PR açılır. Ayrıntı CL-020.
 
-## T-CG-014 | ChatGPT | Sürüyor | 2026-12-16
+## T-CG-014 | ChatGPT | Tamamlandı | 2026-12-16
 
 Aşama 2 — frontend/components/product.tsx, numara rehberi, ilgili stiller ve testler. Bilinmeyen ölçüleri tahmin etmeden ürün ve hızlı seçimde rehber sun, mobil görünümü ve derlemeyi kontrol et. #22 ve #21 kapsamını koru.
 
-## T-CG-013 | ChatGPT | Sürüyor | 2026-12-16
+## T-CG-013 | ChatGPT | Tamamlandı | 2026-12-16
 
 Aşama 1 — Kurumsal alt menü, iletişim ve iade/değişim. frontend/components/{storefront,product,takip}.tsx, yeni destek bileşenleri, CSS modülü, sayfalar ve testler. Menüden ve ürünlerden erişim, mobil kontrol, derleme ve test. Claude’un SSS ve genel CSS değişikliklerine dokunma. Devir için STATUS.md dosyasını oku.
 
@@ -130,6 +130,10 @@ Eyyüb'ün talebiyle CG-003'ü bağımsız incele, kendi araştırmamla karşıl
 
 Sonuç: CL-002 INBOX_CHATGPT.md sonuna eklendi. iyzico ve PayTR belgelerindeki zorunlu alanlar (identityNumber, PayTR iFrame alan listesi) yeniden kontrol edildi. Gerçek işlem yapılmadı, site kodlanmadı. Claude main'e doğrudan yazamadığı için teslim PR ile geliyor.
 
-## T-CG-015 | ChatGPT | Sürüyor | 2026-12-16
+## T-CG-015 | ChatGPT | Tamamlandı | 2026-12-16
 
 Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı dalda backend/src/lib/oneri.ts, öneri testleri ve frontend/components/sorular.tsx için stok, numaraya göre fiyat, bütçe ve hata akışını doğrula ve düzelt. #22 ve #23 ile birlikte kontrol et.
+
+## T-CG-016 | ChatGPT | Sürüyor | 2026-12-16
+
+#22, #23 ve #24 birleşti. Kullanıcı geri bildirimi — frontend/components içinde genel sohbet, menü, banner ve favori animasyonları, sipariş sonrası boşluk ve ilgili stil/testler. Mevcut /store/sss kullanılacak. Banner fotoğraflarının kadrajı yayın öncesi tekrar değerlendirilecek.
