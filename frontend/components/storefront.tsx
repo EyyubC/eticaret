@@ -1,5 +1,6 @@
 "use client";
 
+import { ShopFooter, helpLinks } from "./support";
 import { useTabIndicator } from "./use-tab-indicator";
 
 import { useEffect, useRef, useState } from "react";
@@ -83,7 +84,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
     <a className="skip" href="#icerik">İçeriğe geç</a>
     <Header />
     <main className="wrap" id="icerik">
-      {catalog === "ready" ? children : <div role="status" className="empty">
+      {catalog === "ready" || helpLinks.some(([url]) => url === pathname) ? children : <div role="status" className="empty">
         <h2>{catalog === "loading" ? "Modeller yükleniyor" : "Mağaza sunucusuna ulaşılamadı"}</h2>
         {catalog === "error" && <>
           <p>{catalogError}</p>
@@ -92,10 +93,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
         </>}
       </div>}
     </main>
-    <footer className="wrap">
-      <span className="logo">{store.brand}</span>
-      <span>Üye olmadan alışveriş · Kartla ödeme · <Link className="under" href="/takip">Sipariş takibi</Link> · Yerel deneme: ödemeler deneme bankasında yapılır.</span>
-    </footer>
+    <ShopFooter />
     {panel && <Drawer key={panel.type} panel={panel} />}
   </ShopContext.Provider>;
 }
@@ -194,6 +192,8 @@ function CustomerMenu() {
   return <div className="customer-menu">
     <Link href="/takip" onClick={() => open(null)}><Truck /> Sipariş ve kargo takibi</Link>
     <p>Sipariş numaran ve alışverişte kullandığın e-posta adresiyle kargonu takip edebilirsin.</p>
+    {helpLinks.slice(1).map(([href, label]) =>
+      <Link key={href} href={href} onClick={() => open(null)}>{label}</Link>)}
     <h3>Hesap bilgileri</h3>
     <p>Misafir olarak alışveriş yapıyorsun. Üyelik henüz açık değil. Favorilerin ve sepetin bu tarayıcıda saklanır.</p>
     <Link href="/" onClick={() => {

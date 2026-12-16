@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { siparisTakip, type Takip } from "../lib/musteri";
 import { money } from "../lib/shop";
@@ -29,6 +30,7 @@ export function SiparisTakip() {
       {hata && <p className="warning" role="alert">{hata}</p>}
       <button className="primary" disabled={mesgul}>{mesgul ? "Sorgulanıyor…" : "Siparişimi bul"}</button>
     </form>
+    <p className="hint">Sipariş numaranı bulamıyor musun? <Link className="under" href="/iletisim">Yardım al</Link></p>
     {sonuc && <section className="takip-sonuc" aria-live="polite">
       <h2>Sipariş #{sonuc.no}</h2>
       {sonuc.asama === "iptal" ? <p className="warning">Bu sipariş iptal edildi. Ödemen kartına iade edilir.</p>

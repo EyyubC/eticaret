@@ -1,0 +1,16 @@
+import Link from "next/link";
+import { SupportPage } from "../../components/support";
+
+export const metadata = { title: "İade ve değişim" };
+
+export default function Page() {
+  return <SupportPage path="/iade-degisim">
+    <p>Şu an deneme mağazasındasın. Buradaki siparişler için gerçek gönderim, ücret iadesi veya numara değişimi yapılmıyor.</p>
+    <h2>Sepetteki numarayı değiştirmek istiyorum</h2>
+    <p>Sepetteki ürünü açıp istediğin numarayı seç ve sepete ekle. Ardından eski numarayı sepetten çıkar. Devam etmeden önce numarayı ve çift sayısını kontrol et.</p>
+    <h2>Hangi numarayı seçmeliyim?</h2>
+    <p>Ürün sayfasındaki “Numaramı nasıl seçerim?” bölümünden ölçüm adımlarına bakabilirsin. İki numara arasında kaldıysan mağazaya <Link href="/iletisim">ürün hakkında soru sor</Link>.</p>
+    <h2>Sipariş sonrası</h2>
+    <p>İade süresi, kargo masrafı, değişim koşulları ve başvuru kanalı henüz yayımlanmadı. Ürün soruları üzerinden iade başvurusu alınmıyor.</p>
+  </SupportPage>;
+}
