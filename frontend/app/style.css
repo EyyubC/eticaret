@@ -488,3 +488,11 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 .takip-adim li + li::before { content: "›"; margin-right: 8px; }
 .takip-adim li.tamam { color: var(--wine); }
 .takip-kargo { display: flex; flex-direction: column; gap: 10px; }
+
+.product-copy, .fit-note, .size-guide { font-size: 14px; line-height: 1.55; }
+.product-copy { margin-top: 10px; }
+.fit-note { margin-bottom: 14px; }
+.size-guide { margin: 0 0 16px; }
+.size-guide summary { cursor: pointer; font-weight: 600; color: var(--wine); }
+.size-guide p { margin-top: 8px; }
+.size-guide strong { display: inline-block; margin-right: 16px; }

@@ -1,6 +1,6 @@
 // Yerel backend (Medusa) bağlantısı. Backend tutarları TL sayısıdır; vitrin kuruş tam sayı kullanır.
 // TL → kuruş dönüşümü yalnız bu dosyada yapılır. Backend'e fiyat gönderilmez: yalnız varyant kimliği ve adet.
-import { photosFor } from "./catalog.ts";
+import { photosFor, productDetails } from "./catalog.ts";
 import type { CartItem, Category, Occasion, Product } from "./shop.ts";
 
 export const kurus = (tl: number) => Math.round(Number(tl) * 100);
@@ -10,6 +10,7 @@ export type KatalogUrun = {
   handle: string; ad: string; model: string; kategori: string;
   renk: { ad: string; slug: string }; seckiler: string[]; topuk_tipi: string | null;
   fiyat: { en_az: number | null }; varyantlar: KatalogVaryant[];
+  topuk_cm?: number | null; aciklama?: string | null; kalip?: string | null; malzeme?: string | null;
   kargoya_verilis_is_gunu?: number;
 };
 
@@ -29,6 +30,7 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
     const color = u.renk.ad;
     const family = u.model;
     sonuc.push({
+      ...productDetails(u.handle, u),
       handle: u.handle, name: u.ad, category, color, family, tone: "#f8f6f4",
       occasions: u.seckiler.map(s => seckiler[s]).filter(Boolean),
       shape: topuklar[u.topuk_tipi ?? ""] ?? (u.topuk_tipi ?? ""),
