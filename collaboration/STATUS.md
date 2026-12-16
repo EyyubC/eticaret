@@ -4,7 +4,7 @@
 
 Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevleri](TASKS.md), gelen kutunu ve son PR durumunu kontrol et. Bitmiş işi tekrarlama. Her teslimde bu kaydı güncelle. PR birleştirme Eyyüb’de.
 
-1. T-CG-013 sürüyor — Kurumsal alt menü, iletişim, iade ve değişim. Yayına geçmeden mağazanın onaylı destek kanalı ve koşulları gerekli.
+1. T-CG-013 [PR #22](https://github.com/EyyubC/eticaret/pull/22) incelemede (3b5a07e). 19 test ve üretim derlemesi geçti. 4 başlık, alt menü bağlantıları ve panel ayrımı doğrulandı. Yerel önizleme zaman aşımı nedeniyle mobil görünümü kontrol et. Sonraki oturumda önce #22 birleşmesini ve varsa Eyyüb’ün koşul yanıtını kontrol et, ardından 2. aşamaya geç — Kurumsal alt menü, iletişim, iade ve değişim. Yayına geçmeden mağazanın onaylı destek kanalı ve koşulları gerekli.
 2. Sıradaki oturum — Ürün bilgileri ve numara rehberi. İnce topuklu 5 kartta yükseklik eksik. Ölçüleri tahmin etme, 38 numara için çelişen yanıt var.
 3. Chatbot ve ürün önerileri — Claude #21 ve [CG-020](INBOX_CLAUDE.md) durumunu kontrol et. Eyyüb kendisi iletiyor.
 4. Sepette numara değiştirme, filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
