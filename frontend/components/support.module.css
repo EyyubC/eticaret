@@ -1,0 +1,31 @@
+.footer.footer {
+  display: block;
+  margin-top: 72px;
+  background: var(--wash);
+  border-top: 1px solid var(--rule);
+}
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 30px;
+  padding: 48px 0 22px;
+}
+.columns h3 { color: var(--wine); margin-bottom: 8px; }
+.columns a { display: flex; width: fit-content; align-items: center; min-height: 40px; }
+.columns a:hover, .more a:hover { color: var(--wine); text-decoration: underline; }
+.columns p, .columns small { color: var(--muted); font-size: 13px; }
+.columns small { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--rule); }
+.page { max-width: 720px; margin: 40px auto; line-height: 1.8; font-size: 16px; }
+.page h1 { margin: 32px 0 20px; color: var(--wine); }
+.page h2 { font-size: 28px; margin: 32px 0 10px; }
+.page p + p { margin-top: 14px; }
+.page a { color: var(--wine); text-decoration: underline; text-underline-offset: 4px; }
+.more { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 0 24px; }
+.more a { display: flex; align-items: center; min-height: 44px; text-decoration: none; font-size: 14px; }
+@media (max-width: 720px) {
+  .columns { grid-template-columns: 1fr 1fr; gap: 18px 12px; padding-top: 24px; font-size: 13px; }
+  .columns > div:first-child { grid-column: 1 / -1; }
+  .columns a { min-height: 44px; }
+  .page { margin-top: 24px; font-size: 15px; }
+  .footer.footer { margin-top: 40px; }
+}

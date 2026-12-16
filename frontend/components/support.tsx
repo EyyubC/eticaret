@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { store } from "../lib/catalog";
+import styles from "./support.module.css";
+
+export const helpLinks = [
+  ["/takip", "Sipariş takibi"],
+  ["/iade-degisim", "İade ve değişim"],
+  ["/iletisim", "İletişim"],
+  ["/hakkimizda", "Hakkımızda"],
+] as const;
+
+export function ShopFooter() {
+  return <footer className={styles.footer}>
+    <div className={`wrap ${styles.columns}`}>
+      <div>
+        <Link href="/" className="logo">{store.brand}</Link>
+        <p>Üye olmadan alışveriş · Kartla ödeme</p>
+      </div>
+      <div>
+        <h3>Alışveriş</h3>
+        <Link href="/">Modellere göz at</Link>
+        {helpLinks.slice(0, 2).map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+      </div>
+      <div>
+        <h3>Walk Women</h3>
+        {helpLinks.slice(2).map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+      </div>
+      <small>Yerel deneme · Ödemeler deneme bankasında yapılır.</small>
+    </div>
+  </footer>;
+}
+
+export function SupportPage({ path, children }: {
+  path: typeof helpLinks[number][0];
+  children: React.ReactNode;
+}) {
+  return <article className={styles.page}>
+    <Link className="under" href="/">← Mağazaya dön</Link>
+    <h1>{helpLinks.find(([url]) => url === path)?.[1]}</h1>
+    {children}
+    <div className={styles.more}>
+      {helpLinks.filter(([url]) => url !== path).map(([url, label]) =>
+        <Link key={url} href={url}>{label} →</Link>)}
+    </div>
+  </article>;
+}

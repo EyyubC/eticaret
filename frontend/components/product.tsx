@@ -161,6 +161,11 @@ export function ProductPage({ product: p }: Props) {
             aria-current={p.handle === q.handle ? "page" : undefined}>{q.color}</Link>)}
         </div>}
         <ProductOptions product={p} />
+        <details className="size-guide">
+          <summary>İade ve değişim</summary>
+          <p>Bu deneme mağazasında gerçek iade ve değişim işlemi yapılmıyor.</p>
+          <Link className="under" href="/iade-degisim">İade ve değişim bilgileri</Link>
+        </details>
       </section>
     </div>
     <UrunSorulari handle={p.handle} />
