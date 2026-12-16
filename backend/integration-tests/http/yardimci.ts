@@ -31,13 +31,16 @@ export async function stok(container: any, sku: string) {
   return { stok: Number(level.stocked_quantity), rezerve: Number(level.reserved_quantity) }
 }
 
-// Üyeliksiz sepet: bölge, e-posta ve adres.
-export async function sepetAc(api: any, o: Ortam) {
-  const { data } = await api.post("/store/carts", {
-    region_id: o.region_id,
-    email: "misafir@ornek.test",
-    shipping_address: { first_name: "Deneme", last_name: "Müşteri", address_1: "Örnek Mah. 1", city: "İstanbul", country_code: "tr", postal_code: "34000", phone: "05000000000" },
-  }, o.h)
+// Sentetik müşteri: sunucu doğrulamasından geçen ama gerçek kişiye ait olmayan deneme bilgisi.
+export const DENEME_MUSTERI = {
+  ad: "Deneme", soyad: "Müşteri", telefon: "0555 000 00 01", eposta: "deneme1@ornek.test",
+  il: "İstanbul", ilce: "Kadıköy", acik_adres: "Deneme Mah. Test Sok. No:1 D:2", posta_kodu: "34710",
+}
+
+// Üyeliksiz sepet: bölge açılır, müşteri bilgisi ödeme formundaki gibi /musteri ile yazılır.
+export async function sepetAc(api: any, o: Ortam, musteri: Record<string, string> = DENEME_MUSTERI) {
+  const { data } = await api.post("/store/carts", { region_id: o.region_id }, o.h)
+  await api.post(`/store/carts/${data.cart.id}/musteri`, musteri, o.h)
   return data.cart
 }
 

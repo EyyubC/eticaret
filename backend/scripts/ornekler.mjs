@@ -17,8 +17,8 @@ fs.mkdirSync("ornekler", { recursive: true })
 fs.writeFileSync("ornekler/katalog-tam.json", JSON.stringify(tum, null, 2) + "\n") // kısaltılmamış 9 kart
 const v = (sku) => tum.urunler.flatMap((u) => u.varyantlar).find((x) => x.sku === sku).id
 
-const adres = { first_name: "Deneme", last_name: "Müşteri", address_1: "Örnek Mah. 1", city: "İstanbul", country_code: "tr", postal_code: "34000", phone: "05000000000" }
-const { cart } = await post("/store/carts", { region_id, email: "misafir@ornek.test", shipping_address: adres })
+const adres = { first_name: "Deneme", last_name: "Müşteri", address_1: "Deneme Mah. Test Sok. No:1 D:2", city: "Kadıköy", province: "İstanbul", country_code: "tr", postal_code: "34710", phone: "05550000001" }
+const { cart } = await post("/store/carts", { region_id, email: "deneme1@ornek.test", shipping_address: adres })
 await post(`/store/carts/${cart.id}/line-items`, { variant_id: v("BLK-SYH-39"), quantity: 1 })
 await post(`/store/carts/${cart.id}/line-items`, { variant_id: v("BLK-SYH-39"), quantity: 1 })
 await post(`/store/carts/${cart.id}/line-items`, { variant_id: v("KLP-KRM-37"), quantity: 1 })
@@ -36,7 +36,7 @@ kaydet("POST /store/carts/:id/line-items (son çifte 2 adet)", await post(`/stor
 kaydet("POST /store/carts/:id/kontrol", await post(`/store/carts/${cart.id}/kontrol`))
 
 // Hemen al: ayrı sepet, asıl sepet id'si korunur
-const { cart: hizli } = await post("/store/carts", { region_id, email: "misafir@ornek.test", shipping_address: adres })
+const { cart: hizli } = await post("/store/carts", { region_id, email: "deneme1@ornek.test", shipping_address: adres })
 await post(`/store/carts/${hizli.id}/line-items`, { variant_id: v("TKM-ANT-38"), quantity: 1 })
 await post(`/store/carts/${hizli.id}/shipping-methods`, { option_id: shipping_options[0].id })
 const { payment_collection } = await post("/store/payment-collections", { cart_id: hizli.id })
@@ -49,7 +49,7 @@ const asil = await get(`/store/carts/${cart.id}`)
 const SIM = "http://127.0.0.1:9500"
 const simPost = async (p, b) => (await fetch(SIM + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })).json()
 async function odemeSepeti(sku, provider) {
-  const { cart: s } = await post("/store/carts", { region_id, email: "misafir@ornek.test", shipping_address: adres })
+  const { cart: s } = await post("/store/carts", { region_id, email: "deneme1@ornek.test", shipping_address: adres })
   await post(`/store/carts/${s.id}/line-items`, { variant_id: v(sku), quantity: 1 })
   await post(`/store/carts/${s.id}/shipping-methods`, { option_id: shipping_options[0].id })
   const { payment_collection: pc } = await post("/store/payment-collections", { cart_id: s.id })

@@ -118,6 +118,7 @@ Kart ödemesi gerçek sağlayıcıya bağlı değildir. `sim/sim-banka.js`, iyzi
 `integration-tests/http/`:
 
 - `katalog.spec.ts` (5 test): yayın anahtarı zorunlu, 9 kart ve alanları, tükenmiş ve son çift, filtreler, kart adresi ve diğer renkler, standart API ile tutarlılık.
+- `musteri.spec.ts` (13 test): müşteri bilgisi doğrulaması (alan alan hata, telefon biçimleri, örnek e-posta/adres reddi), bilgi olmadan ödeme başlatılamaz, ödemeden sonra bozulan bilgiyle sipariş açılmaz, `/takip` yalnız müşterinin kendi e-postasıyla.
 - `fotografsiz.spec.ts` (1 test): fotoğrafsız ürün katalogda görünür.
 - `panel.spec.ts` (5 test): ilk kurulum ve giriş zorunluluğu, sipariş aşamaları ve DHL takip, müşteri takibi, iptalde stok, ürün fiyat/numara/yayın, soru-cevap.
 - `odeme.spec.ts` (12 test):
