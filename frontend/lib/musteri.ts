@@ -11,7 +11,7 @@ export type Oneri = {
   canta_dahil: boolean; gerekce: string; link: string;
 };
 export type SssYaniti =
-  | { bulundu: true; tur?: "oneri" | "soru" | "oneri_yok"; cevaplar: { konu: string; cevap: string }[]; oneriler?: Oneri[] }
+  | { bulundu: true; tur?: "oneri" | "soru" | "oneri_yok"; cevaplar: { konu: string; cevap: string }[]; oneriler?: Oneri[]; numara?: string | null }
   | { bulundu: false; iletildi: boolean };
 export const sssSor = (handle: string, soru: string, ad: string) => istek<SssYaniti>("/store/sss", { handle, soru, ad });
 

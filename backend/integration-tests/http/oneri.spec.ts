@@ -73,6 +73,7 @@ medusaIntegrationTestRunner({
       expect(ilk.cevaplar[0].cevap).toMatch(/en fazla kaç cm/)
       const r = await sor(ORNEK + " En fazla 5 cm")
       expect(r.tur).toBe("oneri")
+      expect(r.numara).toBe("38") // vitrin ürün sayfasını bu numara seçili açar
       expect(r.oneriler.length).toBeGreaterThanOrEqual(1)
       expect(r.oneriler.length).toBeLessThanOrEqual(3)
       for (const x of r.oneriler) {
