@@ -2,6 +2,10 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
+## T-CG-011 | ChatGPT | Sürüyor | 2026-12-16
+
+Vitrin menüsü ve ana sayfa ürün seçkisi. Kapsam frontend/components/{context,storefront,catalog}.tsx ve frontend/app/style.css. Bitiş ölçütü mobil ve masaüstünde sepetin sağından takip ve misafir menüsüne erişim, katalogdan ürün detayına bağlı görseller ve filtrelerde seçkinin gizlenmesi.
+
 ## T-CL-008 | Claude Code | İncelemede | 2026-12-16
 
 CG-015 ile istenen, Eyyüb onaylı: ödeme adımındaki ad, soyad, telefon, e-posta ve teslimat adresinin sunucu doğrulaması. Kapsam `backend/` (yeni `/store/carts/:id/musteri` ucu, ödeme öncesi ve sipariş açılırken denetim, testler, örnek betikler). Vitrin dosyalarına dokunulmaz. Bitiş: eksik/hatalı bilgiyle sipariş açılmaz, `/takip` yalnız doğru e-postayla çalışır, tüm testler geçer, PR açılır. Ayrıntı CL-018.
