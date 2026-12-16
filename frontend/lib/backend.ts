@@ -1,5 +1,6 @@
 // Yerel backend (Medusa) bağlantısı. Backend tutarları TL sayısıdır; vitrin kuruş tam sayı kullanır.
 // TL → kuruş dönüşümü yalnız bu dosyada yapılır. Backend'e fiyat gönderilmez: yalnız varyant kimliği ve adet.
+import { DeliveryError, validateDelivery, type Delivery } from "./delivery.ts";
 import { photosFor, productDetails } from "./catalog.ts";
 import type { CartItem, Category, Occasion, Product } from "./shop.ts";
 
@@ -70,6 +71,7 @@ export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
     body: govde === undefined ? undefined : JSON.stringify(govde),
   });
   const j = await r.json().catch(() => ({}));
+  if (!r.ok && j?.kod === "musteri_bilgisi" && j.alanlar) throw new DeliveryError(j.alanlar);
   if (!r.ok) throw new BackendHatasi(j.message ?? "Mağaza sunucusu yanıt vermedi", r.status);
   return j as T;
 }
@@ -78,12 +80,6 @@ export async function katalogGetir() {
   const j = await istek<{ urunler: KatalogUrun[] }>("/store/katalog");
   return urunlereCevir(j.urunler);
 }
-
-// Örnek teslimat bilgisi. Gerçek müşteri verisi toplanmaz.
-const ornekAdres = {
-  first_name: "Deneme", last_name: "Müşteri", address_1: "Deneme Mahallesi, Örnek Sokak No. 1",
-  city: "İzmir", province: "Konak", country_code: "tr", postal_code: "35000", phone: "05000000000",
-};
 
 export type Satir = { variant_id: string; quantity: number; unit_price: number };
 export type Sorun = { variant_id: string; durum: string; mevcut: number | null };
@@ -109,10 +105,13 @@ function sepetCevir(c: MedusaSepet, kontrol?: { uygun: boolean; satirlar: { vari
 }
 
 // Her ödeme denemesi için yeni bir Medusa sepeti açılır. "Hemen al" bu yüzden asıl sepete karışmaz.
-export async function sepetHazirla(items: CartItem[]): Promise<Sepet> {
+export async function sepetHazirla(items: CartItem[], delivery: Delivery): Promise<Sepet> {
+  const { values, errors } = validateDelivery(delivery);
+  if (Object.keys(errors).length) throw new Error("Teslimat bilgilerini kontrol et.");
   const a = await ayar();
   const { cart } = await istek<{ cart: MedusaSepet }>("/store/carts",
-    { region_id: a.region_id, email: "misafir@ornek.test", shipping_address: ornekAdres, billing_address: ornekAdres });
+    { region_id: a.region_id });
+  await istek(`/store/carts/${cart.id}/musteri`, values);
   const sorunlar: Sorun[] = [];
   for (const item of items) {
     try {
