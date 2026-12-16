@@ -71,3 +71,5 @@
   .pn-menu button { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 8px; border-radius: 10px; }
   .pn-cikis { margin-left: auto; }
 }
+.pn label.pn-sss-onay { flex-direction: row; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.pn-sss-onay input { width: 20px; height: 20px; flex: none; }

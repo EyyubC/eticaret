@@ -285,6 +285,7 @@ function SorularEkrani({ oturumBitti }: Ortak) {
 
 function SoruKart({ soru, bitti, oturumBitti }: Ortak & { soru: Soru; bitti: () => void }) {
   const [cevap, setCevap] = useState(soru.cevap ?? "");
+  const [sss, setSss] = useState(soru.sss);
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   async function gonder(govde: object) {
@@ -296,11 +297,15 @@ function SoruKart({ soru, bitti, oturumBitti }: Ortak & { soru: Soru; bitti: () 
   return <li className="pn-soru">
     <span className="pn-soluk">{soru.urun_adi} · {soru.ad ?? "Müşteri"} · {tarih(soru.created_at)}</span>
     <strong>{soru.soru}</strong>
-    <form onSubmit={e => { e.preventDefault(); gonder({ cevap }); }}>
+    <form onSubmit={e => { e.preventDefault(); gonder({ cevap, sss }); }}>
       <label className="pn-gizli-etiket" htmlFor={"c-" + soru.id}>Cevap</label>
       <textarea id={"c-" + soru.id} rows={3} value={cevap} onChange={e => setCevap(e.target.value)} placeholder="Cevabını yaz. Ürün sayfasında soruyla birlikte görünür." />
+      {soru.durum !== "gizli" && <label className="pn-sss-onay">
+        <input type="checkbox" checked={sss} onChange={e => setSss(e.target.checked)} />
+        {soru.urun_handle === "genel" ? "Otomatik yanıtlara ekle" : "Otomatik yanıtlara ekle (yalnız bu ürün için)"}
+      </label>}
       <div className="pn-satir">
-        <button className="pn-ana" disabled={mesgul || cevap.trim().length < 2}>{soru.cevap ? "Cevabı güncelle" : "Cevapla"}</button>
+        <button className="pn-ana" disabled={mesgul || cevap.trim().length < 2}>{soru.cevap ? (sss !== soru.sss && cevap === soru.cevap ? "Kaydet" : "Cevabı güncelle") : "Cevapla"}</button>
         <button type="button" className="pn-ikincil" disabled={mesgul} onClick={() => gonder({ gizle: soru.durum !== "gizli" })}>
           {soru.durum === "gizli" ? "Geri al" : "Gizle"}</button>
       </div>

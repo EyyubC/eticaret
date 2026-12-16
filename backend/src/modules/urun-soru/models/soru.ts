@@ -11,4 +11,6 @@ export const Soru = model.define("urun_soru", {
   cevap: model.text().nullable(),
   durum: model.enum(["bekliyor", "cevaplandi", "gizli"]).default("bekliyor"),
   cevap_tarihi: model.dateTime().nullable(),
+  // Mağaza "otomatik yanıtlara ekle" dediyse bu soru-cevap, yalnız bu ürünün sayfasında SSS yanıtlayıcısına girer.
+  sss: model.boolean().default(false),
 }).indexes([{ on: ["urun_handle"] }])
