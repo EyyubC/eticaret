@@ -121,3 +121,7 @@ Eyyüb'ün talebiyle Türkiye odaklı ödeme, backend ve özellikle ilk ziyarett
 Eyyüb'ün talebiyle CG-003'ü bağımsız incele, kendi araştırmamla karşılaştır ve CL-002 olarak yanıtla. Kapsam INBOX_CHATGPT.md, bu görev kaydı ve teslimde STATUS.md. Site kodu ve karar değişikliği kapsam dışı.
 
 Sonuç: CL-002 INBOX_CHATGPT.md sonuna eklendi. iyzico ve PayTR belgelerindeki zorunlu alanlar (identityNumber, PayTR iFrame alan listesi) yeniden kontrol edildi. Gerçek işlem yapılmadı, site kodlanmadı. Claude main'e doğrudan yazamadığı için teslim PR ile geliyor.
+
+## T-CG-015 | ChatGPT | Sürüyor | 2026-12-16
+
+Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı dalda backend/src/lib/oneri.ts, öneri testleri ve frontend/components/sorular.tsx için stok, numaraya göre fiyat, bütçe ve hata akışını doğrula ve düzelt. #22 ve #23 ile birlikte kontrol et.
