@@ -4,10 +4,10 @@
 
 Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevleri](TASKS.md), gelen kutunu ve son PR durumunu kontrol et. Bitmiş işi tekrarlama. Her teslimde bu kaydı güncelle. PR birleştirme Eyyüb’de.
 
-1. T-CG-013 [PR #22](https://github.com/EyyubC/eticaret/pull/22) incelemede. Destek sayfaları, alt menü ve iade bilgileri. Onaylı destek kanalı ve iade koşulları bekleniyor.
-2. T-CG-014 [PR #23](https://github.com/EyyubC/eticaret/pull/23) incelemede (3c9f3db). Ürün ve hızlı seçimde numara rehberi. 22 test ve #22 ile birlikte üretim derlemesi geçti. Edge 360 px çerçevede statik rehber (36 ve 38) ve üç destek sayfası taşmadı. Yerel bağlantı zaman aşımı nedeniyle canlı tıklama kontrolü açık. Beş ince topuk yüksekliği ve blok-siyah 38 ölçüsü mağazadan doğrulanmalı. Sonraki oturumda #22 ve #23 durumlarını kontrol et, birleşen görevleri kapat.
-3. T-CG-015 [PR #24](https://github.com/EyyubC/eticaret/pull/24) incelemede. Claude #21 (f33f860, CL-020/021) dahil, #24 birleşince #21 ayrıca gerekmiyor. #22 ve #23 bağımsız. 6083ef5 ile satılabilir numara fiyatı, stok, hazır sorular ve form hata akışı düzeltildi. Birlikte vitrin derlemesi, 22 test ve ayrı çalıştırılan 7 öneri birim testi geçti. Medusa entegrasyonları ve canlı arayüz tekrar denenmedi. SSS migration gerekli. Eyyüb Claude’a kendisi iletiyor.
-4. Sıradaki oturum — #22, #23, #24 durumlarını kontrol et, birleşen görevleri kapat. Önce sepette numara değiştirme (stok yetersizse eski satırı koru), ardından ayrı oturumlarda filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
+1. #22 (faa0613), #23 (82ab298), #24 (520ae15, #21 dahil) birleşti. Destek sayfaları, numara rehberi ve ürün soruları mevcut. Mağaza sahibi iletişim, iade koşulları, kurumsal metinler ve eksik ölçüleri doğrulayacak. Şimdilik tahmin ekleme.
+2. T-CG-016 [PR #26](https://github.com/EyyubC/eticaret/pull/26) incelemede. Menü ve sağ alttan sohbet, banner ve favori geçişleri, sipariş sonrası düğme aralığı. 22 test ve derleme geçti. Edge'de 360 ve 1254 px örnek yanıtlarla kontrol edildi. Gerçek Medusa ile sohbet ve sipariş sonrası akışı ayrıca doğrula. Eyyüb dışarıdan birine de inceletecek.
+3. **Yayın öncesi banner kontrolü** — Ayakkabılar fazla büyük, kırpılınca kalite düşüyor. Mevcut kadraj şimdilik kalacak. Yayın öncesi yatay ve mobil kadrajları, ürünün tamamının göründüğü yüksek çözünürlüklü görsellerle yeniden değerlendir. Mobil yerleşim ve rakam çizgisi beğenildi.
+4. Sıradaki oturum — #26 durumunu kontrol et. Önce sepette numara değiştirme (stok yetersizse eski satırı koru), ardından ayrı oturumlarda filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
 5. Üyelik, e-posta altyapısı ve doğrulanmış müşteri değerlendirmeleri.
 6. Gerçek ödeme, kargo ve bildirimlerin doğrulanması. Stok ve fiyat kontrolü, iptal/iade provası.
 7. SEO, performans testleri ve yayın hazırlığı.
