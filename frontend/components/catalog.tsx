@@ -4,7 +4,7 @@ import { useTabIndicator } from "./use-tab-indicator";
 
 import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
-import { all, filterProducts, occasions, sizes, type Filters } from "../lib/shop";
+import { all, cm, filterProducts, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
 import { ProductCard } from "./product";
 
@@ -12,12 +12,13 @@ export function Catalog() {
   const { filters: f, favorites, change, open, products } = useShop();
   const tabs = useTabIndicator<HTMLDivElement>(f.occasion);
   const matches = filterProducts(products, f, favorites);
-  const extra = Number(!!f.color) + Number(!!f.shape);
+  const extra = Number(!!f.color) + Number(!!f.shape) + Number(f.heelCm != null);
   const title = f.favoritesOnly ? "Favorilerim" : f.search ? "Arama sonuçları" :
     f.category ? f.category : "Kadın ayakkabıları";
   const chips = [
     { label: f.search, reset: { search: "" } },
     { label: f.color, reset: { color: "" } },
+    { label: f.heelCm == null ? "" : cm(f.heelCm), reset: { heelCm: null } },
     { label: f.shape, reset: { shape: "" } },
   ].filter(chip => chip.label);
 
@@ -73,7 +74,9 @@ export function FilterPanel() {
   const { filters, change, favorites, open, products } = useShop();
   const [color, setColor] = useState(filters.color);
   const [shape, setShape] = useState(filters.shape);
-  const count = filterProducts(products, { ...filters, color, shape }, favorites).length;
+  const [heelCm, setHeelCm] = useState(filters.heelCm);
+  const heights = [...new Set(products.flatMap(p => p.heelCm == null ? [] : [p.heelCm]))].sort((a, b) => a - b);
+  const count = filterProducts(products, { ...filters, color, shape, heelCm }, favorites).length;
   return <div className="filter-panel">
     <fieldset>
       <legend>Renk</legend>
@@ -85,8 +88,14 @@ export function FilterPanel() {
       {[...new Set(products.map(p => p.shape))].map(h =>
         <button key={h} aria-pressed={h === shape} onClick={() => setShape(h === shape ? "" : h)}>{h}</button>)}
     </fieldset>
-    <button className="under" onClick={() => { setColor(""); setShape(""); }}>Renk ve topuk filtresini temizle</button>
-    <button className="primary" onClick={() => { change({ color, shape }); open(null); }}>
+    {!!heights.length && <fieldset>
+      <legend>Topuk boyu</legend>
+      {heights.map(h =>
+        <button key={h} aria-pressed={heelCm === h} onClick={() => setHeelCm(h === heelCm ? null : h)}>{cm(h)}</button>)}
+      {products.some(p => p.heelCm == null) && <p className="hint">Yalnızca ölçüsü bilinen modeller listelenir.</p>}
+    </fieldset>}
+    <button className="under" onClick={() => { setColor(""); setShape(""); setHeelCm(null); }}>Renk ve topuk filtresini temizle</button>
+    <button className="primary" onClick={() => { change({ color, shape, heelCm }); open(null); }}>
       {count ? count + " modeli göster" : "Sonuçları göster (0)"}
     </button>
   </div>;

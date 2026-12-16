@@ -15,6 +15,12 @@ export type Product = {
   tone: string;
   shape: string;
   family: string;
+  heelCm?: number;
+  description?: string;
+  fitNote?: string;
+  material?: string;
+  bagNote?: string;
+  lengths?: Partial<Record<number, number>>;
   variants: { id: string; size: number; stock: number }[];
   photos: Photo[];
   /** Siparişten kargoya veriliş, tahmini iş günü. */
@@ -27,15 +33,18 @@ export type Filters = {
   occasion: Occasion | "";
   color: string;
   shape: string;
+  heelCm: number | null;
   search: string;
   sort: "featured" | "low" | "high";
   favoritesOnly: boolean;
 };
 
 export const all: Filters = {
-  size: null, category: "", occasion: "", color: "", shape: "",
+  size: null, heelCm: null, category: "", occasion: "", color: "", shape: "",
   search: "", sort: "featured", favoritesOnly: false,
 };
+
+export const cm = (value: number) => value.toLocaleString("tr-TR") + " cm";
 
 export const money = (amount: number) =>
   (amount / 100).toLocaleString("tr-TR", { minimumFractionDigits: amount % 100 ? 2 : 0 }) + " TL";
@@ -50,10 +59,11 @@ export function filterProducts(products: Product[], query: Filters, favorites: s
     if (query.occasion && !p.occasions.includes(query.occasion)) return false;
     if (query.color && query.color !== p.color) return false;
     if (query.shape && p.shape !== query.shape) return false;
+    if (query.heelCm != null && p.heelCm !== query.heelCm) return false;
     if (query.favoritesOnly && !favorites.includes(p.handle)) return false;
     const available = p.variants.filter(v => v.stock > 0 && (!query.size || query.size === v.size));
     if (!available.length) return false;
-    const text = normalize([p.name, p.color, p.category, p.shape, ...p.occasions,
+    const text = normalize([p.name, p.color, p.category, p.shape, p.description, p.material, p.heelCm == null ? "" : cm(p.heelCm), ...p.occasions,
       ...available.map(v => v.size)].join(" "));
     return terms.every(word => text.includes(word));
   });

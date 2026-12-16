@@ -99,3 +99,11 @@ test("corrupt and stale storage cannot supply prices or authorize unavailable st
   assert.equal(result.canCheckout, false);
   assert.equal(result.subtotal, cream.price * 2);
 });
+
+test("topuk boyu diğer filtrelerle birleşir ve ölçüsüz ürünleri dışlar", () => {
+  assert.equal(search({ heelCm: 5 }).length, 5);
+  assert.deepEqual(search({ heelCm: 5, color: "Siyah" }).map(p => p.handle), ["blok-siyah"]);
+  assert.equal(search({ heelCm: 5, shape: "İnce topuk" }).length, 0);
+  assert.deepEqual(search({ search: "taraklı" }).map(p => p.family), ["blok", "blok"]);
+  assert.equal(search({ heelCm: null }).length, products.length);
+});

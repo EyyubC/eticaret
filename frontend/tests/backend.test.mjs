@@ -44,3 +44,17 @@ test("fiyatı olmayan varyant satılamaz, fiyatı olmayan kart listelenmez", () 
   u.fiyat.en_az = null;
   assert.equal(urunlereCevir([u]).length, 0);
 });
+
+test("satıcı bilgileri ilgili üründe kalır ve katalog güncellemeleri önceliklidir", () => {
+  const black = urunler.find(p => p.handle === "blok-siyah");
+  assert.equal(black.heelCm, 5);
+  assert.match(black.description, /Taraklı/);
+  assert.deepEqual(black.lengths, { 36: 23.5, 40: 26.5 });
+  assert.match(urunler.find(p => p.handle === "gumus-takim").bagNote, /24,5/);
+  assert.equal(urunler.find(p => p.handle === "sivri-kahve").heelCm, undefined);
+  const source = yanit.urunler.find(p => p.handle === black.handle);
+  const [updated] = urunlereCevir([{ ...source, topuk_cm: 5.5, aciklama: "Güncel", kalip: "Dar" }]);
+  assert.equal(updated.heelCm, 5.5);
+  assert.equal(updated.description, "Güncel");
+  assert.equal(updated.fitNote, "Dar");
+});

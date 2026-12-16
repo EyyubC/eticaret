@@ -5,7 +5,7 @@ import Link from "next/link";
 import { UrunSorulari } from "./sorular";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
-import { money, type Product } from "../lib/shop";
+import { cm, money, type Product } from "../lib/shop";
 import { useShop } from "./context";
 import { Gallery, Photo } from "./gallery";
 
@@ -28,7 +28,7 @@ export function ProductCard({ product: p }: Props) {
       <div className="card-info">
         <h3>{p.name}</h3>
         <strong>{money(p.price)}</strong>
-        <p>{p.color} <span>·</span> {p.shape}</p>
+        <p>{p.color} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
       </div>
     </Link>
     {p.category === "Çantalı takımlar" && <span className="set-tag">Ayakkabı + Çanta</span>}
@@ -85,6 +85,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
         {limit ? "Sepeti gör" : selected?.stock ? size + " · Sepete ekle" : "Numara seç"}
       </button>
     </div>}
+    {p.fitNote && <p className="fit-note">{p.fitNote}</p>}
     <fieldset>
       <legend ref={legend}>Numara {size ? " · " + size : ""}</legend>
       <div className="sizes">{p.variants.map(v =>
@@ -99,6 +100,17 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
         : selected?.stock === 1 ? "Bu numarada son çift."
         : selected ? selected.size + " numara seçildi" : "Üzeri çizili numaralar tükendi."}
     </p>
+    {!quick && <details className="size-guide">
+      <summary>Numaramı nasıl seçerim?</summary>
+      <p>Ayakta dururken topuğunuzdan en uzun parmağınıza kadar ölçün. İki ayağınız farklıysa büyük olanı esas alın.</p>
+      {p.lengths && <p>Bu modelde ölçüsü bilinen numaralar<br />
+        {p.variants.map(v => {
+          const length = p.lengths?.[v.size];
+          return length == null ? null : <strong key={v.id}>{v.size} numara · {cm(length)}</strong>;
+        })}
+      </p>}
+      <p>İki numara arasında kaldıysanız aşağıdaki soru bölümünde ölçünüzü ve normalde giydiğiniz numarayı paylaşabilirsiniz.</p>
+    </details>}
     <div className="fee"><Truck /> Kargo {money(store.shipping)}
       <strong>Toplam {money(store.shipping + p.price)}</strong></div>
     {p.shipDays ? <p className="hint">Tahmini {p.shipDays} iş gününde kargoya verilir.</p> : null}
@@ -140,8 +152,10 @@ export function ProductPage({ product: p }: Props) {
         <span className="eyebrow">{p.category} · {p.occasions.join(" / ")}</span>
         <div className="row"><h1>{p.name}</h1><Favorite product={p} /></div>
         <p className="detail-price">{money(p.price)}</p>
-        <p>{p.color} <span>·</span> {p.shape}</p>
-        {p.category === "Çantalı takımlar" && <p className="bundle">Bir çift ayakkabı ve aynı renkte zincirli çanta birlikte.</p>}
+        <p>{p.color} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
+        {p.description && <p className="product-copy">{p.description}</p>}
+        {p.material && <p className="product-copy">Malzeme · {p.material}</p>}
+        {p.category === "Çantalı takımlar" && <p className="bundle">Bir çift ayakkabı ve aynı renkte zincirli çanta birlikte. {p.bagNote}</p>}
         {colors.length > 1 && <div className="colors" aria-label="Renk seçenekleri">
           {colors.map(q => <Link key={q.handle} href={"/urun/" + q.handle}
             aria-current={p.handle === q.handle ? "page" : undefined}>{q.color}</Link>)}

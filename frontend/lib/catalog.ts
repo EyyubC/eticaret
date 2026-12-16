@@ -20,11 +20,56 @@ export function photosFor(handle: string, family: string, name: string, color: s
 }
 
 // Örnek ürünler yalnız otomatik testler içindir. Site, ürünleri backend'den (lib/backend.ts) alır.
+type Details = Pick<Product, "heelCm" | "description" | "fitNote" | "bagNote" | "material" | "lengths">;
+
+// Walk Women satıcı yanıtları (Trendyol 996534348 ve 889103295).
+// Yalnızca eşleşen renklerin ölçülerini kullan. 38 için iki farklı yanıt var.
+const classic: Details = {
+  heelCm: 5,
+  description: "Hafif köşeli, geniş burun parmaklara yer bırakır. Taraklı ayaklar için uygun olabilir. Ayağınız çok genişse ön kısım sıkabilir.",
+  fitNote: "Kalıbı hafif geniştir. Genellikle kendi numaranızı öneririz.",
+};
+const glitter: Details = {
+  heelCm: 5,
+  description: "Hafif köşeli burun ve blok topuk, çantayla aynı ışıltılı kumaşla kaplıdır. Kumaşın dokusu biraz serttir.",
+  fitNote: "Tam kalıptır. Kendi numaranızı öneririz. Ayağınız genişse sipariş öncesinde burun genişliğini bize sorabilirsiniz.",
+};
+const heart = { description: "Sivri burunlu modelin ön bandında altın tonlu halkalar ve ayakkabıyla aynı renkte kalp tokası bulunur." };
+const envelope = { description: "Sivri burunlu, ince topuklu ayakkabıyı zarf kapaklı bir çanta tamamlar." };
+
+const details: Record<string, Details> = {
+  "blok-siyah": { ...classic, material: "Yumuşak suni deri", lengths: { 36: 23.5, 40: 26.5 } },
+  "blok-krem": classic,
+  "gumus-takim": { ...glitter, bagNote: "Çantanın uzunluğu 24,5 cm, yüksekliği 13,5 cm, genişliği 5 cm’dir." },
+  "sampanya-takim": glitter,
+  "antrasit-takim": glitter,
+  "kalp-krem": heart,
+  "kalp-siyah": heart,
+  "krem-stiletto-takim": envelope,
+  "siyah-stiletto-takim": envelope,
+  "sivri-kahve": { description: "Sade, sivri burunlu modelin ince topuğu tabana doğru hafifçe genişler." },
+};
+
+export function productDetails(handle: string, source?: {
+  topuk_cm?: number | null; aciklama?: string | null; kalip?: string | null; malzeme?: string | null;
+}): Details {
+  const info = details[handle] ?? {};
+  const height = source?.topuk_cm;
+  return {
+    ...info,
+    heelCm: height != null && Number.isFinite(height) && height >= 0 ? height : info.heelCm,
+    description: source?.aciklama?.trim() || info.description,
+    fitNote: source?.kalip?.trim() || info.fitNote,
+    material: source?.malzeme?.trim() || info.material,
+  };
+}
+
 function model(
   handle: string, name: string, category: Category, color: string, family: string,
   priceTL: number, shape: string, occasions: Occasion[], stock: number[],
 ): Product {
   return {
+    ...productDetails(handle),
     handle, name, category, color, family, shape, occasions, price: priceTL * 100, tone: "#f8f6f4",
     variants: sizes.map((size, index) => ({
       id: handle + "-" + size, size, stock: stock[index] ?? 0,
