@@ -2,6 +2,8 @@
 
 import { useTabIndicator } from "./use-tab-indicator";
 
+import Link from "next/link";
+import { Photo } from "./gallery";
 import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { all, cm, filterProducts, occasions, sizes, type Filters } from "../lib/shop";
@@ -23,6 +25,8 @@ export function Catalog() {
   ].filter(chip => chip.label);
 
   return <>
+    {!f.favoritesOnly && !f.search && !f.category && !f.occasion && !f.size && !extra &&
+      f.sort === "featured" && <Showcase />}
     <div className="catalog-heading">
       <h1>{title} <sup aria-live="polite">{matches.length} model</sup></h1>
       <div ref={tabs} className="tabs" role="group" aria-label="Kullanım alanı">
@@ -99,4 +103,31 @@ export function FilterPanel() {
       {count ? count + " modeli göster" : "Sonuçları göster (0)"}
     </button>
   </div>;
+}
+
+function Showcase() {
+  const { products } = useShop();
+  const [index, select] = useState(0);
+  const available = products.filter(p => p.photos.length && p.variants.some(v => v.stock > 0));
+  const picks = Array.from(new Map(available.map(p => [p.category, p])).values());
+  const slides = [...picks, ...available.filter(p => !picks.includes(p))].slice(0, 5);
+  if (!slides.length) return null;
+  const current = index % slides.length;
+  const product = slides[current];
+  return <section className="showcase" aria-label="Öne çıkan modeller">
+    <Link href={"/urun/" + product.handle}>
+      <div aria-live="polite">
+        <small>WALK WOMEN SEÇKİSİ</small>
+        <strong>{product.name}</strong>
+        <p>{product.color} · {product.category}</p>
+        <span>Modeli incele →</span>
+      </div>
+      <Photo product={product} />
+      {product.photos.length > 1 && <Photo product={product} index={1} />}
+    </Link>
+    {slides.length > 1 && <div className="slide-controls">
+      {slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}
+        aria-pressed={current === i} onClick={() => select(i)}>{String(i + 1).padStart(2, "0")}</button>)}
+    </div>}
+  </section>;
 }
