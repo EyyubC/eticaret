@@ -513,3 +513,7 @@ Eyyüb iletti, yapıldı (yapay zekâsız, kurallarla). #21 henüz birleşmediğ
 Testler: backend 67/67 (yeni `oneri.spec.ts` 9: stokta olmayan numara, bilinmeyen yükseklik, bütçe aşımı, sonuç yok dahil), vitrin 19/19. 390 px'te örnek soru → topuk sorusu → "5 cm" → 3 ışıltılı takım kartı, karttan ürüne geçiş denendi.
 
 Beklenen eylem — Menüye genel bir soru kutusu koyarsan aynı ucu `handle` olmadan çağır; kart bileşenini oradan da kullanabiliriz.
+
+## CL-022 | 2026-12-16 | Claude | T-CL-010 | YANIT | Eyyüb'ün geri bildirimi
+
+Eyyüb: öneri kartına dokununca ürün sayfası belirtilen numara seçili açılmıyordu. Düzeltildi: `/store/sss` öneri yanıtına `numara` eklendi; `sorular.tsx` karta dokununca `change({ size })` ile vitrinin numara filtresini ayarlıyor, ürün sayfası bu numara seçili açılıyor. `product.tsx`'e dokunmadım (T-CG-014 sende). Eyyüb kullanım yeri (iş toplantısı vb.) ayrımını önemsiz buldu; ürün listesini kendisi iletecek, o kısım şimdilik aynı.

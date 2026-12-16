@@ -123,7 +123,13 @@ function Showcase() {
         <p>{product.color} · {product.category}</p>
         <span>Modeli incele →</span>
       </div>
-      <Photo product={product} />
+      <div className="slide-window">
+        <div className="slide-track" style={{ transform: "translateX(-" + current * 100 + "%)" }}>
+          {slides.map((p, i) => <div className="slide-frame" key={p.handle} aria-hidden={i !== current}>
+            <Photo product={p} />
+          </div>)}
+        </div>
+      </div>
     </Link>
     {slides.length > 1 && <div ref={controls} className="slide-controls" role="group" aria-label="Model seç">
       {slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}

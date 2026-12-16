@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import type { CartItem, Filters, Line, Product } from "../lib/shop";
 
 export type Panel =
+  | { type: "chat" }
   | { type: "menu" }
   | { type: "cart" }
   | { type: "quick"; product: Product }

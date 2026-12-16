@@ -16,9 +16,19 @@ type Props = { product: Product };
 function Favorite({ product }: Props) {
   const { favorites, toggle } = useShop();
   const active = favorites.includes(product.handle);
+  const [leaving, setLeaving] = useState(false);
+  function press() {
+    if (leaving) return;
+    if (active && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLeaving(true);
+      // Keep the card in the favorites grid until the fill has faded out.
+      window.setTimeout(() => { toggle(product.handle); setLeaving(false); }, 190);
+    } else toggle(product.handle);
+  }
   return <button className="icon favorite" aria-label={product.name + " " + product.color + " favori"}
-    aria-pressed={active} onClick={() => toggle(product.handle)}>
-    <Heart fill={active ? "currentColor" : "none"} />
+    aria-pressed={active && !leaving} onClick={press}>
+    <Heart aria-hidden="true" />
+    <Heart className="heart-fill" aria-hidden="true" fill="currentColor" />
   </button>;
 }
 

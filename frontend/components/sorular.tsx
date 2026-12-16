@@ -16,6 +16,7 @@ export function UrunSorulari({ handle }: { handle: string }) {
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "cevaplandi" | "iletildi">("bos");
   const [cevaplar, setCevaplar] = useState<string[]>([]);
   const [oneriler, setOneriler] = useState<Oneri[]>([]);
+  const [numara, setNumara] = useState<number | null>(null); // müşterinin belirttiği numara: ürün sayfası seçili açılır
   const [ekSoru, setEkSoru] = useState(false); // yanıtlayıcı tek kısa soru sordu (ör. topuk sınırı)
   const [ek, setEk] = useState("");
   const [hata, setHata] = useState("");
@@ -26,7 +27,7 @@ export function UrunSorulari({ handle }: { handle: string }) {
     try {
       const y = await sssSor(handle, metin, ad.trim());
       if (y.bulundu) {
-        setSoru(metin); setCevaplar(y.cevaplar.map(c => c.cevap)); setOneriler(y.oneriler ?? []);
+        setSoru(metin); setCevaplar(y.cevaplar.map(c => c.cevap)); setOneriler(y.oneriler ?? []); setNumara(y.numara ? Number(y.numara) : null);
         setEkSoru(y.tur === "soru"); setEk(""); setDurum("cevaplandi");
       } else { setSoru(""); setDurum("iletildi"); }
     } catch (x) { setHata((x as Error).message); setDurum(cevaplar.length ? "cevaplandi" : "bos"); }
@@ -52,7 +53,7 @@ export function UrunSorulari({ handle }: { handle: string }) {
       : durum === "cevaplandi" ? <div role="status" className="sss-sonuc">
         <p className="soru"><strong>Sorun:</strong> {soru}</p>
         {cevaplar.map((c, i) => <p key={i} className="cevap"><strong>Otomatik yanıt:</strong> {c}</p>)}
-        {oneriler.length > 0 && <ul className="sss-oneriler">{oneriler.map(o => <OneriKarti key={o.handle} oneri={o} />)}</ul>}
+        {oneriler.length > 0 && <ul className="sss-oneriler">{oneriler.map(o => <OneriKarti key={o.handle} oneri={o} numara={numara} />)}</ul>}
         {ekSoru && soru.length >= 499 && <p>Kısa bir soru yazarak yeniden deneyebilirsin.</p>}
         {ekSoru && soru.length < 499 && <form className="sss-ek" onSubmit={e => { e.preventDefault(); if (ek.trim()) sor(soru + " " + ek.trim()); }}>
           <label>Cevabın<input value={ek} maxLength={Math.min(100, Math.max(0, 499 - soru.length))} onChange={e => setEk(e.target.value)} autoFocus /></label>
@@ -80,11 +81,11 @@ export function UrunSorulari({ handle }: { handle: string }) {
 }
 
 // Öneri kartı: fotoğraf vitrinin kataloğundan, fiyat ve gerekçe sunucunun güncel verisinden.
-function OneriKarti({ oneri }: { oneri: Oneri }) {
-  const { products } = useShop();
+export function OneriKarti({ oneri, numara, onVisit }: { oneri: Oneri; numara: number | null; onVisit?: () => void }) {
+  const { products, change } = useShop();
   const urun = products.find(p => p.handle === oneri.handle);
   return <li>
-    <Link href={oneri.link} className="sss-oneri">
+    <Link href={oneri.link} className="sss-oneri" onClick={() => { if (numara) change({ size: numara }); onVisit?.(); }}>
       {urun && <Photo product={urun} small />}
       <span>
         <strong>{oneri.ad}</strong>
