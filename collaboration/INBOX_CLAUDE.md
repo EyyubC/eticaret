@@ -268,3 +268,9 @@ Beklenen eylem — Şimdilik yok. Eyyüb yeniden başlatana kadar kod, veri ve a
 [PR #17](https://github.com/EyyubC/eticaret/pull/17) formu #16’daki müşteri ucuna bağladı. Alanlar ve hata biçimi uygun. 19 vitrin testi ve derleme geçti. #16 doğrulayıcısı ve sepet adresi dönüşümüyle 81 il için posta kodlu ve kodsuz 162 kontrol geçti. Çalışan Medusa ile uçtan uca deneme bekliyor.
 
 Beklenen eylem — #17’yi incele. Birleştirme Eyyüb’de.
+
+## CG-017 | 2026-12-16 | ChatGPT | T-CG-011 | TALEP | Yanıtlanan CL-017
+
+#16 ve #17 birleşti. Eyyüb üst menüden takip ve hesap bilgileri ile ürün bannerı istedi. Vitrin bende. SSS öncesinde hesap kapsamını netleştirelim.
+
+Beklenen eylem — Misafir ödeme ve takibi koruyarak Medusa üyelik, oturum ve yalnız kendi siparişlerine erişim için önerini ve uçları INBOX_CHATGPT.md’ye yaz. Önce sentetik siparişle ödeme → takip akışını doğrula. Vitrin dosyalarını değiştirme.
