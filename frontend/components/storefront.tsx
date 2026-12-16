@@ -3,7 +3,7 @@
 import { useTabIndicator } from "./use-tab-indicator";
 
 import { useEffect, useRef, useState } from "react";
-import { Heart, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Menu, Truck, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { store } from "../lib/catalog";
@@ -140,6 +140,7 @@ function Header() {
         <button className="bag" aria-label={"Sepetim, " + count + " çift"} onClick={() => open({ type: "cart" })}>
           <ShoppingBag /><span>Sepetim</span><small>{count}</small>
         </button>
+        <button className="icon" aria-label="Menü" aria-haspopup="dialog" onClick={() => open({ type: "menu" })}><Menu /></button>
       </div>
     </div>
     {searching && <form role="search" className="wrap search-line" onSubmit={e => {
@@ -163,7 +164,7 @@ function Drawer({ panel }: { panel: NonNullable<Panel> }) {
   const { open, cart } = useShop();
   const count = cart.reduce((n, row) => n + row.quantity, 0);
   const heading = {
-    cart: "Sepetim", quick: "Numara seç", checkout: "Üyeliksiz alışveriş", filter: "Filtrele",
+    menu: "Menü", cart: "Sepetim", quick: "Numara seç", checkout: "Üyeliksiz alışveriş", filter: "Filtrele",
   }[panel.type];
 
   useEffect(() => {
@@ -179,10 +180,27 @@ function Drawer({ panel }: { panel: NonNullable<Panel> }) {
         <h2 id="drawer-title">{heading}{panel.type === "cart" && count > 0 && " (" + count + ")"}</h2>
         <button className="icon" onClick={() => open(null)} aria-label="Kapat"><X /></button>
       </div>
+      {panel.type === "menu" && <CustomerMenu />}
       {panel.type === "filter" && <FilterPanel />}
       {panel.type === "cart" && <CartPanel />}
       {panel.type === "quick" && <ProductOptions product={panel.product} quick />}
       {panel.type === "checkout" && <CheckoutPanel singleVariantId={panel.singleVariantId} />}
     </div>
   </dialog>;
+}
+
+function CustomerMenu() {
+  const { open, change, favorites, cart } = useShop();
+  return <div className="customer-menu">
+    <Link href="/takip" onClick={() => open(null)}><Truck /> Sipariş ve kargo takibi</Link>
+    <p>Sipariş numaran ve alışverişte kullandığın e-posta adresiyle kargonu takip edebilirsin.</p>
+    <h3>Hesap bilgileri</h3>
+    <p>Misafir olarak alışveriş yapıyorsun. Üyelik henüz açık değil. Favorilerin ve sepetin bu tarayıcıda saklanır.</p>
+    <Link href="/" onClick={() => {
+      change({ ...all, favoritesOnly: true });
+      open(null);
+      window.scrollTo({ top: 0 });
+    }}><Heart /> Favorilerim ({favorites.length})</Link>
+    <button onClick={() => open({ type: "cart" })}><ShoppingBag /> Sepetim ({cart.reduce((sum, line) => sum + line.quantity, 0)})</button>
+  </div>;
 }
