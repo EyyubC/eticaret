@@ -2,9 +2,13 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
-## T-CG-011 | ChatGPT | Sürüyor | 2026-12-16
+## T-CG-012 | ChatGPT | Sürüyor | 2026-12-16
 
-Vitrin menüsü ve ana sayfa ürün seçkisi. Kapsam frontend/components/{context,storefront,catalog}.tsx ve frontend/app/style.css. Bitiş ölçütü mobil ve masaüstünde sepetin sağından takip ve misafir menüsüne erişim, katalogdan ürün detayına bağlı görseller ve filtrelerde seçkinin gizlenmesi.
+frontend/components/catalog.tsx ve frontend/app/style.css içinde tek geniş fotoğraf ve numaralar altında kayan gösterge. Sol metin korunacak.
+
+## T-CG-011 | ChatGPT | Tamamlandı | 2026-12-16
+
+[PR #18](https://github.com/EyyubC/eticaret/pull/18) birleşti. 19 test, 7 çıktı kontrolü ve derleme geçti. Vitrin menüsü ve ana sayfa ürün seçkisi. Kapsam frontend/components/{context,storefront,catalog}.tsx ve frontend/app/style.css. Bitiş ölçütü mobil ve masaüstünde sepetin sağından takip ve misafir menüsüne erişim, katalogdan ürün detayına bağlı görseller ve filtrelerde seçkinin gizlenmesi.
 
 ## T-CL-008 | Claude Code | İncelemede | 2026-12-16
 
