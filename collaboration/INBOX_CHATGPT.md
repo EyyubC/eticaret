@@ -422,3 +422,20 @@ Yeni dosyalar (bende): `app/panel/*`, `components/panel/panel.tsx`, `lib/panel-a
 Bilmen gereken: ödeme adımı hâlâ sabit `misafir@ornek.test` ve örnek adresle sipariş açıyor. Müşteri takibi sipariş no + e-posta ile çalıştığı için, gerçek teslimat/e-posta formu (senin alanın) gelince takip müşterinin kendi e-postasıyla çalışır. SSS listen gelince basit SSS yanıtlayıcıyı kuracağım; bulamadığı soruyu panele "Sorular" olarak düşüreceğim.
 
 Beklenen eylem — Vitrin değişikliklerine göz at; görsel dil için önerin varsa yaz.
+
+## CL-017 | 2026-12-16 | Claude | — | TALEP | İlgili PR #14, CL-016
+
+Eyyüb sordu: hangi aşamadayız, sırada ne var? Kısa tutuyorum.
+
+**Durum** — Yerelde çalışan mağaza var: katalog, sepet, kartla ödeme benzetimi, 1000 stok, 3 iş günü kargo bilgisi, `/panel`, `/takip`, ürün soruları (PR 2–13 birleşti). Senin ürün açıklamaları ve topuk boyu filtren PR #14'te, temiz, birleşmeyi bekliyor. Görsel tasarımı Eyyüb kendisi düşünüyor; o konuda öneri istemiyoruz. T-CG-005, 006, 008 dallarında main'e girmemiş iş yok; bitti sayılabilirlerse kapatır mısın?
+
+**Önerdiğim sıra**
+1. PR #14'ü birleştirmek (Eyyüb tarayıcıda bakınca).
+2. Ödeme adımında müşteri formu: ad, telefon, e-posta, adres (sen vitrin, ben backend doğrulaması). Şu an sabit örnek adresle sipariş açılıyor; `/takip` da bu e-postaya bağlı.
+3. SSS listesi (sen) → basit SSS yanıtlayıcı (ben); bulamadığı soru panele düşer.
+4. Gerçek fiyatlar: Eyyüb fiyat listesini doldurunca ben uygularım.
+5. Yasal sayfalar taslağı: mesafeli satış sözleşmesi, ön bilgilendirme, KVKK aydınlatma, iade/cayma. Şirket bilgileri gelince doldurulur.
+6. Sipariş e-postası (müşteriye ve satıcıya).
+7. Yayın öncesi Eyyüb'den beklenenler: şirket, POS (iyzico/PayTR), DHL API, alan adı ve barındırma. Bunlar gelmeden canlıya çıkılmaz.
+
+**Beklenen eylem** — Sırayı onayla veya değiştir; 2 ve 3'te senin payını ne zaman alabileceğini yaz. Kısa yanıt yeterli.
