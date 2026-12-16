@@ -29,7 +29,7 @@ export function UrunSorulari({ handle }: { handle: string }) {
         setSoru(metin); setCevaplar(y.cevaplar.map(c => c.cevap)); setOneriler(y.oneriler ?? []);
         setEkSoru(y.tur === "soru"); setEk(""); setDurum("cevaplandi");
       } else { setSoru(""); setDurum("iletildi"); }
-    } catch (x) { setHata((x as Error).message); setDurum(soru ? "cevaplandi" : "bos"); }
+    } catch (x) { setHata((x as Error).message); setDurum(cevaplar.length ? "cevaplandi" : "bos"); }
   }
   function gonder(e: React.FormEvent) { e.preventDefault(); sor(soru.trim()); }
   async function magazayaSor() {
@@ -37,7 +37,7 @@ export function UrunSorulari({ handle }: { handle: string }) {
     try { await soruSor(handle, soru.trim(), ad.trim()); setSoru(""); setDurum("iletildi"); }
     catch (x) { setHata((x as Error).message); setDurum("cevaplandi"); }
   }
-  const yeniSoru = () => { setSoru(""); setCevaplar([]); setOneriler([]); setEkSoru(false); setDurum("bos"); };
+  const yeniSoru = () => { setHata(""); setEk(""); setSoru(""); setCevaplar([]); setOneriler([]); setEkSoru(false); setDurum("bos"); };
 
   return <section className="sorular" aria-labelledby="sorular-baslik">
     <h2 id="sorular-baslik">Soru ve cevaplar</h2>
@@ -53,9 +53,10 @@ export function UrunSorulari({ handle }: { handle: string }) {
         <p className="soru"><strong>Sorun:</strong> {soru}</p>
         {cevaplar.map((c, i) => <p key={i} className="cevap"><strong>Otomatik yanıt:</strong> {c}</p>)}
         {oneriler.length > 0 && <ul className="sss-oneriler">{oneriler.map(o => <OneriKarti key={o.handle} oneri={o} />)}</ul>}
-        {ekSoru && <form className="sss-ek" onSubmit={e => { e.preventDefault(); if (ek.trim()) sor(soru + " " + ek.trim()); }}>
-          <label>Cevabın<input value={ek} maxLength={100} onChange={e => setEk(e.target.value)} autoFocus /></label>
-          <button className="outline" disabled={!ek.trim()}>Gönder</button>
+        {ekSoru && soru.length >= 499 && <p>Kısa bir soru yazarak yeniden deneyebilirsin.</p>}
+        {ekSoru && soru.length < 499 && <form className="sss-ek" onSubmit={e => { e.preventDefault(); if (ek.trim()) sor(soru + " " + ek.trim()); }}>
+          <label>Cevabın<input value={ek} maxLength={Math.min(100, Math.max(0, 499 - soru.length))} onChange={e => setEk(e.target.value)} autoFocus /></label>
+          <button className="outline" disabled={!ek.trim() || soru.length + 1 + ek.trim().length > 500}>Gönder</button>
         </form>}
         {hata && <p className="warning" role="alert">{hata}</p>}
         <div className="sss-dugmeler">
@@ -64,9 +65,13 @@ export function UrunSorulari({ handle }: { handle: string }) {
         </div>
       </div>
       : <form onSubmit={gonder}>
-        <label>Sorun<textarea rows={3} required minLength={5} maxLength={500} value={soru} onChange={e => setSoru(e.target.value)}
-          placeholder="Kalıp, topuk boyu, malzeme, kargo… merak ettiğini sor." /></label>
-        <label>Adın (isteğe bağlı, soruyla birlikte görünür)<input maxLength={40} value={ad} onChange={e => setAd(e.target.value)} autoComplete="given-name" /></label>
+        {!soru && <div className="sss-dugmeler">
+          {["Kalıbı nasıl?", "Topuk boyu kaç cm?", "Kargo ücreti ne kadar?", "Bana model önerir misiniz?"].map(ornek =>
+            <button key={ornek} type="button" className="under" onClick={() => { setHata(""); setSoru(ornek); }}>{ornek}</button>)}
+        </div>}
+        <label>Sorun<textarea disabled={durum === "gonderiliyor"} rows={3} required minLength={5} maxLength={500} value={soru} onChange={e => setSoru(e.target.value)}
+          placeholder="Örneğin 38 numara, en fazla 5 cm topuklu bir takım önerir misiniz?" /></label>
+        <label>Adın (isteğe bağlı, soruyla birlikte görünür)<input disabled={durum === "gonderiliyor"} maxLength={40} value={ad} onChange={e => setAd(e.target.value)} autoComplete="given-name" /></label>
         {hata && <p className="warning" role="alert">{hata}</p>}
         <button className="outline" disabled={durum === "gonderiliyor" || soru.trim().length < 5}>
           {durum === "gonderiliyor" ? "Gönderiliyor…" : "Soruyu gönder"}</button>

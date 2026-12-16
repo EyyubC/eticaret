@@ -74,8 +74,12 @@ export function tercihleriAyikla(soru: string): Tercih {
   else if (/(yuksek|uzun)\s*(topuk|topugu)?[^.]{0,30}(giyemiyorum|giyemem|olmasin|istemiyorum|rahat etmiyorum|zor)|alcak|kisa topuk|basik/.test(m))
     t.topukBelirsiz = true
 
-  // Numara: 35–41 arası, cm veya TL değil
-  for (const x of m.matchAll(/\b(3[5-9]|4[01])\b(?!\s*(cm|santim|tl|lira|[.,]\d))/g)) { t.numara = x[1]; break }
+  // Açıkça sorulan katalog dışı numaraları da filtrele.
+  const acikNumara = m.match(/\b(\d{2})\s*(?:numara|no\b)/)
+  if (acikNumara) t.numara = acikNumara[1]
+  else {
+    for (const x of m.matchAll(/\b(3[5-9]|4[01])\b(?!\s*(cm|santim|tl|lira|[.,]\d))/g)) { t.numara = x[1]; break }
+  }
 
   if (/cantasiz|sadece ayakkabi|yalniz ayakkabi|canta istemiyorum/.test(m)) t.takim = false
   else if (/cantali|takim|canta/.test(m)) t.takim = true
@@ -85,7 +89,7 @@ export function tercihleriAyikla(soru: string): Tercih {
 export type KatalogUrunu = {
   handle: string; ad: string; kategori: string | null; renk: { ad: string; slug: string } | null
   seckiler: string[]; topuk_cm: number | null; fiyat: { en_az: number | null }
-  varyantlar: { numara: string | null; stok: number | null }[]
+  varyantlar: { numara: string | null; stok: number | null; fiyat: number | null }[]
 }
 
 export type OneriKarti = {
@@ -109,9 +113,9 @@ function kosullar(t: Tercih): Kosul[] {
   if (t.secki) k.push({ ad: "kullanım alanı", uyar: (u) => u.seckiler.includes(t.secki!) })
   if (t.renk) k.push({ ad: "renk", uyar: (u) => u.renk?.slug === t.renk })
   if (t.takim !== undefined) k.push({ ad: t.takim ? "çantalı takım tercihi" : "yalnız ayakkabı tercihi", uyar: (u) => (u.kategori === "takim") === t.takim })
-  if (t.butce) k.push({ ad: "bütçe", uyar: (u) => u.fiyat.en_az != null && u.fiyat.en_az <= t.butce! })
+  if (t.butce != null) k.push({ ad: "bütçe", uyar: (u) => u.fiyat.en_az != null && u.fiyat.en_az <= t.butce! })
   if (t.topukMax != null) k.push({ ad: "topuk sınırı", uyar: (u) => { const h = topukCm(u); return h != null && h <= t.topukMax! } })
-  if (t.numara) k.push({ ad: `${t.numara} numara`, uyar: (u) => u.varyantlar.some((v) => v.numara === t.numara && (v.stok === null || v.stok > 0)) })
+  if (t.numara) k.push({ ad: `${t.numara} numara`, uyar: (u) => u.varyantlar.some((v) => v.numara === t.numara) })
   return k
 }
 
@@ -123,18 +127,27 @@ export function oner(soru: string, urunler: KatalogUrunu[]): OneriSonucu {
   if (!k.length)
     return { tur: "soru", tercih: t, metin: "Hangi kullanım için (günlük, ofis, davet) ve kaç numara arıyorsunuz?", tercihsiz: true }
 
-  const uyan = urunler.filter((u) => k.every((x) => x.uyar(u)))
+  // Aynı numara hem satılabilir hem de bütçeye uygun olmalı. Diğer
+  // numaraların fiyatları yalnız numara tercihi kaldırılırsa geçerli.
+  const satilabilir = urunler.flatMap(u => u.varyantlar.flatMap(v =>
+    v.numara && (v.stok === null || v.stok > 0) && v.fiyat != null && Number.isFinite(v.fiyat) && v.fiyat >= 0
+      ? [{ ...u, varyantlar: [v], fiyat: { en_az: v.fiyat } }]
+      : []
+  ))
+  const uyan = satilabilir.filter(u => k.every(x => x.uyar(u)))
+    .sort((a, b) => a.fiyat.en_az - b.fiyat.en_az)
+  const modeller = new Map<string, typeof uyan[number]>()
+  for (const u of uyan) if (!modeller.has(u.handle)) modeller.set(u.handle, u)
   if (!uyan.length) {
     // Tek bir tercih değişirse seçenek çıkıyor mu? Gevşetmeden yalnız söylenir.
-    const degistir = k.filter((x) => urunler.some((u) => k.every((y) => y === x || y.uyar(u)))).map((x) => x.ad)
+    const degistir = k.filter((x) => satilabilir.some((u) => k.every((y) => y === x || y.uyar(u)))).map((x) => x.ad)
     const metin = degistir.length
       ? `Bu tercihlerle stokta uygun model bulamadık. Şu tercihlerden birini değiştirirseniz seçenek gösterebiliriz: ${degistir.join(", ")}.`
       : "Bu tercihlerle stokta uygun model bulamadık. Tercihlerinizi biraz değiştirip yeniden sorabilir ya da soruyu mağazaya iletebilirsiniz."
     return { tur: "oneri_yok", tercih: t, metin, degistir }
   }
 
-  const oneriler = uyan
-    .sort((a, b) => (a.fiyat.en_az ?? 0) - (b.fiyat.en_az ?? 0))
+  const oneriler = [...modeller.values()]
     .slice(0, 3)
     .map((u) => {
       const h = topukCm(u)

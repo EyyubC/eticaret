@@ -1,5 +1,5 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { oneriIstegiMi, tercihleriAyikla } from "../../src/lib/oneri"
+import { oner, oneriIstegiMi, tercihleriAyikla } from "../../src/lib/oneri"
 import { Ortam, ortamKur, stokAyarla } from "./yardimci"
 
 // T-CL-010 (CG-020): SSS kutusundan katalog ürün önerisi. Sorular sentetik.
@@ -24,6 +24,39 @@ describe("Tercih ayıklama (birim)", () => {
     expect(oneriIstegiMi("İade etmek istiyorum")).toBe(false)
     expect(oneriIstegiMi("38 numara var mı?")).toBe(false)
     expect(oneriIstegiMi("Topuk boyu kaç cm?")).toBe(false)
+  })
+})
+
+describe("Satılabilir numaranın fiyatı", () => {
+  const model = {
+    handle: "ornek", ad: "Örnek", kategori: "takim", renk: null, seckiler: ["davet"],
+    topuk_cm: 5, fiyat: { en_az: 900 },
+    varyantlar: [
+      { numara: "36", stok: 0, fiyat: 900 },
+      { numara: "37", stok: 1, fiyat: 1500 },
+      { numara: "38", stok: 2, fiyat: 2100 },
+      { numara: "39", stok: 2, fiyat: null },
+    ],
+  }
+
+  it("ucuz numara seçilen numaranın bütçesini değiştirmez", () => {
+    expect(oner("38 numara 2000 TL", [model]).tur).toBe("oneri_yok")
+    expect(oner("38 numara 2100 TL", [model])).toMatchObject({ oneriler: [{ fiyat: 2100 }] })
+  })
+
+  it("numara yoksa her modeli satılabilen en düşük fiyatıyla bir kez gösterir", () => {
+    expect(oner("Davet için takım", [model])).toMatchObject({ oneriler: [{ fiyat: 1500 }] })
+    expect(oner("Davet için takım", [{ ...model, varyantlar: model.varyantlar.slice(0, 1) }]).tur).toBe("oneri_yok")
+  })
+
+  it("fiyatsız veya katalog dışı numara yerine başka numara önermez", () => {
+    expect(oner("39 numara takım", [model]).tur).toBe("oneri_yok")
+    expect(oner("42 numara takım", [model]).tur).toBe("oneri_yok")
+  })
+
+  it("stok takibi kapalı olan fiyatlı varyantı korur", () => {
+    const sinirsiz = { ...model, varyantlar: [{ numara: "37", stok: null, fiyat: 1200 }] }
+    expect(oner("37 numara", [sinirsiz])).toMatchObject({ oneriler: [{ fiyat: 1200 }] })
   })
 })
 
