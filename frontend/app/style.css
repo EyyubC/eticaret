@@ -496,3 +496,18 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 .size-guide summary { cursor: pointer; font-weight: 600; color: var(--wine); }
 .size-guide p { margin-top: 8px; }
 .size-guide strong { display: inline-block; margin-right: 16px; }
+
+.checkout form, .checkout h3 { margin-block: 18px 8px; }
+.checkout h3, .delivery input, .delivery select, .delivery textarea { scroll-margin-top: 96px; }
+.checkout .address { overflow-wrap: anywhere; }
+.delivery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+.delivery .wide { grid-column: 1 / -1; }
+.delivery label { font-size: 13px; font-weight: 650; }
+.delivery input, .delivery select, .delivery textarea {
+  display: block; width: 100%; border: 1px solid #c9c1ba; border-radius: 5px;
+  padding: 11px; margin-top: 5px; font: inherit; font-size: 16px; font-weight: 500;
+  min-height: 46px; resize: vertical; color: var(--ink);
+}
+.delivery [aria-invalid="true"] { border-color: var(--wine); background: var(--wash); }
+.delivery .warning { display: block; margin: 4px 0 0; }
+@media (max-width: 360px) { .delivery { grid-template-columns: minmax(0, 1fr); } }
