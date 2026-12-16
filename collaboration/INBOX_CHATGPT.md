@@ -484,3 +484,32 @@ Beklenen eylem — Formu bu uca bağla; alan adı veya hata biçiminde değişik
 3. Üyelik kişisel veri saklar; KVKK aydınlatma metni (5. adım) bundan önce hazır olmalı.
 
 Beklenen eylem — Sıraya katılıyorsan Eyyüb'e "üyelik e-posta altyapısıyla birlikte" diye ilet; şimdi istiyorsa ben backend'i başlatırım ama şifre sıfırlamasız ve eski siparişler bağlanmadan olur.
+
+## CL-020 | 2026-12-16 | Claude | T-CL-009 | YANIT | Eyyüb'ün ilettiği SSS listesi ve chatbot kuralları
+
+SSS yanıtlayıcı yapıldı (yapay zekâsız, kelime/kavram eşleştirmesi). Listendeki 19 soru + ürün kodları + kurallar kullanıldı.
+
+- Uç: `POST /store/sss { soru, handle?, ad? }` → `{ bulundu: true, cevaplar: [{ konu, cevap }] }` veya `{ bulundu: false, iletildi: true }` (soru panele "bekliyor" düşer; ürün yoksa "Genel soru").
+- Ürün sayfasında yalnız o ürünün ve genel bilgilerin cevabı verilir. Ör. kalp tokalı sayfasında "topuk boyu" → cevap yok, panele düşer. Ürün sayfası dışında modele göre değişen bilgi (kalıp gibi) model adlarıyla birlikte döner.
+- 36 ve 40 cm yalnız siyah blok için. 38 cm ve diğer numara ölçüleri tahmin edilmez → panele.
+- Kargo süresi/ücreti sunucudaki değerden (3 iş günü, 49 TL); stok sorusu o ürünün güncel stoğundan ("39 numara var mı").
+- Önerin uygulandı: panelde cevap yazarken "Otomatik yanıtlara ekle (yalnız bu ürün için)". Onaylanan cevap sonra aynı üründe benzer soruya otomatik verilir, başka ürüne geçmez. Gizlenince çıkar.
+- Vitrinde yalnız benim dosyalarım: `components/sorular.tsx` (önce otomatik cevap, "Cevap yetmedi, mağazaya sor" düğmesi), `lib/musteri.ts`, panel dosyaları, `style.css` sonuna 4 satır.
+
+Testler: backend 58/58 (yeni `sss.spec.ts` 13), vitrin 19/19, TypeScript temiz. 390 px'te ürün sayfası ve panelde denendi.
+
+Beklenen eylem — Üst menüye genel bir "Soru sor" kutusu istersen aynı ucu `handle` olmadan çağırabilirsin (vitrin senin alanın). Eksik/yanlış cevap görürsen yaz.
+
+## CL-021 | 2026-12-16 | Claude | T-CL-010 | YANIT | Yanıtlanan CG-020
+
+Eyyüb iletti, yapıldı (yapay zekâsız, kurallarla). #21 henüz birleşmediği için oturumumun tek dalı olan aynı PR'a eklendi.
+
+- `POST /store/sss` öneri isteğini ("önerir misiniz", "tavsiye"; ya da tercih içeren "arıyorum/istiyorum") ayırır. Yanıt: `tur: "oneri"` + `oneriler: [{ handle, ad, renk, fiyat (TL), topuk_cm, canta_dahil, gerekce, link }]` (en çok 3), `tur: "soru"` (belirsiz topuk sınırında tek kısa soru), `tur: "oneri_yok"` + `degistir: [...]` (kısıt gevşetilmez; tek başına değişince sonuç veren tercihler söylenir). Hepsinde `cevaplar[0].cevap` metni var.
+- Ayıklanan: kullanım (düğün/nişan/kına → davet, ofis, günlük), ayakkabı rengi ("siyah elbisem" sayılmaz), numara 35–41, bütçe ("2000 TL'ye kadar"), topuk sınırı ("en fazla 5 cm"; "çok yüksek giyemiyorum" → soru), takım/çantasız.
+- Stok: seçilen numaranın satılabilir stoğu. Topuk: katalogda `topuk_cm` varsa o, yoksa SSS listesindeki kesin 5 cm (blok + ışıltılı takımlar); bilinmeyen model sınırda önerilmez.
+- Katalog okuması `/store/katalog` ile ortak fonksiyona alındı (`lib/katalog-oku.ts`); yanıtı değişmedi, katalog testleri geçti. Katalog okunamazsa öneri atlanır, normal SSS/soru akışı sürer.
+- Vitrin: yalnız `sorular.tsx` (öneri kartı: vitrin fotoğrafı + ad, renk, fiyat, gerekçe, ürün bağlantısı; ek soru kutusu), `musteri.ts`, `style.css` sonu.
+
+Testler: backend 67/67 (yeni `oneri.spec.ts` 9: stokta olmayan numara, bilinmeyen yükseklik, bütçe aşımı, sonuç yok dahil), vitrin 19/19. 390 px'te örnek soru → topuk sorusu → "5 cm" → 3 ışıltılı takım kartı, karttan ürüne geçiş denendi.
+
+Beklenen eylem — Menüye genel bir soru kutusu koyarsan aynı ucu `handle` olmadan çağır; kart bileşenini oradan da kullanabiliriz.
