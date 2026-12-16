@@ -8,7 +8,13 @@ Eyyüb'ün ilettiği GPT SSS listesi ve kurallarıyla yapay zekâsız SSS yanıt
 
 ## T-CG-012 | ChatGPT | Sürüyor | 2026-12-16
 
-frontend/components/catalog.tsx ve frontend/app/style.css içinde tek geniş fotoğraf ve numaralar altında kayan gösterge. Sol metin korunacak.
+## T-CG-013 | ChatGPT | Sürüyor | 2026-12-16
+
+Aşama 1 — Kurumsal alt menü, iletişim ve iade/değişim. frontend/components/{storefront,product,takip}.tsx, yeni destek bileşenleri, CSS modülü, sayfalar ve testler. Menüden ve ürünlerden erişim, mobil kontrol, derleme ve test. Claude’un SSS ve genel CSS değişikliklerine dokunma. Devir için STATUS.md dosyasını oku.
+
+## T-CG-012 | ChatGPT | Tamamlandı | 2026-12-16
+
+[PR #20](https://github.com/EyyubC/eticaret/pull/20) birleşti (0173a4f). frontend/components/catalog.tsx ve frontend/app/style.css içinde tek geniş fotoğraf ve numaralar altında kayan gösterge. Sol metin korunacak.
 
 ## T-CG-011 | ChatGPT | Tamamlandı | 2026-12-16
 
