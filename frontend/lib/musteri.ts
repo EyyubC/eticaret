@@ -6,7 +6,13 @@ export const sorulariGetir = async (handle: string) =>
   (await istek<{ sorular: CevapliSoru[] }>("/store/sorular?handle=" + encodeURIComponent(handle))).sorular;
 export const soruSor = (handle: string, soru: string, ad: string) => istek("/store/sorular", { handle, soru, ad });
 // Önce otomatik yanıtlayıcıya sorulur; cevap yoksa soru sunucuda mağazanın paneline düşer.
-export type SssYaniti = { bulundu: true; cevaplar: { konu: string; cevap: string }[] } | { bulundu: false; iletildi: boolean };
+export type Oneri = {
+  handle: string; ad: string; renk: string | null; fiyat: number | null; topuk_cm: number | null;
+  canta_dahil: boolean; gerekce: string; link: string;
+};
+export type SssYaniti =
+  | { bulundu: true; tur?: "oneri" | "soru" | "oneri_yok"; cevaplar: { konu: string; cevap: string }[]; oneriler?: Oneri[] }
+  | { bulundu: false; iletildi: boolean };
 export const sssSor = (handle: string, soru: string, ad: string) => istek<SssYaniti>("/store/sss", { handle, soru, ad });
 
 export type Takip = {

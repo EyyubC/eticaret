@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { soruSor, sorulariGetir, sssSor, type CevapliSoru } from "../lib/musteri";
+import Link from "next/link";
+import { soruSor, sorulariGetir, sssSor, type CevapliSoru, type Oneri } from "../lib/musteri";
+import { money } from "../lib/shop";
+import { useShop } from "./context";
+import { Photo } from "./gallery";
 
 // Ürün sayfasındaki soru-cevap. Yeni soru önce otomatik yanıtlayıcıya gider (yalnız bu ürünün ve genel bilgilerle);
 // cevap yoksa mağazanın paneline düşer. Müşteri otomatik cevabı yetersiz bulursa soruyu yine de mağazaya iletebilir.
@@ -11,23 +15,29 @@ export function UrunSorulari({ handle }: { handle: string }) {
   const [ad, setAd] = useState("");
   const [durum, setDurum] = useState<"bos" | "gonderiliyor" | "cevaplandi" | "iletildi">("bos");
   const [cevaplar, setCevaplar] = useState<string[]>([]);
+  const [oneriler, setOneriler] = useState<Oneri[]>([]);
+  const [ekSoru, setEkSoru] = useState(false); // yanıtlayıcı tek kısa soru sordu (ör. topuk sınırı)
+  const [ek, setEk] = useState("");
   const [hata, setHata] = useState("");
   useEffect(() => { sorulariGetir(handle).then(setSorular).catch(() => setSorular([])); }, [handle]);
 
-  async function gonder(e: React.FormEvent) {
-    e.preventDefault(); setHata(""); setDurum("gonderiliyor");
+  async function sor(metin: string) {
+    setHata(""); setDurum("gonderiliyor");
     try {
-      const y = await sssSor(handle, soru.trim(), ad.trim());
-      if (y.bulundu) { setCevaplar(y.cevaplar.map(c => c.cevap)); setDurum("cevaplandi"); }
-      else { setSoru(""); setDurum("iletildi"); }
-    } catch (x) { setHata((x as Error).message); setDurum("bos"); }
+      const y = await sssSor(handle, metin, ad.trim());
+      if (y.bulundu) {
+        setSoru(metin); setCevaplar(y.cevaplar.map(c => c.cevap)); setOneriler(y.oneriler ?? []);
+        setEkSoru(y.tur === "soru"); setEk(""); setDurum("cevaplandi");
+      } else { setSoru(""); setDurum("iletildi"); }
+    } catch (x) { setHata((x as Error).message); setDurum(soru ? "cevaplandi" : "bos"); }
   }
+  function gonder(e: React.FormEvent) { e.preventDefault(); sor(soru.trim()); }
   async function magazayaSor() {
     setHata(""); setDurum("gonderiliyor");
     try { await soruSor(handle, soru.trim(), ad.trim()); setSoru(""); setDurum("iletildi"); }
     catch (x) { setHata((x as Error).message); setDurum("cevaplandi"); }
   }
-  const yeniSoru = () => { setSoru(""); setCevaplar([]); setDurum("bos"); };
+  const yeniSoru = () => { setSoru(""); setCevaplar([]); setOneriler([]); setEkSoru(false); setDurum("bos"); };
 
   return <section className="sorular" aria-labelledby="sorular-baslik">
     <h2 id="sorular-baslik">Soru ve cevaplar</h2>
@@ -42,6 +52,11 @@ export function UrunSorulari({ handle }: { handle: string }) {
       : durum === "cevaplandi" ? <div role="status" className="sss-sonuc">
         <p className="soru"><strong>Sorun:</strong> {soru}</p>
         {cevaplar.map((c, i) => <p key={i} className="cevap"><strong>Otomatik yanıt:</strong> {c}</p>)}
+        {oneriler.length > 0 && <ul className="sss-oneriler">{oneriler.map(o => <OneriKarti key={o.handle} oneri={o} />)}</ul>}
+        {ekSoru && <form className="sss-ek" onSubmit={e => { e.preventDefault(); if (ek.trim()) sor(soru + " " + ek.trim()); }}>
+          <label>Cevabın<input value={ek} maxLength={100} onChange={e => setEk(e.target.value)} autoFocus /></label>
+          <button className="outline" disabled={!ek.trim()}>Gönder</button>
+        </form>}
         {hata && <p className="warning" role="alert">{hata}</p>}
         <div className="sss-dugmeler">
           <button className="outline" onClick={magazayaSor}>Cevap yetmedi, mağazaya sor</button>
@@ -57,4 +72,20 @@ export function UrunSorulari({ handle }: { handle: string }) {
           {durum === "gonderiliyor" ? "Gönderiliyor…" : "Soruyu gönder"}</button>
       </form>}
   </section>;
+}
+
+// Öneri kartı: fotoğraf vitrinin kataloğundan, fiyat ve gerekçe sunucunun güncel verisinden.
+function OneriKarti({ oneri }: { oneri: Oneri }) {
+  const { products } = useShop();
+  const urun = products.find(p => p.handle === oneri.handle);
+  return <li>
+    <Link href={oneri.link} className="sss-oneri">
+      {urun && <Photo product={urun} small />}
+      <span>
+        <strong>{oneri.ad}</strong>
+        <small>{[oneri.renk, oneri.fiyat != null ? money(Math.round(oneri.fiyat * 100)) : null].filter(Boolean).join(" · ")}</small>
+        <small>{oneri.gerekce}</small>
+      </span>
+    </Link>
+  </li>;
 }

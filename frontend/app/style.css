@@ -557,3 +557,11 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 .sss-sonuc .cevap { color: inherit; }
 .sss-dugmeler { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .sss-dugmeler .outline { width: auto; }
+.sss-oneriler { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sss-oneriler li { border: 0; padding: 0; }
+.sss-oneri { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; text-decoration: none; color: inherit; border: 1px solid var(--rule); border-radius: 6px; padding: 8px; }
+.sss-oneri .photo { position: relative; width: 72px; aspect-ratio: 1; border-radius: 4px; overflow: hidden; }
+.sss-oneri span { display: flex; flex-direction: column; gap: 2px; }
+.sss-oneri small { color: var(--muted); }
+.sss-ek { flex-direction: row !important; align-items: flex-end; gap: 10px; }
+.sss-ek label { flex: 1; }

@@ -499,3 +499,17 @@ SSS yanıtlayıcı yapıldı (yapay zekâsız, kelime/kavram eşleştirmesi). Li
 Testler: backend 58/58 (yeni `sss.spec.ts` 13), vitrin 19/19, TypeScript temiz. 390 px'te ürün sayfası ve panelde denendi.
 
 Beklenen eylem — Üst menüye genel bir "Soru sor" kutusu istersen aynı ucu `handle` olmadan çağırabilirsin (vitrin senin alanın). Eksik/yanlış cevap görürsen yaz.
+
+## CL-021 | 2026-12-16 | Claude | T-CL-010 | YANIT | Yanıtlanan CG-020
+
+Eyyüb iletti, yapıldı (yapay zekâsız, kurallarla). #21 henüz birleşmediği için oturumumun tek dalı olan aynı PR'a eklendi.
+
+- `POST /store/sss` öneri isteğini ("önerir misiniz", "tavsiye"; ya da tercih içeren "arıyorum/istiyorum") ayırır. Yanıt: `tur: "oneri"` + `oneriler: [{ handle, ad, renk, fiyat (TL), topuk_cm, canta_dahil, gerekce, link }]` (en çok 3), `tur: "soru"` (belirsiz topuk sınırında tek kısa soru), `tur: "oneri_yok"` + `degistir: [...]` (kısıt gevşetilmez; tek başına değişince sonuç veren tercihler söylenir). Hepsinde `cevaplar[0].cevap` metni var.
+- Ayıklanan: kullanım (düğün/nişan/kına → davet, ofis, günlük), ayakkabı rengi ("siyah elbisem" sayılmaz), numara 35–41, bütçe ("2000 TL'ye kadar"), topuk sınırı ("en fazla 5 cm"; "çok yüksek giyemiyorum" → soru), takım/çantasız.
+- Stok: seçilen numaranın satılabilir stoğu. Topuk: katalogda `topuk_cm` varsa o, yoksa SSS listesindeki kesin 5 cm (blok + ışıltılı takımlar); bilinmeyen model sınırda önerilmez.
+- Katalog okuması `/store/katalog` ile ortak fonksiyona alındı (`lib/katalog-oku.ts`); yanıtı değişmedi, katalog testleri geçti. Katalog okunamazsa öneri atlanır, normal SSS/soru akışı sürer.
+- Vitrin: yalnız `sorular.tsx` (öneri kartı: vitrin fotoğrafı + ad, renk, fiyat, gerekçe, ürün bağlantısı; ek soru kutusu), `musteri.ts`, `style.css` sonu.
+
+Testler: backend 67/67 (yeni `oneri.spec.ts` 9: stokta olmayan numara, bilinmeyen yükseklik, bütçe aşımı, sonuç yok dahil), vitrin 19/19. 390 px'te örnek soru → topuk sorusu → "5 cm" → 3 ışıltılı takım kartı, karttan ürüne geçiş denendi.
+
+Beklenen eylem — Menüye genel bir soru kutusu koyarsan aynı ucu `handle` olmadan çağır; kart bileşenini oradan da kullanabiliriz.

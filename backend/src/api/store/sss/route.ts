@@ -1,12 +1,18 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError, ProductStatus, getVariantAvailability } from "@medusajs/framework/utils"
 import { URUN_SORU } from "../../../modules/urun-soru"
+import { katalogUrunleri } from "../../../lib/katalog-oku"
+import { oner, oneriIstegiMi } from "../../../lib/oneri"
 import { SSS, SssKaydi, enIyiEslesme, kavramlar, metin, olcuTahminiGerekir } from "../../../lib/sss"
 
 // POST /store/sss { soru, handle?, ad? }
 // Basit SSS yanıtlayıcı. Ürün sayfasından sorulursa yalnız o ürüne ait ve genel bilgiyle cevap verir.
 //   Bulursa : { bulundu: true, cevaplar: [{ konu, cevap }] }  (soru panele düşmez; müşteri isterse /store/sorular ile sorar)
 //   Bulamazsa: { bulundu: false, iletildi: true }             (soru mağazanın paneline "bekliyor" olarak düşer)
+// Ürün önerisi istenirse ("38 numara davet için takım önerir misiniz?") güncel katalog ve stoktan:
+//   { bulundu: true, tur: "oneri", oneriler: [{ handle, ad, renk, fiyat, topuk_cm, canta_dahil, gerekce, link }], cevaplar }
+//   { bulundu: true, tur: "soru", cevaplar }       (topuk sınırı gibi belirsiz bir tercih için tek kısa soru)
+//   { bulundu: true, tur: "oneri_yok", degistir, cevaplar } (kısıt gevşetilmez; hangi tercihin değişebileceği söylenir)
 export async function POST(req: MedusaRequest<{ soru?: string; handle?: string; ad?: string }>, res: MedusaResponse) {
   const soru = String(req.body?.soru ?? "").replace(/\s+/g, " ").trim()
   if (soru.length < 5 || soru.length > 500) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Soru 5-500 karakter olmalı")
@@ -24,6 +30,24 @@ export async function POST(req: MedusaRequest<{ soru?: string; handle?: string; 
     urun = p
   }
 
+  let tercihsizOneri: any = null
+  if (oneriIstegiMi(soru)) {
+    const kanal = (req as any).publishable_key_context?.sales_channel_ids?.[0]
+    try {
+      const { urunler } = await katalogUrunleri(query, kanal)
+      const o = oner(soru, urunler)
+      const yanit = {
+        bulundu: true, tur: o.tur, cevaplar: [{ konu: "oneri", cevap: o.metin }],
+        ...(o.tur === "oneri" ? { oneriler: o.oneriler } : {}), ...(o.tur === "oneri_yok" ? { degistir: o.degistir } : {}),
+      }
+      // Hiç tercih yoksa ("ayağım geniş, hangi modeli önerirsiniz?") önce SSS listesine bakılır.
+      if (o.tur === "soru" && o.tercihsiz) tercihsizOneri = yanit
+      else return res.json(yanit)
+    } catch {
+      // Katalog okunamazsa öneri yapılmaz; soru normal akışla devam eder.
+    }
+  }
+
   // Mağazanın panelde onayladığı cevaplar: ürün sorusu yalnız kendi ürününde, genel soru her yerde kullanılır.
   const ogrenilen: SssKaydi[] = (await servis.listSorus(
     { urun_handle: urun ? ["genel", urun.handle] : ["genel"], durum: "cevaplandi", sss: true }, { take: 500 }))
@@ -39,6 +63,7 @@ export async function POST(req: MedusaRequest<{ soru?: string; handle?: string; 
     })))
     return res.json({ bulundu: true, cevaplar })
   }
+  if (tercihsizOneri) return res.json(tercihsizOneri)
 
   // Bulunamadı: soru panele düşer (aynı metin aynı üründe ikinci kez kayıt açmaz).
   const urunHandle = urun?.handle ?? "genel"
