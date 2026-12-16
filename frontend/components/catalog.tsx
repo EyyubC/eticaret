@@ -111,8 +111,9 @@ function Showcase() {
   const available = products.filter(p => p.photos.length && p.variants.some(v => v.stock > 0));
   const picks = Array.from(new Map(available.map(p => [p.category, p])).values());
   const slides = [...picks, ...available.filter(p => !picks.includes(p))].slice(0, 5);
+  const current = index % (slides.length || 1);
+  const controls = useTabIndicator<HTMLDivElement>(slides.length > 1 ? String(current) : null);
   if (!slides.length) return null;
-  const current = index % slides.length;
   const product = slides[current];
   return <section className="showcase" aria-label="Öne çıkan modeller">
     <Link href={"/urun/" + product.handle}>
@@ -123,9 +124,8 @@ function Showcase() {
         <span>Modeli incele →</span>
       </div>
       <Photo product={product} />
-      {product.photos.length > 1 && <Photo product={product} index={1} />}
     </Link>
-    {slides.length > 1 && <div className="slide-controls">
+    {slides.length > 1 && <div ref={controls} className="slide-controls" role="group" aria-label="Model seç">
       {slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}
         aria-pressed={current === i} onClick={() => select(i)}>{String(i + 1).padStart(2, "0")}</button>)}
     </div>}
