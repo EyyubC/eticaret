@@ -38,7 +38,7 @@ export async function POST(req: MedusaRequest<{ soru?: string; handle?: string; 
       const o = oner(soru, urunler)
       const yanit = {
         bulundu: true, tur: o.tur, cevaplar: [{ konu: "oneri", cevap: o.metin }],
-        ...(o.tur === "oneri" ? { oneriler: o.oneriler } : {}), ...(o.tur === "oneri_yok" ? { degistir: o.degistir } : {}),
+        ...(o.tur === "oneri" ? { oneriler: o.oneriler, numara: o.tercih.numara ?? null } : {}), ...(o.tur === "oneri_yok" ? { degistir: o.degistir } : {}),
       }
       // Hiç tercih yoksa ("ayağım geniş, hangi modeli önerirsiniz?") önce SSS listesine bakılır.
       if (o.tur === "soru" && o.tercihsiz) tercihsizOneri = yanit

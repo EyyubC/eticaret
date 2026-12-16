@@ -7,7 +7,7 @@ import { sssSor, type Oneri } from "../lib/musteri";
 import { useShop } from "./context";
 import { OneriKarti } from "./sorular";
 
-type Message = { customer?: boolean; text: string; cards?: Oneri[] };
+type Message = { customer?: boolean; text: string; size?: number; cards?: Oneri[] };
 
 export function Chat({ visible }: { visible: boolean }) {
   const path = usePathname();
@@ -45,6 +45,7 @@ export function Chat({ visible }: { visible: boolean }) {
         : reply.iletildi ? "Otomatik yanıt bulamadım. Sorunu mağazaya ilettim." : "Yanıt bulunamadı.";
       setMessages(old => [...old, {
         text: answer + (follow && query.length > 490 ? " Tercihlerini daha kısa bir soruda birleştirebilir misin?" : ""),
+        size: reply.bulundu && reply.numara ? Number(reply.numara) : undefined,
         cards: reply.bulundu ? reply.oneriler : undefined,
       }]);
     } catch {
@@ -67,7 +68,7 @@ export function Chat({ visible }: { visible: boolean }) {
           <strong>{message.customer ? "Sen" : "Asistan"}</strong>{message.text}
         </p>
         {!!message.cards?.length && <ul className="sss-oneriler">
-          {message.cards.map(card => <OneriKarti key={card.handle} oneri={card} onVisit={() => open(null)} />)}
+          {message.cards.map(card => <OneriKarti key={card.handle} oneri={card} numara={message.size ?? null} onVisit={() => open(null)} />)}
         </ul>}
       </div>)}
       {busy && <p role="status">Yanıt hazırlanıyor…</p>}
