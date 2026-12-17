@@ -194,3 +194,8 @@ Eyyüb'ün talebiyle panelden yeni ürün ekleme (çoklu fotoğraf + sıralama, 
 
 Kapsam: `backend/` (yeni `lib/urun-ekle.ts`, `api/admin/panel/urunler`, `api/admin/panel/fotograflar`, `panel-urun.ts`, `katalog-oku.ts`, `panel.ts`, `kampanya.ts` küçük ekler), panel (`frontend/components/panel/*`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`).
 
+## T-CG-023 | ChatGPT | İncelemede | 2026-12-17
+
+Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo bileşeni, fotoğraf stilleri ve gerekirse stüdyo fonu yardımcı kodu ve testleri. Bitiş ölçütü katalog ve galeri görünümlerinde fon tutarlılığı ve ürün renklerinin kontrolü.
+
+[PR #37](https://github.com/EyyubC/eticaret/pull/37) · 31 model / 130 vitrin kopyası, orijinaller korunuyor. 40/40 test, üretim derlemesi, 130 boyut ve bileşen yolu kontrolü geçti. İlk başlatmada npm run dev veya npm run build ile kopyalar hazırlanır.
