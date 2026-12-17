@@ -19,7 +19,9 @@ export async function kuruluMu() {
   return (await istek<{ kurulu: boolean }>("/store/panel-kurulum")).kurulu;
 }
 export async function ilkKurulum(eposta: string, sifre: string) {
-  await istek("/store/panel-kurulum", { eposta, sifre });
+  // Yayındaki sunucu ilk kurulumda /panel?kod=... bağlantısındaki kodu ister.
+  const kod = new URLSearchParams(window.location.search).get("kod") ?? undefined;
+  await istek("/store/panel-kurulum", { eposta, sifre, kod });
   await giris(eposta, sifre);
 }
 
