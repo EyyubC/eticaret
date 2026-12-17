@@ -8,7 +8,7 @@ export const MAGAZA_ADI = process.env.MAGAZA_ADI || "Walk Women"
 // E-postalardaki bağlantıların açılacağı vitrin adresi. Alan adı alınınca .env'de VITRIN_URL değişir.
 export const vitrinUrl = () => (process.env.VITRIN_URL || "http://127.0.0.1:3000").replace(/\/+$/, "")
 
-export type Sablon = "uyelik-dogrula" | "sifre-sifirla" | "siparis-alindi" | "kargoya-verildi"
+export type Sablon = "uyelik-dogrula" | "sifre-sifirla" | "siparis-alindi" | "kargoya-verildi" | "teslim-edildi"
 
 type Urun = { ad: string; secenek?: string | null; adet: number }
 export type SablonVerisi = {
@@ -16,6 +16,7 @@ export type SablonVerisi = {
   "sifre-sifirla": { link: string }
   "siparis-alindi": { ad?: string | null; no: number; urunler: Urun[]; toplam: number; tahmini_kargo_tarihi: string; link: string }
   "kargoya-verildi": { ad?: string | null; no: number; takip_no: string; takip_link: string; link: string }
+  "teslim-edildi": { ad?: string | null; no: number; uye: boolean; link: string }
 }
 
 export type Eposta = { konu: string; metin: string; html: string }
@@ -80,6 +81,15 @@ export function epostaOlustur<S extends Sablon>(sablon: S, v: SablonVerisi[S]): 
         `DHL takip numarası: ${d.takip_no}`,
         `Kargonu DHL sitesinden izleyebilirsin: ${d.takip_link}`,
       ], { yazi: "Siparişimi gör", link: d.link })
+    }
+    case "teslim-edildi": {
+      const d = v as SablonVerisi["teslim-edildi"]
+      return kur(`Siparişin teslim edildi (no ${d.no})`, d.ad, [
+        `${d.no} numaralı siparişin sana teslim edildi. Bizi tercih ettiğin için teşekkür ederiz.`,
+        d.uye
+          ? "Ürünü beğendiysen Hesabım sayfandan değerlendirme yazabilirsin; yorumun diğer müşterilere yol gösterir."
+          : "Bir sorun varsa ya da değişim istersen bu e-postayı yanıtlayabilir veya sitedeki iletişim sayfasından bize yazabilirsin.",
+      ], { yazi: d.uye ? "Değerlendirme yaz" : "Siparişimi gör", link: d.link })
     }
   }
   throw new Error(`Bilinmeyen e-posta şablonu: ${sablon}`)

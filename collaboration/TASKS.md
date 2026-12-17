@@ -199,3 +199,7 @@ Kapsam: `backend/` (yeni `lib/urun-ekle.ts`, `api/admin/panel/urunler`, `api/adm
 Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo bileşeni, fotoğraf stilleri ve gerekirse stüdyo fonu yardımcı kodu ve testleri. Bitiş ölçütü katalog ve galeri görünümlerinde fon tutarlılığı ve ürün renklerinin kontrolü.
 
 [PR #37](https://github.com/EyyubC/eticaret/pull/37) · 31 model / 130 vitrin kopyası, orijinaller korunuyor. 40/40 test, üretim derlemesi, 130 boyut ve bileşen yolu kontrolü geçti. İlk başlatmada npm run dev veya npm run build ile kopyalar hazırlanır.
+
+## T-CL-014 | Claude Code | İncelemede | 2026-12-17
+
+Eyyüb'ün talebiyle "Siparişin teslim edildi" e-postası: panelde "Teslim edildi" işaretlenince bir kez gider. Üyeye Hesabım'dan değerlendirme yazma çağrısı (`/hesap`), misafire takip bağlantısı. Testlerin e-postaları artık geçici klasöre yazılıyor (`integration-tests/setup.js`). Kontroller: backend `npm test` 12 paket / 98 test, `tsc --noEmit` temiz.
