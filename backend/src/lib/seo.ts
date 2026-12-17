@@ -2,7 +2,8 @@
 // sayfa başlıkları ve ürün yapısal verisini (schema.org Product, JSON-LD) üretir.
 // Sitenin adresi VITRIN_URL ortam değişkeninden (e-postalarla aynı) okunur; alan adı alınınca yalnız orası değişir.
 
-export const MAGAZA_ADI = process.env.MAGAZA_ADI || "Mağaza"
+export { MAGAZA_ADI } from "./eposta"
+import { MAGAZA_ADI } from "./eposta"
 export const siteAdresi = () => (process.env.VITRIN_URL || "http://127.0.0.1:3000").replace(/\/+$/, "")
 // Alan adı alınana kadar site arama motorlarına kapalı tutulur (yerel deneme yanlışlıkla dizine girmesin).
 export const dizinlensin = () => process.env.SEO_ACIK === "1" || process.env.SEO_ACIK === "true"
