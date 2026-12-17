@@ -46,6 +46,7 @@ export function priceOf(p: Product, v?: Variant | null): { price: number; compar
 export type Filters = {
   size: number | null;
   category: Category | "";
+  material?: string;
   occasion: Occasion | "";
   color: string;
   shape: string;
@@ -56,7 +57,7 @@ export type Filters = {
 };
 
 export const all: Filters = {
-  size: null, heelCm: null, category: "", occasion: "", color: "", shape: "",
+  size: null, heelCm: null, category: "", material: "", occasion: "", color: "", shape: "",
   search: "", sort: "featured", favoritesOnly: false,
 };
 
@@ -68,18 +69,24 @@ export const money = (amount: number) =>
 const normalize = (value: string) => value.toLocaleLowerCase("tr-TR")
   .replaceAll("ı", "i").normalize("NFD").replace(/\p{M}/gu, "");
 
+export function materialGroup(p: Pick<Product, "handle" | "material">) {
+  if (p.handle === "blok-siyah") return "Cilt";
+  return p.material?.trim() || "";
+}
+
 export function filterProducts(products: Product[], query: Filters, favorites: string[]) {
   const terms = normalize(query.search.trim()).split(/\s+/);
   const result = products.filter(p => {
     if (query.category && p.category !== query.category) return false;
     if (query.occasion && !p.occasions.includes(query.occasion)) return false;
     if (query.color && query.color !== p.color) return false;
+    if (query.material && materialGroup(p) !== query.material) return false;
     if (query.shape && p.shape !== query.shape) return false;
     if (query.heelCm != null && p.heelCm !== query.heelCm) return false;
     if (query.favoritesOnly && !favorites.includes(p.handle)) return false;
     const available = p.variants.filter(v => v.stock > 0 && (!query.size || query.size === v.size));
     if (!available.length) return false;
-    const text = normalize([p.name, p.color, p.category, p.shape, p.description, p.material, p.heelCm == null ? "" : cm(p.heelCm), ...p.occasions,
+    const text = normalize([p.name, p.color, p.category, p.shape, p.description, p.material, materialGroup(p), p.heelCm == null ? "" : cm(p.heelCm), ...p.occasions,
       ...available.map(v => v.size)].join(" "));
     return terms.every(word => text.includes(word));
   });

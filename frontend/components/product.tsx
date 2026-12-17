@@ -5,7 +5,7 @@ import Link from "next/link";
 import { UrunSorulari } from "./sorular";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
-import { cm, money, priceOf, type Product } from "../lib/shop";
+import { cm, materialGroup, money, priceOf, type Product } from "../lib/shop";
 import { useShop } from "./context";
 import { sizeRows, heelLabel } from "../lib/measurements";
 import styles from "./measurements.module.css";
@@ -42,7 +42,7 @@ export function ProductCard({ product: p }: Props) {
         <h3>{p.name}</h3>
         <Price product={p} />
         {campaignSizes(p) && <p className="card-campaign-sizes">İndirim {campaignSizes(p)}</p>}
-        <p>{p.color} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
+        <p>{p.color}{materialGroup(p) && " · " + materialGroup(p)} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
       </div>
     </Link>
     {p.category === "Çantalı takımlar" && <span className="set-tag">Ayakkabı + Çanta</span>}
