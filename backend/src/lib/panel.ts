@@ -57,7 +57,7 @@ export function siparisOzeti(o: any, simdi = new Date()) {
     toplam: Number(o.total),
     urunler: (o.items ?? []).map((i: any) => ({
       ad: i.product_title ?? i.title, secenek: i.variant_title, sku: i.variant_sku, adet: Number(i.quantity),
-      birim_fiyat: Number(i.unit_price), handle: i.product_handle ?? null,
+      birim_fiyat: Number(i.unit_price), handle: i.product_handle ?? null, gorsel: i.thumbnail ?? null,
     })),
     takip_no: panel.takip_no ?? null,
     son_kargo_tarihi: sonKargo.toISOString(),

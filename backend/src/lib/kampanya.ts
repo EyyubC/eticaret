@@ -43,12 +43,12 @@ export function kampanyaFiyati(normal: number, turu: "yuzde" | "tl", deger: numb
 
 export const oran = (normal: number, fiyat: number) => normal > 0 ? Math.round((1 - fiyat / normal) * 100) : 0
 
-type UrunBilgi = { id: string; ad: string; handle: string; normal: number | null; yayinda: boolean; varyantlar: { id: string; numara: string }[] }
+type UrunBilgi = { id: string; ad: string; handle: string; gorsel: string | null; normal: number | null; yayinda: boolean; varyantlar: { id: string; numara: string }[] }
 
 async function urunBilgileri(container: any): Promise<Map<string, UrunBilgi>> {
   const urunler = await urunleriGetir(container)
   return new Map(urunler.map((u: any) => [u.id, {
-    id: u.id, ad: u.ad, handle: u.handle, normal: u.fiyat, yayinda: u.yayinda,
+    id: u.id, ad: u.ad, handle: u.handle, gorsel: u.gorsel ?? null, normal: u.fiyat, yayinda: u.yayinda,
     varyantlar: u.numaralar.map((n: any) => ({ id: n.variant_id, numara: String(n.numara) })),
   }]))
 }
@@ -277,7 +277,7 @@ export async function formUrunleri(container: any, haric?: string) {
   const urunler = await urunBilgileri(container)
   const enDusuk = await sonOtuzGunEnDusuk(container, urunler, haric)
   return [...urunler.values()].map((u) => ({
-    product_id: u.id, ad: u.ad, handle: u.handle, yayinda: u.yayinda, normal: u.normal, en_dusuk_30: enDusuk.get(u.id) ?? u.normal,
+    product_id: u.id, ad: u.ad, handle: u.handle, gorsel: u.gorsel, yayinda: u.yayinda, normal: u.normal, en_dusuk_30: enDusuk.get(u.id) ?? u.normal,
     numaralar: u.varyantlar.map((v) => v.numara),
   }))
 }

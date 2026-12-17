@@ -50,7 +50,7 @@ export async function yonetim<T>(yol: string, govde?: unknown): Promise<T> {
 export type Asama = "yeni" | "hazirlaniyor" | "kargoda" | "teslim" | "iptal";
 export type SiparisOzeti = {
   id: string; no: number; asama: Asama; tarih: string; musteri: string; sehir: string | null; toplam: number;
-  urunler: { ad: string; secenek: string; sku: string; adet: number; birim_fiyat: number; handle: string | null }[];
+  urunler: { ad: string; secenek: string; sku: string; adet: number; birim_fiyat: number; handle: string | null; gorsel?: string | null }[];
   takip_no: string | null; son_kargo_tarihi: string; gecikiyor: boolean;
 };
 export type SiparisDetayi = SiparisOzeti & {
@@ -63,10 +63,40 @@ export type Ozet = {
   satis: { bugun: number; hafta: number; ay: number; bugun_adet: number };
   dikkat: { id: string; no: number; son_kargo_tarihi: string; musteri: string }[];
 };
+export type UrunDurumu = "satista" | "taslak" | "arsiv";
+export type Kategori = "klasik" | "stiletto" | "takim";
 export type PanelUrun = {
-  id: string; ad: string; handle: string; yayinda: boolean; fiyat: number | null;
+  id: string; ad: string; handle: string; yayinda: boolean; durum: UrunDurumu; fiyat: number | null;
   numaralar: { variant_id: string; numara: string; stok: number; acik: boolean }[];
+  baslik: string; renk: string | null; aciklama: string | null;
+  gorsel: string | null; gorseller: string[]; // panelden yüklenen fotoğraflar; boşsa vitrin klasöründekiler
+  kategori: Kategori | null; seckiler: string[]; topuk_tipi: string | null; topuk_cm: number | null;
+  kalip: string | null; malzeme: string | null; model: string | null;
 };
+export const URUN_DURUMU: Record<UrunDurumu, string> = { satista: "Satışta", taslak: "Yayında değil", arsiv: "Arşiv" };
+// Listede ve siparişte gösterilecek kapak fotoğrafı.
+export const kapak = (u: { gorsel?: string | null; handle: string }) => u.gorsel || `/urunler/${u.handle}/1.webp`;
+
+// Fotoğrafları telefonda küçültür (uzun kenar en çok 1600 px, WEBP) ve sunucuya yükler; sırayla adreslerini döner.
+export async function fotografYukle(dosyalar: File[]): Promise<string[]> {
+  const veriler = [];
+  for (const f of dosyalar) veriler.push({ veri: await kucult(f) });
+  return (await yonetim<{ gorseller: string[] }>("/fotograflar", { dosyalar: veriler })).gorseller;
+}
+
+async function kucult(dosya: File, enCok = 1600): Promise<string> {
+  let resim: ImageBitmap;
+  try { resim = await createImageBitmap(dosya); }
+  catch { throw new PanelHatasi(`"${dosya.name}" açılamadı. JPG, PNG veya WEBP fotoğraf seç.`, 400); }
+  const oran = Math.min(1, enCok / Math.max(resim.width, resim.height));
+  const tuval = document.createElement("canvas");
+  tuval.width = Math.round(resim.width * oran);
+  tuval.height = Math.round(resim.height * oran);
+  tuval.getContext("2d")!.drawImage(resim, 0, 0, tuval.width, tuval.height);
+  resim.close();
+  const webp = tuval.toDataURL("image/webp", 0.86);
+  return webp.startsWith("data:image/webp") ? webp : tuval.toDataURL("image/jpeg", 0.88); // WEBP yazamayan eski tarayıcılar
+}
 export type Soru = {
   id: string; urun_handle: string; urun_adi: string; ad: string | null; soru: string;
   cevap: string | null; durum: "bekliyor" | "cevaplandi" | "gizli"; created_at: string;
@@ -97,7 +127,7 @@ export type KampanyaDetayi = KampanyaOzeti & {
   urunler: { product_id: string; ad: string; handle: string; normal: number | null; elle_fiyat: number | null;
     kampanya_fiyati: number; oran: number; numaralar: string[] | null; en_dusuk_30: number; otuz_gun_uyarisi: boolean; diger_kampanyalar: string[] }[];
 };
-export type KampanyaFormUrunu = { product_id: string; ad: string; handle: string; yayinda: boolean; normal: number | null; en_dusuk_30: number | null; numaralar: string[] };
+export type KampanyaFormUrunu = { product_id: string; ad: string; handle: string; gorsel?: string | null; yayinda: boolean; normal: number | null; en_dusuk_30: number | null; numaralar: string[] };
 export const KAMPANYA_DURUMU: Record<KampanyaDurumu, string> = { yayinda: "Yayında", planlandi: "Planlandı", bitti: "Bitti" };
 
 // Giden e-postalar (üyelik ve sipariş e-postaları). html yalnız yerel denemede gelir.

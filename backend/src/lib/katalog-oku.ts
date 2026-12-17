@@ -18,7 +18,7 @@ export async function katalogUrunleri(query: any, salesChannelId: string, bolge?
   const { data: products } = await query.graph({
     entity: "product",
     fields: [
-      "id", "handle", "title", "description", "thumbnail", "metadata", "created_at",
+      "id", "handle", "title", "description", "thumbnail", "images.url", "images.rank", "metadata", "created_at",
       "categories.handle", "categories.name",
       "variants.id", "variants.sku", "variants.manage_inventory", "variants.allow_backorder",
       "variants.options.value", "variants.options.option.title",
@@ -61,6 +61,8 @@ export async function katalogUrunleri(query: any, salesChannelId: string, bolge?
     return {
       id: p.id, handle: p.handle, kart_handle: p.handle, ad: p.title, aciklama: p.description,
       gorsel: p.thumbnail ?? null, // null: fotoğraflar vitrinde (frontend/public/urunler/<handle>/)
+      // Panelden yüklenen fotoğraflar, sıralı (ilki kapak). Boşsa vitrin kendi klasöründeki fotoğrafları kullanır.
+      gorseller: [...(p.images ?? [])].sort((a: any, b: any) => (a.rank ?? 0) - (b.rank ?? 0)).map((i: any) => i.url) as string[],
       model: md.model ?? null, kategori: md.kategori ?? null, kategori_ad: md.kategori_ad ?? null,
       renk: renkler[0] ?? null, renkler,
       seckiler: (p.categories ?? []).map((c: any) => c.handle),
