@@ -52,7 +52,7 @@ function CartLine({ line, editable, problem }: { line: Line; editable?: boolean;
           <button aria-label="Artır" disabled={quantity >= stock}
             onClick={() => update(variantId, quantity + 1)}><Plus /></button>
         </div>}
-        <strong>{money(p.price * quantity)}</strong>
+        <strong>{money(line.price * quantity)}</strong>
       </div>
     </div>
   </article>;

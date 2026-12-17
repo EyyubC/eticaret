@@ -42,7 +42,7 @@ medusaIntegrationTestRunner({
       })
 
       it("tükenmiş numara ve stoktan fazla adet satır bazlı reddedilir", async () => {
-        const yok = await varyant(c, "BLK-KRM-35"), son = await varyant(c, "KLP-SYH-38")
+        const yok = await varyant(c, "BLK-KRM-36"), son = await varyant(c, "KLP-SYH-38")
         const cart = await sepetAc(api, o)
         expect((await hata(ekle(api, o, cart.id, yok.id)))?.data?.code).toBe("insufficient_inventory")
         expect((await hata(ekle(api, o, cart.id, son.id, 2)))?.data?.code).toBe("insufficient_inventory")
@@ -90,7 +90,7 @@ medusaIntegrationTestRunner({
       })
 
       it("tamamlanmış sepet uygun değildir", async () => {
-        const v = await varyant(c, "BLK-SYH-41")
+        const v = await varyant(c, "BLK-SYH-36")
         const cart = await sepetAc(api, o)
         await ekle(api, o, cart.id, v.id)
         expect((await tamamla(api, o, cart.id)).type).toBe("order")

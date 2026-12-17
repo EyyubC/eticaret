@@ -67,7 +67,7 @@ medusaIntegrationTestRunner({
       })
 
       it("ödenmemiş sepet tarayıcıdan tamamlanamaz (dönüş tek başına kanıt değil)", async () => {
-        const k = await kartSepeti("BLK-SYH-41")
+        const k = await kartSepeti("BLK-SYH-37")
         const r = await tamamla(k.cartId).catch((e: any) => e.response?.data)
         expect(r.type).not.toBe("order")
         expect(await siparisler(c, k.cartId)).toHaveLength(0)

@@ -8,6 +8,7 @@ import { slug } from "./katalog-oku"
 // - Normal fiyat = varyantın taban fiyatı (açılışta Trendyol fiyatı). Kampanya fiyatı Medusa'da "sale" türü
 //   fiyat listesidir; starts_at/ends_at ile Medusa kendisi açar ve kapatır, zamanlanmış iş gerekmez.
 // - Her ürün toplu indirimi alır; panelde "elle fiyat" girilen ürün o fiyatı alır.
+// - `numaralar` verilirse indirim yalnız o numaralara uygulanır (boş/yok = bütün numaralar).
 // - Aynı ürün aynı anda iki kampanyadaysa Medusa en düşük fiyatı uygular; panel uyarır.
 // - Üstü çizili fiyat son 30 günün en düşük fiyatı olmalı: panel normal fiyat geçmişine ve geçmiş
 //   kampanyalara bakıp uyarır (engellemez, çünkü Trendyol fiyatını sunucu bilemez).
@@ -15,7 +16,7 @@ import { slug } from "./katalog-oku"
 const GUN = 24 * 3600_000
 export const OTUZ_GUN = 30 * GUN
 
-export type KampanyaUrunGirdisi = { product_id: string; elle_fiyat?: number | null }
+export type KampanyaUrunGirdisi = { product_id: string; elle_fiyat?: number | null; numaralar?: string[] | null }
 export type KampanyaGirdisi = {
   ad?: string; adres?: string; aciklama?: string | null
   baslangic?: string; bitis?: string
@@ -42,13 +43,13 @@ export function kampanyaFiyati(normal: number, turu: "yuzde" | "tl", deger: numb
 
 export const oran = (normal: number, fiyat: number) => normal > 0 ? Math.round((1 - fiyat / normal) * 100) : 0
 
-type UrunBilgi = { id: string; ad: string; handle: string; normal: number | null; yayinda: boolean; varyantlar: string[] }
+type UrunBilgi = { id: string; ad: string; handle: string; normal: number | null; yayinda: boolean; varyantlar: { id: string; numara: string }[] }
 
 async function urunBilgileri(container: any): Promise<Map<string, UrunBilgi>> {
   const urunler = await urunleriGetir(container)
   return new Map(urunler.map((u: any) => [u.id, {
     id: u.id, ad: u.ad, handle: u.handle, normal: u.fiyat, yayinda: u.yayinda,
-    varyantlar: u.numaralar.map((n: any) => n.variant_id),
+    varyantlar: u.numaralar.map((n: any) => ({ id: n.variant_id, numara: String(n.numara) })),
   }]))
 }
 
@@ -83,7 +84,16 @@ function hazirla(g: KampanyaGirdisi, urunler: Map<string, UrunBilgi>, onceki?: a
     const fiyat = kampanyaFiyati(u!.normal!, indirim_turu, indirim_degeri, elle)
     if (fiyat < 1) hataVer(`${u!.ad} için indirim, fiyattan büyük`)
     if (fiyat >= u!.normal!) hataVer(`${u!.ad} için kampanya fiyatı normal fiyattan (${u!.normal} TL) düşük olmalı`)
-    return { product_id: u!.id, elle_fiyat: elle }
+    // Numaraya özel: seçili numaralar ürünün numaraları içinde olmalı; hepsi seçiliyse kısıt tutulmaz.
+    const tum = u!.varyantlar.map((v) => v.numara)
+    let numaralar: string[] | null = Array.isArray(x.numaralar) ? [...new Set(x.numaralar.map(String))] : null
+    if (numaralar) {
+      if (!numaralar.length) hataVer(`${u!.ad} için en az bir numara seç`)
+      const yok = numaralar.find((n) => !tum.includes(n))
+      if (yok) hataVer(`${u!.ad} ürününde ${yok} numara yok`)
+      numaralar = numaralar.length === tum.length ? null : numaralar.sort((a, b) => Number(a) - Number(b))
+    }
+    return { product_id: u!.id, elle_fiyat: elle, numaralar }
   })
   return {
     ad, adres, aciklama, baslangic, bitis, indirim_turu, indirim_degeri, urunler: secili,
@@ -102,7 +112,8 @@ async function fiyatListesiKur(container: any, k: any, urunler: Map<string, Urun
     if (!u || u.normal == null) return []
     const amount = kampanyaFiyati(u.normal, k.indirim_turu, Number(k.indirim_degeri), x.elle_fiyat)
     if (amount < 1 || amount >= u.normal) return []
-    return u.varyantlar.map((variant_id) => ({ variant_id, amount, currency_code: "try" }))
+    return u.varyantlar.filter((v) => !x.numaralar?.length || x.numaralar.includes(v.numara))
+      .map((v) => ({ variant_id: v.id, amount, currency_code: "try" }))
   })
   if (!prices.length) return null
   const { result: [pl] } = await createPriceListsWorkflow(container).run({ input: { price_lists_data: [{
@@ -218,6 +229,7 @@ function urunSatiri(u: UrunBilgi, k: any, x: KampanyaUrunGirdisi, enDusuk?: numb
   return {
     product_id: u.id, ad: u.ad, handle: u.handle, yayinda: u.yayinda,
     normal: u.normal, elle_fiyat: x.elle_fiyat ?? null, kampanya_fiyati: fiyat, oran: oran(u.normal ?? 0, fiyat),
+    numaralar: x.numaralar?.length ? x.numaralar : null,
     ...(enDusuk !== undefined ? { en_dusuk_30: enDusuk, otuz_gun_uyarisi: u.normal != null && u.normal > enDusuk } : {}),
   }
 }
@@ -266,6 +278,7 @@ export async function formUrunleri(container: any, haric?: string) {
   const enDusuk = await sonOtuzGunEnDusuk(container, urunler, haric)
   return [...urunler.values()].map((u) => ({
     product_id: u.id, ad: u.ad, handle: u.handle, yayinda: u.yayinda, normal: u.normal, en_dusuk_30: enDusuk.get(u.id) ?? u.normal,
+    numaralar: u.varyantlar.map((v) => v.numara),
   }))
 }
 

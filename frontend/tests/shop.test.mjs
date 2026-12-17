@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { products, store } from "../lib/catalog.ts";
 import {
-  all, checkoutItems, filterProducts, money, resolveCart, restore, setQuantity, sizes, totals,
+  all, checkoutItems, filterProducts, money, priceOf, resolveCart, restore, setQuantity, sizes, totals,
 } from "../lib/shop.ts";
 
 const search = (filters, favorites = []) => filterProducts(products, { ...all, ...filters }, favorites);
@@ -41,7 +41,7 @@ test("unique variants and stocked sizes across every selection", () => {
     assert.ok(eligible.length);
     assert.ok(eligible.every(p => p.occasions.includes("Ofis") && variant(p, size).stock > 0));
   }
-  assert.ok(!search({ size: 35 }).includes(cream));
+  assert.ok(!search({ size: 39 }).includes(cream));
 });
 
 test("Turkish search, availability, color, category and favorites combine", () => {
@@ -67,7 +67,7 @@ test("one line per variant, capped at inventory, with explicit removal", () => {
   assert.deepEqual(two, [item(first, 2), item(last)]);
   for (const n of [-1, 2, 0.5, NaN]) assert.equal(setQuantity(two, last, n), two);
   assert.deepEqual(setQuantity(two, last, 0), cart);
-  assert.deepEqual(setQuantity([], variant(cream, 35), 1), []);
+  assert.deepEqual(setQuantity([], variant(cream, 39), 1), []);
 });
 
 test("a set is a single item and shipping is charged once per basket", () => {
@@ -79,6 +79,17 @@ test("a set is a single item and shipping is charged once per basket", () => {
   assert.equal(totals([], store.shipping).total, 0);
   assert.equal(totals([], store.shipping).canCheckout, false);
   assert.equal(money(145055), "1.450,55 TL");
+});
+
+test("numaraya özel kampanya: sepet satırı numaranın fiyatını kullanır", () => {
+  const p = { ...cream, price: 85000, compareAt: 100000,
+    variants: cream.variants.map(v => v.size === 37 ? v : { ...v, price: 100000 }) };
+  const rows = resolveCart([p], [item(first), item(last, 2)]);
+  assert.deepEqual(rows.map(r => r.price), [100000, 85000]);
+  assert.equal(totals(rows, 0).subtotal, 100000 + 2 * 85000);
+  assert.deepEqual(priceOf(p, variant(p, 36)), { price: 100000, compareAt: undefined });
+  assert.deepEqual(priceOf(p, variant(p, 37)), { price: 85000, compareAt: 100000 });
+  assert.deepEqual(sizes, [36, 37, 38, 39, 40]);
 });
 
 test("buy now isolates a pair from the original basket", () => {

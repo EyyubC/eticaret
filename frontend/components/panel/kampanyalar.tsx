@@ -70,6 +70,23 @@ function KampanyaListesi({ ac, oturumBitti }: Ortak & { ac: (id?: string) => voi
   </section>;
 }
 
+// Numaraya özel indirim: varsayılan bütün numaralar; dokunulan numara indirimden çıkar ya da girer.
+function NumaraSecimi({ tum, secili, degis }: { tum: string[]; secili?: string[]; degis: (n: string[] | null) => void }) {
+  const aktif = secili ?? tum;
+  const tikla = (n: string) => {
+    const y = aktif.includes(n) ? aktif.filter(x => x !== n) : [...aktif, n].sort((a, b) => Number(a) - Number(b));
+    degis(y.length === tum.length ? null : y);
+  };
+  return <div className="pn-numara-sec">
+    <span className="pn-soluk">{secili ? `İndirim yalnız ${secili.length ? secili.join(", ") + " numarada" : "— numara seç"}` : "İndirim bütün numaralarda"}</span>
+    <div className="pn-numaralar" role="group" aria-label="İndirimli numaralar">
+      {tum.map(n => <button key={n} type="button" aria-pressed={aktif.includes(n)} onClick={() => tikla(n)}>{n}</button>)}
+      {secili && <button type="button" className="pn-yazi-dugme" onClick={() => degis(null)}>Hepsi</button>}
+    </div>
+    {secili?.length === 0 && <p className="pn-uyari">En az bir numara seç.</p>}
+  </div>;
+}
+
 // datetime-local alanı yerel saatle çalışır.
 const yerel = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
 const sayi = (s: string) => Number(s.replace(/\./g, "").replace(",", "."));
@@ -90,6 +107,8 @@ function KampanyaFormu({ id, geri, oturumBitti }: Ortak & { id?: string; geri: (
   const [deger, setDeger] = useState("15");
   const [secili, setSecili] = useState<Record<string, boolean>>({});
   const [elle, setElle] = useState<Record<string, string>>({});
+  // Numaraya özel: ürün için seçili numaralar; kayıt yoksa bütün numaralar.
+  const [numSec, setNumSec] = useState<Record<string, string[]>>({});
   const [serit, setSerit] = useState(true);
   const [geriSayim, setGeriSayim] = useState(true);
   const [rozet, setRozet] = useState(true);
@@ -104,6 +123,7 @@ function KampanyaFormu({ id, geri, oturumBitti }: Ortak & { id?: string; geri: (
       setTur(k.indirim_turu); setDeger(String(k.indirim_degeri)); setSerit(k.serit); setGeriSayim(k.geri_sayim); setRozet(k.rozet);
       setSecili(Object.fromEntries(k.urunler.map(x => [x.product_id, true])));
       setElle(Object.fromEntries(k.urunler.filter(x => x.elle_fiyat != null).map(x => [x.product_id, String(x.elle_fiyat)])));
+      setNumSec(Object.fromEntries(k.urunler.filter(x => x.numaralar?.length).map(x => [x.product_id, x.numaralar!])));
     };
     yukle().catch(e => { if (!oturumBitti(e)) setHata((e as Error).message); });
   }, [id, oturumBitti]);
@@ -125,11 +145,12 @@ function KampanyaFormu({ id, geri, oturumBitti }: Ortak & { id?: string; geri: (
   async function kaydet(e: React.FormEvent) {
     e.preventDefault(); setHata(""); setBilgi("");
     if (seciliSatirlar.some(s => !s.gecerli)) return setHata("Kırmızı işaretli ürünlerde kampanya fiyatı normal fiyattan düşük olmalı.");
+    if (seciliSatirlar.some(s => numSec[s.product_id]?.length === 0)) return setHata("İndirimli numara seçilmeyen ürün var.");
     setMesgul(true);
     const govde = {
       ad, aciklama: aciklama || null, baslangic: new Date(baslangic).toISOString(), bitis: new Date(bitis).toISOString(),
       indirim_turu: tur, indirim_degeri: d, serit, geri_sayim: geriSayim, rozet,
-      urunler: seciliSatirlar.map(s => ({ product_id: s.product_id, elle_fiyat: s.elleVar ? s.fiyat : null })),
+      urunler: seciliSatirlar.map(s => ({ product_id: s.product_id, elle_fiyat: s.elleVar ? s.fiyat : null, numaralar: numSec[s.product_id] ?? null })),
     };
     try {
       const k = (await yonetim<{ kampanya: KampanyaDetayi }>(id ? "/kampanyalar/" + id : "/kampanyalar", govde)).kampanya;
@@ -196,6 +217,9 @@ function KampanyaFormu({ id, geri, oturumBitti }: Ortak & { id?: string; geri: (
           }}>{s.elleVar ? "Toplu indirime dön" : "Bu ürüne ayrı fiyat"}</button>
           {s.elleVar && <label className="pn-elle-fiyat">Kampanya fiyatı<input inputMode="decimal" value={elle[s.product_id]} onChange={e => setElle({ ...elle, [s.product_id]: e.target.value })} /> TL</label>}
         </div>}
+        {s.on && <NumaraSecimi tum={s.numaralar} secili={numSec[s.product_id]} degis={(n) => {
+          const y = { ...numSec }; if (n) y[s.product_id] = n; else delete y[s.product_id]; setNumSec(y);
+        }} />}
         {s.on && !s.gecerli && <p className="pn-uyari">Kampanya fiyatı normal fiyattan ({tl(s.normal!)}) düşük olmalı.</p>}
         {s.on && s.otuzGun && <p className="pn-dikkat-yazi">Son 30 günde bu ürün {tl(s.en_dusuk_30!)} fiyatla satıldı. Üstü çizili fiyat bundan yüksek olamaz; normal fiyatı düşür ya da kampanyayı ertele.</p>}
         {s.on && (mevcut?.urunler.find(x => x.product_id === s.product_id)?.diger_kampanyalar.length ?? 0) > 0 &&

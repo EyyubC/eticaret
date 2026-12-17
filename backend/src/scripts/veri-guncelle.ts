@@ -4,6 +4,7 @@ import { Modules } from "@medusajs/framework/utils"
 import { updateInventoryLevelsWorkflow, updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
 import { KurulumSonucu } from "../lib/katalog-kur"
 import { VARSAYILAN_STOK } from "../lib/katalog-verisi"
+import { kaldirilanNumaralariSil } from "../lib/numara-temizle"
 import takimlar from "./takimlar"
 
 // Kurulu yerel mağazayı yeni sürüme getirir. Guncelle.cmd her güncellemede çalıştırır; tekrar çalışması zararsızdır.
@@ -14,6 +15,9 @@ export default async function veriGuncelle(args: ExecArgs) {
 
   // T-CG-008: stiletto takımları ekle, taş tokalı modeli yayından kaldır.
   await takimlar(args)
+
+  // 35 ve 41 numara mağazada yok (Eyyüb, 2026-12-17).
+  log.info(`Kaldırılan numara varyantı: ${await kaldirilanNumaralariSil(container)}`)
 
   // Stok (Eyyüb, 2026-12-15): her numara en az VARSAYILAN_STOK. Daha yüksek bir değer elle girildiyse korunur.
   const { location_id, region_id }: KurulumSonucu = JSON.parse(readFileSync(".yerel.json", "utf8"))

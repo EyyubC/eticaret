@@ -71,6 +71,32 @@ medusaIntegrationTestRunner({
       expect(yuksek?.data.message).toMatch(/normal fiyattan/)
     })
 
+    it("numaraya özel kampanya: yalnız seçilen numaralar indirimli", async () => {
+      const { data: { kampanya: k } } = await olustur({ urunler: [{ product_id: blok, numaralar: ["39", "38", "38"] }, { product_id: kalp }] })
+      expect(k.urunler.find((u: any) => u.product_id === blok)).toMatchObject({ numaralar: ["38", "39"], kampanya_fiyati: 850 })
+      expect(k.urunler.find((u: any) => u.product_id === kalp).numaralar).toBeNull()
+      const u = await kart("blok-siyah")
+      expect(u.fiyat).toMatchObject({ en_az: 850, indirimsiz: 1000 })
+      expect(u.kampanya).toMatchObject({ oran: 15, numaralar: ["38", "39"] })
+      const fiyat = (n: string) => u.varyantlar.find((v: any) => v.numara === n)
+      expect(fiyat("38")).toMatchObject({ fiyat: 850, indirimsiz_fiyat: 1000 })
+      expect(fiyat("36")).toMatchObject({ fiyat: 1000 })
+      expect((await kart("kalp-siyah")).kampanya.numaralar).toBeNull()
+
+      const cart = await sepetAc(api, o)
+      await ekle(api, o, cart.id, (await varyant(c, "BLK-SYH-38")).id)
+      const son = await ekle(api, o, cart.id, (await varyant(c, "BLK-SYH-40")).id)
+      expect(son.items.map((i: any) => Number(i.unit_price)).sort()).toEqual([1000, 850])
+
+      // Bütün numaralar seçiliyse kısıt tutulmaz; olmayan numara ve boş seçim reddedilir.
+      const hepsi = (await api.post(`/admin/panel/kampanyalar/${k.id}`, { urunler: [{ product_id: blok, numaralar: ["36", "37", "38", "39", "40"] }] }, y)).data.kampanya
+      expect(hepsi.urunler[0].numaralar).toBeNull()
+      expect((await hata(api.post(`/admin/panel/kampanyalar/${k.id}`, { urunler: [{ product_id: blok, numaralar: ["41"] }] }, y)))?.data.message).toMatch(/41 numara yok/)
+      expect((await hata(api.post(`/admin/panel/kampanyalar/${k.id}`, { urunler: [{ product_id: blok, numaralar: [] }] }, y)))?.data.message).toMatch(/en az bir numara/)
+      expect((await api.get("/admin/panel/kampanyalar/urunler", y)).data.urunler.find((x: any) => x.product_id === blok).numaralar)
+        .toEqual(["36", "37", "38", "39", "40"])
+    })
+
     it("TL indirim ve normal fiyat değişince kampanya fiyatı yeniden hesaplanır", async () => {
       await olustur({ indirim_turu: "tl", indirim_degeri: 150, urunler: [{ product_id: blok }] })
       expect((await kart("blok-siyah")).fiyat).toMatchObject({ en_az: 850, indirimsiz: 1000 })

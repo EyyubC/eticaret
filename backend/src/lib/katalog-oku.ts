@@ -87,6 +87,8 @@ export async function katalogUrunleri(query: any, salesChannelId: string, bolge?
     u.kampanya = k && u.fiyat.indirimsiz ? {
       ad: k.ad, adres: k.adres, bitis: new Date(k.bitis).toISOString(), rozet: k.rozet,
       oran: Math.round((1 - u.fiyat.en_az / u.fiyat.indirimsiz) * 100),
+      // Numaraya özel kampanyada indirimli numaralar; bütün numaralar indirimliyse null.
+      numaralar: indirimli.length < u.varyantlar.length ? [...new Set(indirimli.map((v: any) => v.numara))].sort(numaraSirala) : null,
     } : null
   }
 

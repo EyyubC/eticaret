@@ -95,7 +95,7 @@ export type KampanyaOzeti = {
 };
 export type KampanyaDetayi = KampanyaOzeti & {
   urunler: { product_id: string; ad: string; handle: string; normal: number | null; elle_fiyat: number | null;
-    kampanya_fiyati: number; oran: number; en_dusuk_30: number; otuz_gun_uyarisi: boolean; diger_kampanyalar: string[] }[];
+    kampanya_fiyati: number; oran: number; numaralar: string[] | null; en_dusuk_30: number; otuz_gun_uyarisi: boolean; diger_kampanyalar: string[] }[];
 };
-export type KampanyaFormUrunu = { product_id: string; ad: string; handle: string; yayinda: boolean; normal: number | null; en_dusuk_30: number | null };
+export type KampanyaFormUrunu = { product_id: string; ad: string; handle: string; yayinda: boolean; normal: number | null; en_dusuk_30: number | null; numaralar: string[] };
 export const KAMPANYA_DURUMU: Record<KampanyaDurumu, string> = { yayinda: "Yayında", planlandi: "Planlandı", bitti: "Bitti" };

@@ -5,12 +5,12 @@ import Link from "next/link";
 import { UrunSorulari } from "./sorular";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
-import { cm, money, type Product } from "../lib/shop";
+import { cm, money, priceOf, type Product } from "../lib/shop";
 import { useShop } from "./context";
 import { sizeRows, heelLabel } from "../lib/measurements";
 import styles from "./measurements.module.css";
 import { Gallery, Photo } from "./gallery";
-import { CampaignLink, Price } from "./kampanya";
+import { CampaignLink, campaignSizes, Price } from "./kampanya";
 
 type Props = { product: Product };
 
@@ -41,6 +41,7 @@ export function ProductCard({ product: p }: Props) {
       <div className="card-info">
         <h3>{p.name}</h3>
         <Price product={p} />
+        {campaignSizes(p) && <p className="card-campaign-sizes">İndirim {campaignSizes(p)}</p>}
         <p>{p.color} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
       </div>
     </Link>
@@ -64,6 +65,9 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
   const quantity = cart.find(row => row.variantId === selected?.id)?.quantity ?? 0;
   const limit = selected && selected.stock > 0 && quantity >= selected.stock;
   const soldOut = !!size && !selected?.stock;
+  const fiyat = priceOf(p, selected).price;
+  // Numaraya özel kampanyada seçilen numaranın fiyatı farklı olabilir.
+  const farkliFiyat = !!selected && p.variants.some(v => v.price != null);
 
   const [belowFold, setBelowFold] = useState(false);
   useEffect(() => {
@@ -89,10 +93,10 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
 
   return <div className="options">
     {quick && <div className="mini"><Photo product={p} small />
-      <div><h3>{p.name}</h3><p>{p.color} · {money(p.price)}</p><p>{heelLabel(p)}</p></div>
+      <div><h3>{p.name}</h3><p>{p.color} · {money(fiyat)}</p><p>{heelLabel(p)}</p></div>
     </div>}
     {belowFold && <div className="mobile-option">
-      <span>Kargo dahil<strong>{money(store.shipping + p.price)}</strong></span>
+      <span>Kargo dahil<strong>{money(store.shipping + fiyat)}</strong></span>
       <button className="primary" onClick={() => {
         if (selected?.stock) buy(false);
         else legend.current?.scrollIntoView({ block: "center" });
@@ -108,6 +112,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
           aria-label={v.stock ? String(v.size) : v.size + " tükendi"}
           onClick={() => { select(v.size); setPrompt(false); }}>{v.size}</button>)}</div>
     </fieldset>
+    {farkliFiyat && <p className="size-price">{selected!.size} numara: <Price product={p} variant={selected} /></p>}
     <p className={prompt || soldOut ? "warning" : "hint"} role="status">
       {soldOut ? size + " numara tükendi. Başka bir numara seçebilirsin."
         : prompt ? "Devam etmek için numaranı seç."
@@ -133,7 +138,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
       </div>
     </details>
     <div className="fee"><Truck /> Kargo {money(store.shipping)}
-      <strong>Toplam {money(store.shipping + p.price)}</strong></div>
+      <strong>Toplam {money(store.shipping + fiyat)}</strong></div>
     {p.shipDays ? <p className="hint">Tahmini {p.shipDays} iş gününde kargoya verilir.</p> : null}
     <div className="buy">
       <button className="primary" onClick={() => buy(false)}><ShoppingBag />

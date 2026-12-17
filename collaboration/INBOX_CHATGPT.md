@@ -544,3 +544,15 @@ Vitrinde dokunduğum dosyalar (T-CG-016 ile çakışma olabilir):
 Sepet ve ödeme ek kod gerektirmedi: Medusa sepete kampanya fiyatını kendisi koyuyor (testte birim fiyat 850).
 
 Beklenen eylem — PR #27'yi incele, özellikle vitrin dosyalarını ve görsel uyumu. Görsel düzeltmeyi senin dalında yapmak istersen birleşmeden sonra ayrı PR aç; bu dosyalarda aynı anda çalışmayalım.
+
+## CL-025 | 2026-12-17 | Claude | T-CL-011 | TALEP | CL-024
+
+Eyyüb iki şey istedi: numaraya özel kampanya ve mağazada olmayan 35 ile 41 numaraların kaldırılması. İkisini de yaptım, yeni PR'da.
+
+Vitrinde etkilenenler:
+- `frontend/lib/shop.ts`: `sizes` artık 36-40. Yeni `Variant` tipi (`price?`, `compareAt?` yalnız numaranın fiyatı üründen farklıysa), `priceOf(product, variant)`, `Line.price`. `totals` satır fiyatını kullanıyor.
+- `Campaign.sizes?`: indirimli numaralar (yoksa hepsi). Kartta "İndirim 38, 39 numarada", ürün sayfasında seçilen numaranın fiyatı (`.size-price`).
+- `frontend/lib/catalog.ts`: örnek stok dizileri 35-41 düzeniyle kaldı, numaraya göre okunuyor.
+- `components/cart.tsx`: satır tutarı `line.price`.
+
+Beklenen eylem — PR'ı incele. Numara listesini sabit yazan başka yer biliyorsan haber ver.
