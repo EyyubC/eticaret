@@ -5,6 +5,8 @@ import { createInventoryLevelsWorkflow, updateProductsWorkflow } from "@medusajs
 import { kartlariEkle, KurulumSonucu } from "../lib/katalog-kur"
 import { KARTLAR, sku, VARSAYILAN_STOK } from "../lib/katalog-verisi"
 
+import { STUDYO } from "../lib/studyo"
+
 // Mevcut yerel mağazada: npx medusa exec ./src/scripts/takimlar.ts
 export default async function takimlar({ container }: ExecArgs) {
   const { location_id, sales_channel_id }: KurulumSonucu = JSON.parse(readFileSync(".yerel.json", "utf8"))
@@ -12,21 +14,23 @@ export default async function takimlar({ container }: ExecArgs) {
   const product = container.resolve(Modules.PRODUCT)
   const inventory = container.resolve(Modules.INVENTORY)
   const eski = "tas-tokali-siyah"
-  const kartlar = KARTLAR.filter(k => k.model === "stiletto-takim")
-  const mevcut = await product.listProducts({ handle: [eski, ...kartlar.map(k => k.handle)] })
+  const kartlar = [...KARTLAR.filter(k => k.model === "stiletto-takim"), ...STUDYO]
+  const mevcut = await product.listProducts({ handle: [eski, ...kartlar.map(k => k.handle)] }, { take: kartlar.length + 1 })
   const eksik = kartlar.filter(k => !mevcut.some(p => p.handle === k.handle))
   if (eksik.length) {
-    const [davet] = await product.listProductCategories({ handle: ["davet"] })
+    const gereken = [...new Set(eksik.flatMap(k => k.seckiler))]
+    const kategoriler = await product.listProductCategories({ handle: gereken })
+    const kategoriId = Object.fromEntries(kategoriler.map(c => [c.handle, c.id]))
     const [profile] = await container.resolve(Modules.FULFILLMENT).listShippingProfiles({ type: "default" })
-    if (!davet || !profile) throw new Error("Davet seçkisi veya kargo profili eksik")
-    await kartlariEkle(container, eksik, { davet: davet.id }, profile.id, sales_channel_id)
+    if (!profile || gereken.some(ad => !kategoriId[ad])) throw new Error("Seçki veya kargo profili eksik")
+    await kartlariEkle(container, eksik, kategoriId, profile.id, sales_channel_id)
   }
 
   // Tekrar çalıştırıldığında mevcut stok ve fiyatları değiştirme.
   const skus = kartlar.flatMap(k => k.numaralar.map(n => sku(k, n)))
-  const items = await inventory.listInventoryItems({ sku: skus })
-  if (items.length !== skus.length) throw new Error("Takım stok kayıtlarını kontrol edin")
-  const levels = await inventory.listInventoryLevels({ location_id, inventory_item_id: items.map(i => i.id) })
+  const items = await inventory.listInventoryItems({ sku: skus }, { take: skus.length })
+  if (items.length !== skus.length) throw new Error("Katalog stok kayıtlarını kontrol edin")
+  const levels = await inventory.listInventoryLevels({ location_id, inventory_item_id: items.map(i => i.id) }, { take: items.length })
   const yeni = items.filter(i => !levels.some(l => l.inventory_item_id === i.id))
   if (yeni.length) {
     await createInventoryLevelsWorkflow(container).run({ input: {

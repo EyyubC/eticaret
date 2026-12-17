@@ -8,8 +8,38 @@ const setViews = [
   "ön ve arka görünüm", "dış profil", "iç profil", "zincirli çanta detayı",
 ];
 
+export const studioViews: Record<string, number> = {
+  "galvaniz-altin": 3,
+  "galvaniz-gumus": 3,
+  "yan-acik-siyah": 5,
+  "yan-acik-ten": 4,
+  "yan-acik-suet-siyah": 5,
+  "ince-bant-suet-siyah": 4,
+  "ince-bant-ten": 5,
+  "ince-bant-siyah": 5,
+  "file-fiyonk-takim": 4,
+  "tasli-cilt-siyah": 2,
+  "tasli-suet-siyah": 1,
+  "capraz-tas-siyah": 5,
+  "capraz-tas-ten": 5,
+  "simli-sivri-ten": 4,
+  "simli-sivri-gumus": 4,
+  "simli-sivri-gumus-takim": 4,
+  "kose-suet-siyah": 4,
+  "kose-rugan-bordo": 4,
+  "kose-rugan-kahve": 4,
+  "kose-rugan-siyah": 4,
+  "kose-rugan-ten": 4,
+};
+
 // Fotoğraflar orijinaldir ve vitrinde durur: public/urunler/<handle>/1.webp, 2.webp ...
 export function photosFor(handle: string, family: string, name: string, color: string) {
+  if (Object.hasOwn(studioViews, handle)) {
+    return Array.from({ length: studioViews[handle] }, (_, i) => ({
+      src: "/urunler/" + handle + "/" + (i + 1) + ".webp",
+      fit: "contain" as const, alt: [color, name, "Görünüm " + (i + 1)].join(" · "),
+    }));
+  }
   const views = family === "takim" ? setViews
     : family === "stiletto-takim" ? [setViews[0], setViews[1], setViews[6]] : pairViews;
   return views.map((view, i) => ({
@@ -39,14 +69,14 @@ const envelope = { description: "Sivri burunlu, ince topuklu ayakkabıyı zarf k
 
 const details: Record<string, Details> = {
   "blok-siyah": { ...classic, material: "Yumuşak suni deri", lengths: { 36: 23.5, 40: 26.5 } },
-  "blok-krem": classic,
-  "gumus-takim": { ...glitter, bagNote: "Çantanın uzunluğu 24,5 cm, yüksekliği 13,5 cm, genişliği 5 cm’dir." },
-  "sampanya-takim": glitter,
-  "antrasit-takim": glitter,
+  "blok-krem": { ...classic, material: "Cilt" },
+  "gumus-takim": { ...glitter, material: "Simli", bagNote: "Çantanın uzunluğu 24,5 cm, yüksekliği 13,5 cm, genişliği 5 cm’dir." },
+  "sampanya-takim": { ...glitter, material: "Simli" },
+  "antrasit-takim": { ...glitter, material: "Simli" },
   "kalp-krem": heart,
   "kalp-siyah": heart,
-  "krem-stiletto-takim": envelope,
-  "siyah-stiletto-takim": envelope,
+  "krem-stiletto-takim": { ...envelope, material: "Cilt" },
+  "siyah-stiletto-takim": { ...envelope, material: "Cilt" },
   "sivri-kahve": { description: "Sade, sivri burunlu modelin ince topuğu tabana doğru hafifçe genişler." },
 };
 
