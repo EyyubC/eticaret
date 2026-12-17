@@ -137,3 +137,7 @@ Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı da
 ## T-CG-016 | ChatGPT | Sürüyor | 2026-12-16
 
 #22, #23 ve #24 birleşti. Kullanıcı geri bildirimi — frontend/components içinde genel sohbet, menü, banner ve favori animasyonları, sipariş sonrası boşluk ve ilgili stil/testler. Mevcut /store/sss kullanılacak. Banner fotoğraflarının kadrajı yayın öncesi tekrar değerlendirilecek.
+
+## T-CL-011 | Claude Code | Sürüyor | 2026-12-17
+
+Eyyüb'ün talebiyle kampanya sistemi: panelde kampanya oluşturma (ad, başlangıç-bitiş, yüzde/TL indirim, ürün seçimi), kampanya sayfası, geri sayım, üstü çizili eski fiyat ve indirim rozeti; süre bitince fiyatlar kendiliğinden normale döner. Şu an yalnız ekran taslağı (https://claude.ai/artifact/51TYb4sxNb3BeDAKzDJrkj) ve CL-023 görüş isteği. Eyyüb taslağı onaylayana kadar kod yazılmaz.
