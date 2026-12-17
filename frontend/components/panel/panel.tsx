@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, LayoutDashboard, LogOut, MessageCircleQuestion, Package, ShoppingBag, Truck } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, MessageCircleQuestion, Package, ShoppingBag, Tag, Truck } from "lucide-react";
+import { KampanyalarEkrani } from "./kampanyalar";
 import {
   ASAMA_ADI, cikis, giris, ilkKurulum, kuruluMu, oturum, tarih, tl, yonetim,
   type Asama, type Ozet, type PanelUrun, type SiparisDetayi, type SiparisOzeti, type Soru,
 } from "../../lib/panel-api";
 
-type Ekran = "ozet" | "siparisler" | "urunler" | "sorular";
+type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular";
 
 // Mağaza sahibinin paneli: telefonda alttaki sekmelerle, bilgisayarda aynı düzenle çalışır.
 export function Panel() {
@@ -44,6 +45,7 @@ export function Panel() {
         <SekmeDugme ad="Özet" simge={<LayoutDashboard />} aktif={ekran === "ozet"} tikla={() => git("ozet")} />
         <SekmeDugme ad="Siparişler" simge={<ShoppingBag />} aktif={ekran === "siparisler"} tikla={() => git("siparisler")} />
         <SekmeDugme ad="Ürünler" simge={<Package />} aktif={ekran === "urunler"} tikla={() => git("urunler")} />
+        <SekmeDugme ad="Kampanya" simge={<Tag />} aktif={ekran === "kampanyalar"} tikla={() => git("kampanyalar")} />
         <SekmeDugme ad="Sorular" simge={<MessageCircleQuestion />} aktif={ekran === "sorular"} tikla={() => git("sorular")} />
       </nav>
       <button className="pn-cikis" onClick={() => { cikis(); setDurum("giris"); }} aria-label="Çıkış yap"><LogOut /></button>
@@ -53,6 +55,7 @@ export function Panel() {
         : ekran === "ozet" ? <OzetEkrani ac={setSiparisId} git={(s) => { setSekme(s); git("siparisler"); }} soruya={() => git("sorular")} oturumBitti={oturumBitti} />
         : ekran === "siparisler" ? <SiparislerEkrani sekme={sekme} setSekme={setSekme} ac={setSiparisId} oturumBitti={oturumBitti} />
         : ekran === "urunler" ? <UrunlerEkrani oturumBitti={oturumBitti} />
+        : ekran === "kampanyalar" ? <KampanyalarEkrani oturumBitti={oturumBitti} />
         : <SorularEkrani oturumBitti={oturumBitti} />}
     </main>
   </div>;

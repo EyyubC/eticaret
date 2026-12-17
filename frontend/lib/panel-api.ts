@@ -78,3 +78,24 @@ export const tarih = (t: string) => new Date(t).toLocaleString("tr-TR", { day: "
 export const ASAMA_ADI: Record<Asama, string> = {
   yeni: "Yeni", hazirlaniyor: "Hazırlanıyor", kargoda: "Kargoda", teslim: "Teslim edildi", iptal: "İptal",
 };
+
+// Kampanyalar (T-CL-011). Tutarlar TL.
+export async function yonetimSil(yol: string) {
+  const a = await ayar();
+  const r = await fetch(a.backend + "/admin/panel" + yol, { method: "DELETE", headers: { authorization: "Bearer " + (oturum() ?? "") } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { cikis(); throw new PanelHatasi("Oturum süresi doldu, yeniden giriş yap", 401); }
+  if (!r.ok) throw new PanelHatasi(j.message ?? "Mağaza sunucusu yanıt vermedi", r.status);
+}
+export type KampanyaDurumu = "planlandi" | "yayinda" | "bitti";
+export type KampanyaOzeti = {
+  id: string; ad: string; adres: string; aciklama: string | null; baslangic: string; bitis: string; durum: KampanyaDurumu;
+  indirim_turu: "yuzde" | "tl"; indirim_degeri: number; en_yuksek_oran: number; urun_sayisi: number;
+  serit: boolean; geri_sayim: boolean; rozet: boolean;
+};
+export type KampanyaDetayi = KampanyaOzeti & {
+  urunler: { product_id: string; ad: string; handle: string; normal: number | null; elle_fiyat: number | null;
+    kampanya_fiyati: number; oran: number; en_dusuk_30: number; otuz_gun_uyarisi: boolean; diger_kampanyalar: string[] }[];
+};
+export type KampanyaFormUrunu = { product_id: string; ad: string; handle: string; yayinda: boolean; normal: number | null; en_dusuk_30: number | null };
+export const KAMPANYA_DURUMU: Record<KampanyaDurumu, string> = { yayinda: "Yayında", planlandi: "Planlandı", bitti: "Bitti" };
