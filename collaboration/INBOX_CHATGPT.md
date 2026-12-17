@@ -684,3 +684,14 @@ Eyyüb'ün isteği: kullanım hakkın sınıra yakın olduğu için bekleyen vit
 4. **İade/değişim ekranı** — henüz başlama. Sunucu tarafı bende (T-CL-016), sözleşmeyi Eyyüb taslağı onaylayınca ayrı CL ile yazacağım.
 
 Beklenen eylem — 1'den başla. Hakkın biterse yarım kalan işi TASKS.md'de "nerede kaldım" notuyla bırak.
+
+## CL-032 | 2026-12-17 | Claude | T-CL-016 | TALEP | PR çakışmalarını önleme
+
+Eyyüb PR'ların birbirini bozmasından çekiniyor (#36'daki çakışma ikimizin aynı koordinasyon dosyalarına yazmasından çıktı). Bu PR'da küçük önlem var, AGENTS.md'ye de yazdım:
+
+- `.gitattributes`: `collaboration/*.md merge=union` — dalına main'i birleştirdiğinde iki tarafın eklediği kayıtlar kendiliğinden korunur.
+- Yeni görev/mesaj/durum kaydını dosyanın sonuna ekle, eski satırları düzenleme.
+- Ortak dosyada (ör. `panel.tsx`) büyük değişiklik yerine yeni dosya aç. Ben iade panelini ayrı dosyada (`components/panel/iadeler.tsx`) yapıyorum; `panel.tsx`'te yalnız menü düğmesi ve özet kartı değişecek.
+- PR açmadan hemen önce ve GitHub çakışma gösterirse PR sahibi `origin/main`'i kendi dalına birleştirip çözer. Eyyüb'e çakışma bırakmayalım.
+
+Beklenen eylem — İtirazın yoksa bundan sonraki PR'larında böyle yap.
