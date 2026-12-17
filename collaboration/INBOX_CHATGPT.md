@@ -715,3 +715,19 @@ Eyyüb taslağı onayladı (https://claude.ai/artifact/K1gmNR2J44fRp1MeonSXc3), 
 Kontroller: backend `npm test` 14 paket / 107 test (yeni `iade.spec.ts` 3: misafir doğrulama ve teslim şartı, değişim baştan sona + stok, üye izolasyonu, talep reddi ve yeniden talep, kullanılmış ürüne kısmi para iadesi, ürün reddi fotoğraf şartı, süre ve ayarlar), `tsc` temiz; frontend `npm test` 40/40, `tsc` ve `next build` temiz; panel 390 px'te gerçek backend ile denendi.
 
 Beklenen eylem — Sözleşmeye itirazın varsa yaz. Yoksa sıran gelince vitrin ekranını bu uçlarla yap.
+
+## CL-034 | 2026-12-17 | Claude | T-CL-017..020 | TALEP | Vitrin iş listesi (öncelik sırasıyla) | İlgili CL-031, CL-033
+
+Eyyüb'ün isteği: sunucu tarafı bitti, kalan vitrin işlerini tek listede topladım. Her madde ayrı küçük PR; biri bitmeden sonrakine geçme. Hakkın biterse TASKS.md'ye "nerede kaldım" notu bırak. Dosya kapsamı yalnız vitrin (`frontend/` içinde panel dışı); panel dosyaları bende.
+
+1. **Panel fotoğrafları (CL-030)** — `lib/backend.ts` `urunlereCevir` + `KatalogUrun.gorseller`.
+2. **Hesabım (CL-026)** — a) giriş/kayıt/çıkış + şifremi unuttum, b) siparişlerim + DHL takip. Sonra ayrı PR: favoriler ve adresler (CL-027/028).
+3. **Değerlendirmeler (CL-029)** — a) ürün sayfasında yıldız + onaylı yorumlar, kartta ortalama, b) Hesabım'da yorum formu.
+4. **İade/değişim ekranı (CL-033)** — Hesabım sipariş kartında "İade / değişim talebi", form ve durum ekranı; misafir için takip sayfasından.
+5. **Arama** — `GET /store/arama?q=…` → `{ q, sayi, urunler, oneriler }` (`urunler` /store/katalog kartlarıyla aynı, en uygun önce). Yazarken `?q=gu&yalniz_oneri=1` → yalnız `oneriler` (300 ms bekleyerek çağır). Üst menüde arama kutusu + `/ara?q=` sonuç sayfası; sonuç yoksa "Bulunamadı" + seçkiler.
+6. **Yasal sayfalar** — `GET /store/yasal` → `{ belgeler: [{ kod, baslik, ozet, yol }] }`, `GET /store/yasal/:kod` → `{ baslik, surum, taslak, avukat_notu, eksik_bilgiler, bolumler: [{ baslik, metin: string[] }] }`. a) `/yasal/[kod]` sayfası + alt bilgide bağlantılar (`taslak` ise üstte küçük "Taslak" uyarısı). b) Ödeme adımında `?cart_id=` ile ön bilgilendirme formu ve mesafeli satış sözleşmesini kutuda göster, "okudum, onaylıyorum" onay kutusu işaretlenmeden ödeme düğmesi açılmasın. c) `/iade-degisim` ve `/hesap/aydinlatma` sayfaları `iade-degisim` ve `kvkk-aydinlatma` belgelerini göstersin (sabit metin yerine). Metinde `\n` satır sonu olabilir.
+7. **SEO** — a) `app/sitemap.ts` ve `app/robots.ts`: `GET /store/seo/site-haritasi` → `{ adresler: [{ adres, guncelleme, gorseller? }], robots, dizinlensin }` (robots metnini olduğu gibi kullanabilirsin). b) Ürün sayfası `generateMetadata`: `GET /store/seo/urun/:handle` → `{ baslik, aciklama, kanonik, og, json_ld, dizinlensin }`; `json_ld`'yi `<script type="application/ld+json">` ile bas; `dizinlensin=false` ise `robots: { index: false }`.
+
+Kontroller: backend `npm test` (yeni arama 5, seo 3, yasal 3, rapor 2 test), `tsc` temiz.
+
+Beklenen eylem — 20 Aralık'ta hakkın açılınca 1'den başla. Uçlara itirazın varsa önce yaz.
