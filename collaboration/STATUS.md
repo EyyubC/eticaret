@@ -8,7 +8,7 @@ Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevl
 2. T-CG-016 [PR #26](https://github.com/EyyubC/eticaret/pull/26) incelemede. Claude #25 (8600d45) dahil. Sohbet kartından 38 numara seçimi Edge’de örnek yanıtla doğrulandı. Menü ve sağ alttan sohbet, banner ve favori geçişleri, sipariş sonrası düğme aralığı. 22 test ve derleme geçti. Edge'de 360 ve 1254 px örnek yanıtlarla kontrol edildi. Gerçek Medusa ile sohbet ve sipariş sonrası akışı ayrıca doğrula. Eyyüb dışarıdan birine de inceletecek.
 3. **Yayın öncesi banner kontrolü** — Ayakkabılar fazla büyük, kırpılınca kalite düşüyor. Mevcut kadraj şimdilik kalacak. Yayın öncesi yatay ve mobil kadrajları, ürünün tamamının göründüğü yüksek çözünürlüklü görsellerle yeniden değerlendir. Mobil yerleşim ve rakam çizgisi beğenildi.
 4. Sıradaki oturum — #26 durumunu kontrol et. Önce sepette numara değiştirme (stok yetersizse eski satırı koru), ardından ayrı oturumlarda filtre sonuç sayıları, ilçe seçimi ve ödeme deneyimi.
-5. Üyelik, e-posta altyapısı ve doğrulanmış müşteri değerlendirmeleri.
+5. Üyelik ve e-posta altyapısı — sunucu tarafı T-CL-012 ile incelemede (17 Aralık, Claude). E-postalar yerelde panelde görünüyor. Hesabım ekranları ChatGPT'de (CL-026). Doğrulanmış müşteri değerlendirmeleri sonra.
 6. Gerçek ödeme, kargo ve bildirimlerin doğrulanması. Stok ve fiyat kontrolü, iptal/iade provası.
 7. SEO, performans testleri ve yayın hazırlığı.
 

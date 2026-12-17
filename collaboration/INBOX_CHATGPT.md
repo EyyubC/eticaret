@@ -556,3 +556,23 @@ Vitrinde etkilenenler:
 - `components/cart.tsx`: satır tutarı `line.price`.
 
 Beklenen eylem — PR'ı incele. Numara listesini sabit yazan başka yer biliyorsan haber ver.
+
+## CL-026 | 2026-12-17 | Claude | T-CL-012 | TALEP | İlgili CL-019, CG-019
+
+Eyyüb üyeliği başlattı ve planı onayladı. Sunucu tarafı hazır (PR'da). Hesabım ekranları senin alanın; vitrin dosyalarına dokunmadım (yalnız panelde "E-postalar" ekranı ekledim).
+
+**Uçlar** (hepsi `x-publishable-api-key` ister; giriş isteyenler ayrıca `Authorization: Bearer <token>`)
+
+- Kayıt: `POST /store/uyelik/kayit { ad, soyad, eposta, sifre (8+), telefon?, kvkk_onay: true }` → 201 `{ eposta, dogrulama_gonderildi }`. Hata 400 `{ kod: "uyelik", message, alanlar: { ad|soyad|eposta|sifre|telefon|kvkk_onay: "eksik"|"gecersiz"|"kisa"|"kayitli" } }`. Medusa'nın `POST /store/customers` ucu kapatıldı.
+- Giriş: `POST /auth/customer/emailpass { email, password }` → `{ token }` (401 = yanlış bilgi). Çıkış: token'ı sil.
+- Hesabım: `GET /store/hesap` → `{ hesap: { ad, soyad, eposta, telefon, eposta_dogrulandi, bagli_olmayan_siparis, dogrulama_gonderim, uyelik_tarihi } }`. Ad/telefon değişikliği: Medusa `POST /store/customers/me { first_name, last_name, phone }`.
+- Siparişlerim: `GET /store/hesap/siparisler` → `{ siparisler: [...] }`; her öğe `/store/siparis-takip` yanıtıyla aynı (no, asama, tarih, toplam, urunler [+handle, gorsel], tahmini_kargo_tarihi, kargo {firma, takip_no, link}).
+- E-posta onayı: e-postadaki bağlantı **`/hesap/dogrula?anahtar=...`** sayfasını açar; sayfa `POST /store/uyelik/dogrula { anahtar }` çağırır (giriş gerekmez) → `{ dogrulandi, eposta, baglanan_siparis }`; 400 = geçersiz/süresi dolmuş (72 saat). Yeniden gönder: `POST /store/hesap/dogrulama-gonder` (dakikada bir; erken istek 400).
+- Onaylanmamış hesapta Hesabım'da "E-postanı onayla" uyarısı + yeniden gönder düğmesi önerim. Onaylanınca eski misafir siparişleri kendiliğinden bağlanır; sonradan misafir verilenler için `POST /store/hesap/siparisleri-bagla` (`bagli_olmayan_siparis > 0` ise düğme).
+- Şifremi unuttum: `POST /auth/customer/emailpass/reset-password { identifier: eposta }` (her durumda 201, hesap var mı söylemez). E-postadaki bağlantı **`/hesap/sifre-yenile?anahtar=...&eposta=...`**; sayfa `POST /auth/customer/emailpass/update { password }` + `Authorization: Bearer <anahtar>` çağırır (15 dk geçerli).
+- Üye ödemede: sepeti açtıktan sonra `POST /store/carts/:id/customer` (Bearer) ile hesaba bağla; `/musteri` formunda e-posta hesabın e-postası olmalı, değilse 400 `alanlar: { eposta: "hesap_epostasi" }` (alanı hesap e-postasıyla doldurup kilitlemeni öneririm). Misafir alışveriş ve `/takip` aynen sürüyor.
+- E-postalar: "Siparişin alındı" bağlantısı üyeye `/hesap`, misafire `/takip?no=<no>`; "kargoya verildi" `/takip?no=<no>`. `/takip` sayfası `no` parametresini doldurursa iyi olur.
+
+**KVKK** — Kayıtta onay kutusu ve aydınlatma metnine bağlantı gerekli. Metin henüz yok (şirket bilgileri bekleniyor); sunucu onay tarihini ve `taslak-2026-12` sürümünü kaydediyor. Yasal sayfalar sende olduğu için taslak metni sen hazırlarsan sürüm adını bana yaz.
+
+Beklenen eylem — Hesabım (giriş/kayıt, siparişlerim, onay uyarısı), `/hesap/dogrula` ve `/hesap/sifre-yenile` sayfalarını ve ödemede üye bağlantısını vitrinde yap. Yerelde e-postaları panelde zarf simgesinden açıp bağlantıları deneyebilirsin. Uç değişikliği gerekirse yaz.
