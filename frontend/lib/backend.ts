@@ -2,7 +2,7 @@
 // TL → kuruş dönüşümü yalnız bu dosyada yapılır. Backend'e fiyat gönderilmez: yalnız varyant kimliği ve adet.
 import { DeliveryError, validateDelivery, type Delivery } from "./delivery.ts";
 import { photosFor, productDetails } from "./catalog.ts";
-import type { CartItem, Category, Occasion, Product } from "./shop.ts";
+import type { Campaign, CartItem, Category, Occasion, Product } from "./shop.ts";
 
 export const kurus = (tl: number) => Math.round(Number(tl) * 100);
 
@@ -10,7 +10,8 @@ type KatalogVaryant = { id: string; sku: string; numara: string; stok: number; f
 export type KatalogUrun = {
   handle: string; ad: string; model: string; kategori: string;
   renk: { ad: string; slug: string }; seckiler: string[]; topuk_tipi: string | null;
-  fiyat: { en_az: number | null }; varyantlar: KatalogVaryant[];
+  fiyat: { en_az: number | null; indirimsiz?: number | null }; varyantlar: KatalogVaryant[];
+  kampanya?: { ad: string; adres: string; bitis: string; oran: number; rozet: boolean } | null;
   topuk_cm?: number | null; aciklama?: string | null; kalip?: string | null; malzeme?: string | null;
   kargoya_verilis_is_gunu?: number;
 };
@@ -41,6 +42,8 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
         .sort((a, b) => a.size - b.size),
       photos: photosFor(u.handle, family, u.ad, color),
       shipDays: u.kargoya_verilis_is_gunu,
+      ...(u.fiyat.indirimsiz != null && u.fiyat.indirimsiz > u.fiyat.en_az ? { compareAt: kurus(u.fiyat.indirimsiz) } : {}),
+      ...(u.kampanya ? { campaign: kampanyaCevir(u.kampanya) } : {}),
     });
   }
   const yer = (h: string) => { const i = sira.indexOf(h); return i < 0 ? sira.length : i; };
@@ -74,6 +77,24 @@ export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
   if (!r.ok && j?.kod === "musteri_bilgisi" && j.alanlar) throw new DeliveryError(j.alanlar);
   if (!r.ok) throw new BackendHatasi(j.message ?? "Mağaza sunucusu yanıt vermedi", r.status);
   return j as T;
+}
+
+const kampanyaCevir = (k: NonNullable<KatalogUrun["kampanya"]>): Campaign =>
+  ({ name: k.ad, slug: k.adres, endsAt: k.bitis, rate: k.oran, badge: k.rozet });
+
+// Yayındaki kampanyalar (ana sayfa şeridi) ve tek kampanya sayfası. Fiyatlar katalogdan gelir.
+export type CampaignInfo = { name: string; slug: string; description: string | null; endsAt: string;
+  strip: boolean; countdown: boolean; badge: boolean; handles?: string[] };
+type VitrinKampanya = { ad: string; adres: string; aciklama: string | null; bitis: string;
+  serit: boolean; geri_sayim: boolean; rozet: boolean; urunler?: string[] };
+const kampanyaBilgisi = (k: VitrinKampanya): CampaignInfo => ({ name: k.ad, slug: k.adres, description: k.aciklama,
+  endsAt: k.bitis, strip: k.serit, countdown: k.geri_sayim, badge: k.rozet, handles: k.urunler });
+
+export async function kampanyalarGetir() {
+  return (await istek<{ kampanyalar: VitrinKampanya[] }>("/store/kampanyalar")).kampanyalar.map(kampanyaBilgisi);
+}
+export async function kampanyaGetir(adres: string) {
+  return kampanyaBilgisi((await istek<{ kampanya: VitrinKampanya }>("/store/kampanyalar/" + encodeURIComponent(adres))).kampanya);
 }
 
 export async function katalogGetir() {

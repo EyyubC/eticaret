@@ -10,6 +10,7 @@ import { useShop } from "./context";
 import { sizeRows, heelLabel } from "../lib/measurements";
 import styles from "./measurements.module.css";
 import { Gallery, Photo } from "./gallery";
+import { CampaignLink, Price } from "./kampanya";
 
 type Props = { product: Product };
 
@@ -39,7 +40,7 @@ export function ProductCard({ product: p }: Props) {
       <Photo product={p} />
       <div className="card-info">
         <h3>{p.name}</h3>
-        <strong>{money(p.price)}</strong>
+        <Price product={p} />
         <p>{p.color} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
       </div>
     </Link>
@@ -171,7 +172,8 @@ export function ProductPage({ product: p }: Props) {
       <section className="info">
         <span className="eyebrow">{p.category} · {p.occasions.join(" / ")}</span>
         <div className="row"><h1>{p.name}</h1><Favorite product={p} /></div>
-        <p className="detail-price">{money(p.price)}</p>
+        <p className="detail-price"><Price product={p} /></p>
+        <CampaignLink product={p} />
         <p>{p.color} <span>·</span> {p.shape} · {heelLabel(p)}</p>
         {p.description && <p className="product-copy">{p.description}</p>}
         {p.material && <p className="product-copy">Malzeme · {p.material}</p>}

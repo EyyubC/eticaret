@@ -1,0 +1,25 @@
+/* Kampanya gösterimi (T-CL-011): üstü çizili fiyat, oran rozeti, şerit, geri sayım, kampanya sayfası. */
+.price { display: inline-flex; align-items: baseline; flex-wrap: wrap; column-gap: 7px; row-gap: 2px; }
+.old { color: var(--muted); font-weight: 500; font-size: .87em; }
+.now { color: #a3242f; }
+.rate { background: #a3242f; color: white; border-radius: 4px; font-size: 11px; font-weight: 700; padding: 2px 6px; line-height: 1.4; }
+
+.strip { display: block; background: var(--ink); color: white; text-align: center; padding: 10px 16px; font-size: 14px;
+  text-decoration: none; border-radius: 6px; margin-bottom: 18px; }
+.strip strong { color: #ffd6e0; }
+.strip:hover { background: var(--wine); }
+
+.link { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--wine); color: white;
+  border-radius: 8px; padding: 12px 14px; text-decoration: none; margin: 4px 0 12px; }
+.link span { font-size: 13px; opacity: .92; }
+
+.hero { background: var(--wine); color: white; border-radius: 10px; padding: 36px 28px; margin-bottom: 28px;
+  display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
+.hero h1 { margin: 4px 0 8px; font-size: clamp(32px, 6vw, 52px); line-height: 1.05; color: white; }
+.hero p { margin: 0; max-width: 46ch; opacity: .92; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.clock { display: flex; gap: 8px; }
+.clock div { background: white; color: var(--wine); border-radius: 8px; min-width: 64px; padding: 8px 4px; text-align: center; }
+.clock b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.clock span { font-size: 12px; font-weight: 700; }
+.note { color: var(--muted); font-size: 13px; margin-top: 24px; }

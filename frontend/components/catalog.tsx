@@ -9,6 +9,7 @@ import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { all, cm, filterProducts, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
 import { ProductCard } from "./product";
+import { CampaignStrip } from "./kampanya";
 
 export function Catalog() {
   const { filters: f, favorites, change, open, products } = useShop();
@@ -25,6 +26,7 @@ export function Catalog() {
   ].filter(chip => chip.label);
 
   return <>
+    <CampaignStrip />
     {!f.favoritesOnly && !f.search && !f.category && !f.occasion && !f.size && !extra &&
       f.sort === "featured" && <Showcase />}
     <div className="catalog-heading">

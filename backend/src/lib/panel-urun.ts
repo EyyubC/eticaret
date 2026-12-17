@@ -1,6 +1,7 @@
 import { ContainerRegistrationKeys, MedusaError, Modules, ProductStatus } from "@medusajs/framework/utils"
 import { updateInventoryLevelsWorkflow, updateProductsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
 import { VARSAYILAN_STOK } from "./katalog-verisi"
+import { normalFiyatDegisti } from "./kampanya"
 
 // Numara kapatma: satılabilir stok sıfırlanır (stok = ayrılmış adet) ve varyanta metadata.kapali yazılır.
 // Böylece sepet ve ödeme Medusa'nın kendi stok kontrolüyle durur; veri-guncelle kapalı numarayı açmaz.
@@ -52,6 +53,8 @@ export async function urunGuncelle(container: any, id: string, g: UrunGuncelle) 
     await updateProductVariantsWorkflow(container).run({ input: {
       product_variants: u.numaralar.map((n: any) => ({ id: n.variant_id, prices: [{ amount: Math.round(f * 100) / 100, currency_code: "try" }] })),
     } })
+    const yeniFiyat = Math.round(f * 100) / 100
+    if (yeniFiyat !== u.fiyat) await normalFiyatDegisti(container, id, yeniFiyat, u.fiyat)
   }
   if (g.yayinda !== undefined && g.yayinda !== u.yayinda) {
     await updateProductsWorkflow(container).run({ input: { products: [{ id, status: g.yayinda ? ProductStatus.PUBLISHED : ProductStatus.DRAFT }] } })

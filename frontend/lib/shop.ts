@@ -25,7 +25,13 @@ export type Product = {
   photos: Photo[];
   /** Siparişten kargoya veriliş, tahmini iş günü. */
   shipDays?: number;
+  /** Kampanyadaysa üstü çizili normal fiyat (kuruş). */
+  compareAt?: number;
+  /** Yayındaki kampanya (T-CL-011): ad, sayfa adresi, bitiş, indirim oranı, rozet gösterilsin mi. */
+  campaign?: Campaign;
 };
+
+export type Campaign = { name: string; slug: string; endsAt: string; rate: number; badge: boolean };
 
 export type Filters = {
   size: number | null;

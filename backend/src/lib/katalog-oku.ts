@@ -73,6 +73,23 @@ export async function katalogUrunleri(query: any, salesChannelId: string, bolge?
     }
   })
 
+  // Yayındaki kampanyalar (T-CL-011): kampanya fiyatı Medusa fiyat listesinden `fiyat` olarak gelir,
+  // üstü çizili normal fiyat `indirimsiz`; kart, rozet ve kampanya sayfası bağlantısı için `kampanya` eklenir.
+  const simdi = new Date()
+  const { data: kampanyalar } = await query.graph({ entity: "kampanya",
+    fields: ["id", "ad", "adres", "baslangic", "bitis", "urunler", "rozet"] }).catch(() => ({ data: [] }))
+  const yayinda = (kampanyalar as any[]).filter((k) => new Date(k.baslangic) <= simdi && simdi < new Date(k.bitis))
+  for (const u of urunler as any[]) {
+    const indirimli = u.varyantlar.filter((v: any) => v.fiyat != null && v.indirimsiz_fiyat != null && v.fiyat < v.indirimsiz_fiyat)
+    const enUcuz = indirimli.sort((a: any, b: any) => a.fiyat - b.fiyat)[0]
+    const k = enUcuz ? yayinda.find((x) => (x.urunler ?? []).some((y: any) => y.product_id === u.id)) : null
+    u.fiyat.indirimsiz = enUcuz && u.fiyat.en_az === enUcuz.fiyat ? enUcuz.indirimsiz_fiyat : null
+    u.kampanya = k && u.fiyat.indirimsiz ? {
+      ad: k.ad, adres: k.adres, bitis: new Date(k.bitis).toISOString(), rozet: k.rozet,
+      oran: Math.round((1 - u.fiyat.en_az / u.fiyat.indirimsiz) * 100),
+    } : null
+  }
+
   // Aynı modelin diğer renk kartları (ürün sayfasındaki renk seçici için).
   for (const u of urunler as any[]) {
     u.diger_renkler = u.model
