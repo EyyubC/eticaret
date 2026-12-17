@@ -191,3 +191,7 @@ Kapsam: `backend/` (`modules/urun-yorum`, `lib/yorum.ts`, `/store/yorumlar*`, `/
 ## T-CG-023 | ChatGPT | Sürüyor | 2026-12-17
 
 Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo bileşeni, fotoğraf stilleri ve gerekirse stüdyo fonu yardımcı kodu ve testleri. Bitiş ölçütü katalog ve galeri görünümlerinde fon tutarlılığı ve ürün renklerinin kontrolü.
+
+## T-CL-014 | Claude Code | İncelemede | 2026-12-17
+
+Eyyüb'ün talebiyle "Siparişin teslim edildi" e-postası: panelde "Teslim edildi" işaretlenince bir kez gider. Üyeye Hesabım'dan değerlendirme yazma çağrısı (`/hesap`), misafire takip bağlantısı. Testlerin e-postaları artık geçici klasöre yazılıyor (`integration-tests/setup.js`). Kontroller: backend `npm test` 12 paket / 98 test, `tsc --noEmit` temiz.

@@ -117,7 +117,7 @@ medusaIntegrationTestRunner({
       expect(await epostalar("yok@ornek.test", "sifre-sifirla")).toHaveLength(0)
     })
 
-    it("üye sepeti hesabın e-postasıyla tamamlanır; sipariş Hesabım'da, alındı ve kargo e-postaları gider", async () => {
+    it("üye sepeti hesabın e-postasıyla tamamlanır; sipariş Hesabım'da, alındı, kargo ve teslim e-postaları gider", async () => {
       await api.post("/store/uyelik/kayit", KAYIT, o.h)
       const uye = await giris()
       const { data: { cart } } = await api.post("/store/carts", { region_id: o.region_id }, uye)
@@ -147,10 +147,16 @@ medusaIntegrationTestRunner({
       const [s] = (await api.get("/store/hesap/siparisler", uye)).data.siparisler
       expect(s).toMatchObject({ asama: "kargoda", kargo: { firma: "DHL", takip_no: "1234567890" } })
 
+      await api.post(`/admin/panel/siparisler/${id}`, { islem: "teslim" }, yonetici)
+      const teslim = await epostalar(EPOSTA, "teslim-edildi")
+      expect(teslim).toHaveLength(1)
+      expect(teslim[0].data).toMatchObject({ uye: true, link: expect.stringMatching(/\/hesap$/) })
+
       const panelListe = (await api.get("/admin/panel/epostalar", yonetici)).data
       expect(panelListe.yerel).toBe(true)
-      expect(panelListe.epostalar.map((e: any) => e.sablon)).toEqual(["kargoya-verildi", "siparis-alindi", "uyelik-dogrula"])
-      expect(panelListe.epostalar[0].html).toContain("1234567890")
+      expect(panelListe.epostalar.map((e: any) => e.sablon)).toEqual(["teslim-edildi", "kargoya-verildi", "siparis-alindi", "uyelik-dogrula"])
+      expect(panelListe.epostalar[0].html).toContain("değerlendirme")
+      expect(panelListe.epostalar[1].html).toContain("1234567890")
       expect((await hata(api.get("/admin/panel/epostalar")))?.status).toBe(401)
     })
   },

@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { MedusaError, Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { asama, dhlTakipLinki, siparisDetayi, siparisleriGetir } from "../../../../../lib/panel"
 import { epostaGonder, vitrinUrl } from "../../../../../lib/eposta"
@@ -29,6 +29,7 @@ export async function POST(req: MedusaRequest<Govde>, res: MedusaResponse) {
   if (!IZINLI[islem]) throw new MedusaError(MedusaError.Types.INVALID_DATA, "Bilinmeyen işlem")
   const locking: any = req.scope.resolve(Modules.LOCKING)
   let kargoEpostasi = null as { o: any; no: string } | null
+  let teslimEpostasi = null as any
   await locking.execute(`panel-siparis:${req.params.id}`, async () => {
     const o = await getir(req)
     const simdiki = asama(o)
@@ -52,6 +53,7 @@ export async function POST(req: MedusaRequest<Govde>, res: MedusaResponse) {
       if (o.metadata?.panel?.takip_no !== no) kargoEpostasi = { o, no }
     } else if (islem === "teslim") {
       Object.assign(panel, { asama: "teslim", teslim_tarihi: simdi })
+      teslimEpostasi = o
     }
     await (req.scope.resolve(Modules.ORDER) as any).updateOrders([{ id: o.id, metadata: { ...(o.metadata ?? {}), panel } }])
   }, { timeout: 30 })
@@ -63,6 +65,16 @@ export async function POST(req: MedusaRequest<Govde>, res: MedusaResponse) {
       ad: o.shipping_address?.first_name ?? null, no: Number(o.display_id), takip_no: no, takip_link: dhlTakipLinki(no),
       link: `${vitrinUrl()}/takip?no=${o.display_id}`,
     }, `kargoya-verildi:${o.id}:${no}`)
+  }
+  const te = teslimEpostasi as any
+  if (te?.email) {
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: [m] } = await query.graph({ entity: "order", fields: ["customer.has_account"], filters: { id: te.id } })
+    const uye = !!(m as any)?.customer?.has_account
+    await epostaGonder(req.scope, te.email, "teslim-edildi", {
+      ad: te.shipping_address?.first_name ?? null, no: Number(te.display_id), uye,
+      link: uye ? `${vitrinUrl()}/hesap` : `${vitrinUrl()}/takip?no=${te.display_id}`,
+    }, `teslim-edildi:${te.id}`)
   }
   res.json({ siparis: siparisDetayi(await getir(req)) })
 }
