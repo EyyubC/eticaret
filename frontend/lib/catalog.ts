@@ -71,8 +71,9 @@ function model(
   return {
     ...productDetails(handle),
     handle, name, category, color, family, shape, occasions, price: priceTL * 100, tone: "#f8f6f4",
-    variants: sizes.map((size, index) => ({
-      id: handle + "-" + size, size, stock: stock[index] ?? 0,
+    // Stok dizileri 35-41 aralığıyla yazıldı; mağazada 35 ve 41 yok (2026-12-17).
+    variants: sizes.map(size => ({
+      id: handle + "-" + size, size, stock: stock[size - 35] ?? 0,
     })),
     photos: photosFor(handle, family, name, color),
   };

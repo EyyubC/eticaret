@@ -1,5 +1,6 @@
 // Local fixture prices are integers in kuruş. Never send them as order prices.
-export const sizes = [35, 36, 37, 38, 39, 40, 41];
+// Mağazanın numara aralığı (Eyyüb, 2026-12-17: 35 ve 41 yok).
+export const sizes = [36, 37, 38, 39, 40];
 export const categories = ["Klasik", "Stiletto", "Çantalı takımlar"] as const;
 export const occasions = ["Günlük", "Ofis", "Davet"] as const;
 export type Category = (typeof categories)[number];
@@ -21,7 +22,7 @@ export type Product = {
   material?: string;
   bagNote?: string;
   lengths?: Partial<Record<number, number>>;
-  variants: { id: string; size: number; stock: number }[];
+  variants: Variant[];
   photos: Photo[];
   /** Siparişten kargoya veriliş, tahmini iş günü. */
   shipDays?: number;
@@ -31,7 +32,16 @@ export type Product = {
   campaign?: Campaign;
 };
 
-export type Campaign = { name: string; slug: string; endsAt: string; rate: number; badge: boolean };
+/** `sizes`: numaraya özel kampanyada indirimli numaralar; yoksa bütün numaralar. */
+export type Campaign = { name: string; slug: string; endsAt: string; rate: number; badge: boolean; sizes?: number[] };
+/** `price`/`compareAt` yalnız numaranın fiyatı ürününkinden farklıysa (numaraya özel kampanya) gelir. */
+export type Variant = { id: string; size: number; stock: number; price?: number; compareAt?: number };
+
+/** Seçilen numaranın fiyatı; numara seçilmemişse ürünün en düşük fiyatı. */
+export function priceOf(p: Product, v?: Variant | null): { price: number; compareAt?: number } {
+  if (v?.price != null) return { price: v.price, compareAt: v.compareAt };
+  return { price: p.price, compareAt: p.compareAt };
+}
 
 export type Filters = {
   size: number | null;
@@ -80,7 +90,7 @@ export function filterProducts(products: Product[], query: Filters, favorites: s
 }
 
 export type CartItem = { variantId: string; quantity: number };
-export type Line = CartItem & { product: Product; size: number; stock: number };
+export type Line = CartItem & { product: Product; size: number; stock: number; price: number };
 
 export function resolveCart(products: Product[], items: CartItem[]): Line[] {
   const lines: Line[] = [];
@@ -88,7 +98,7 @@ export function resolveCart(products: Product[], items: CartItem[]): Line[] {
     const product = products.find(p => p.variants.some(v => v.id === item.variantId));
     const variant = product?.variants.find(v => v.id === item.variantId);
     if (product && variant) {
-      lines.push({ ...item, product, stock: variant.stock, size: variant.size });
+      lines.push({ ...item, product, stock: variant.stock, size: variant.size, price: priceOf(product, variant).price });
     }
   }
   return lines;
@@ -125,7 +135,7 @@ export function setQuantity(cart: CartItem[], variant: { id: string; stock: numb
 }
 
 export function totals(lines: Line[], shippingFee: number) {
-  const subtotal = lines.reduce((sum, row) => sum + row.product.price * row.quantity, 0);
+  const subtotal = lines.reduce((sum, row) => sum + row.price * row.quantity, 0);
   const shipping = lines.length ? shippingFee : 0;
   return {
     subtotal, shipping, total: subtotal + shipping,

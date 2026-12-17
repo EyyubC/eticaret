@@ -6,12 +6,12 @@ import type { Campaign, CartItem, Category, Occasion, Product } from "./shop.ts"
 
 export const kurus = (tl: number) => Math.round(Number(tl) * 100);
 
-type KatalogVaryant = { id: string; sku: string; numara: string; stok: number; fiyat: number | null };
+type KatalogVaryant = { id: string; sku: string; numara: string; stok: number; fiyat: number | null; indirimsiz_fiyat?: number | null };
 export type KatalogUrun = {
   handle: string; ad: string; model: string; kategori: string;
   renk: { ad: string; slug: string }; seckiler: string[]; topuk_tipi: string | null;
   fiyat: { en_az: number | null; indirimsiz?: number | null }; varyantlar: KatalogVaryant[];
-  kampanya?: { ad: string; adres: string; bitis: string; oran: number; rozet: boolean } | null;
+  kampanya?: { ad: string; adres: string; bitis: string; oran: number; rozet: boolean; numaralar?: string[] | null } | null;
   topuk_cm?: number | null; aciklama?: string | null; kalip?: string | null; malzeme?: string | null;
   kargoya_verilis_is_gunu?: number;
 };
@@ -38,7 +38,7 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
       shape: topuklar[u.topuk_tipi ?? ""] ?? (u.topuk_tipi ?? ""),
       price: kurus(u.fiyat.en_az),
       variants: u.varyantlar
-        .map(v => ({ id: v.id, size: Number(v.numara), stock: v.fiyat == null ? 0 : Math.max(0, v.stok) }))
+        .map(v => ({ id: v.id, size: Number(v.numara), stock: v.fiyat == null ? 0 : Math.max(0, v.stok), ...varyantFiyati(v, u) }))
         .sort((a, b) => a.size - b.size),
       photos: photosFor(u.handle, family, u.ad, color),
       shipDays: u.kargoya_verilis_is_gunu,
@@ -80,7 +80,14 @@ export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
 }
 
 const kampanyaCevir = (k: NonNullable<KatalogUrun["kampanya"]>): Campaign =>
-  ({ name: k.ad, slug: k.adres, endsAt: k.bitis, rate: k.oran, badge: k.rozet });
+  ({ name: k.ad, slug: k.adres, endsAt: k.bitis, rate: k.oran, badge: k.rozet,
+    ...(k.numaralar?.length ? { sizes: k.numaralar.map(Number) } : {}) });
+
+// Numaraya özel kampanyada numaraların fiyatı farklıdır; aynıysa ürün fiyatı kullanılır.
+function varyantFiyati(v: KatalogVaryant, u: KatalogUrun): { price?: number; compareAt?: number } {
+  if (v.fiyat == null || v.fiyat === u.fiyat.en_az) return {};
+  return { price: kurus(v.fiyat), ...(v.indirimsiz_fiyat != null && v.indirimsiz_fiyat > v.fiyat ? { compareAt: kurus(v.indirimsiz_fiyat) } : {}) };
+}
 
 // Yayındaki kampanyalar (ana sayfa şeridi) ve tek kampanya sayfası. Fiyatlar katalogdan gelir.
 export type CampaignInfo = { name: string; slug: string; description: string | null; endsAt: string;

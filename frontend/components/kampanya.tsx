@@ -4,21 +4,28 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { kampanyaGetir, kampanyalarGetir, type CampaignInfo } from "../lib/backend";
-import { money, type Product } from "../lib/shop";
+import { money, priceOf, type Product, type Variant } from "../lib/shop";
 import { useShop } from "./context";
 import { ProductCard } from "./product";
 import s from "./kampanya.module.css";
 
 // Kampanya gösterimi (T-CL-011). Fiyatlar sunucudan gelir: `price` kampanya fiyatı, `compareAt` üstü çizili normal fiyat.
 
-export function Price({ product: p, badge = true }: { product: Product; badge?: boolean }) {
-  if (!p.compareAt) return <strong>{money(p.price)}</strong>;
+// `variant` verilirse o numaranın fiyatı gösterilir (numaraya özel kampanya).
+export function Price({ product: p, variant, badge = true }: { product: Product; variant?: Variant | null; badge?: boolean }) {
+  const { price, compareAt } = priceOf(p, variant);
+  if (!compareAt) return <strong>{money(price)}</strong>;
+  const rate = Math.round((1 - price / compareAt) * 100);
   return <span className={s.price}>
-    <s className={s.old} aria-label={"Normal fiyat " + money(p.compareAt)}>{money(p.compareAt)}</s>
-    <strong className={s.now}>{money(p.price)}</strong>
-    {badge && p.campaign?.badge && p.campaign.rate > 0 && <span className={s.rate}>%{p.campaign.rate}</span>}
+    <s className={s.old} aria-label={"Normal fiyat " + money(compareAt)}>{money(compareAt)}</s>
+    <strong className={s.now}>{money(price)}</strong>
+    {badge && p.campaign?.badge && rate > 0 && <span className={s.rate}>%{rate}</span>}
   </span>;
 }
+
+// Numaraya özel kampanyada kartta ve ürün sayfasında: "38, 39 numarada".
+export const campaignSizes = (p: Product) =>
+  p.campaign?.sizes?.length ? p.campaign.sizes.join(", ") + " numarada" : null;
 
 function kalan(bitis: string, simdi: number) {
   const ms = Math.max(0, new Date(bitis).getTime() - simdi);
@@ -46,7 +53,7 @@ export function CampaignLink({ product: p }: { product: Product }) {
   const simdi = useSimdi();
   if (!p.campaign) return null;
   return <Link className={s.link} href={"/kampanya/" + p.campaign.slug}>
-    <div><strong>{p.campaign.name}</strong><br /><span>Bitmesine {kalanYazi(p.campaign.endsAt, simdi)}</span></div>
+    <div><strong>{p.campaign.name}</strong>{campaignSizes(p) && <> · {campaignSizes(p)}</>}<br /><span>Bitmesine {kalanYazi(p.campaign.endsAt, simdi)}</span></div>
     <ChevronRight aria-hidden="true" />
   </Link>;
 }

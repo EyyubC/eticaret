@@ -34,7 +34,9 @@ const R = {
   antrasit: { ad: "Antrasit", kod: "ANT", slug: "antrasit" },
 } satisfies Record<string, Renk>
 
-const NUMARALAR = ["35", "36", "37", "38", "39", "40", "41"] // deneme aralığı
+// Mağazanın numara aralığı (Eyyüb, 2026-12-17: 35 ve 41 üretilmiyor).
+export const NUMARALAR = ["36", "37", "38", "39", "40"]
+export const KALDIRILAN_NUMARALAR = ["35", "41"]
 const bos = { topuk_cm: null, kalip: null, malzeme: null }
 
 export const SECKILER = [
@@ -78,7 +80,7 @@ export type StokAyari = { varsayilan: number; ozel: Record<string, number> }
 export const MAGAZA_STOK: StokAyari = { varsayilan: VARSAYILAN_STOK, ozel: {} }
 // Yalnız otomatik testler: küçük stok, bir tükenmiş numara ve bir son çift.
 export const OZEL_STOK: Record<string, number> = {
-  "BLK-KRM-35": 0, // tükenmiş numara
+  "BLK-KRM-36": 0, // tükenmiş numara
   "KLP-SYH-38": 1, // son çift
 }
 export const TEST_STOK: StokAyari = { varsayilan: 3, ozel: OZEL_STOK }
