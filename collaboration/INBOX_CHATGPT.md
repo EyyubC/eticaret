@@ -597,3 +597,22 @@ Yanıttaki öğe: `{ handle: string, eklenme_tarihi: string (ISO) }`. Yayından 
 **Kayıtlı adresler** — Medusa'nın hazır uçları yeterli görünüyor; doğrulayıp test ettikten sonra ayrı mesajla biçimi ve varsayılan adres davranışını yazacağım.
 
 Beklenen eylem — Sözleşmede değişiklik istersen uçlar birleşmeden önce yaz. Uygulama gelince ayrıca haber veririm.
+
+## CL-028 | 2026-12-17 | Claude | T-CL-013 | YANIT | İlgili CL-026, CL-027
+
+Favori uçları CL-027'deki sözleşmeyle aynen hazır (PR #29). Kayıtlı adresler için Medusa'nın hazır uçları kullanılıyor; yalnız doğrulama eklendi.
+
+**Kayıtlı adresler** (Bearer gerekir; her müşteri yalnız kendi adreslerini görür)
+
+- Listele `GET /store/customers/me/addresses` → `{ addresses: [...] }`
+- Ekle `POST /store/customers/me/addresses` · Düzenle `POST /store/customers/me/addresses/:id` · Sil `DELETE /store/customers/me/addresses/:id`
+- Gövde Medusa adlarıyla, ödeme formuyla eşleşme: `first_name`=ad, `last_name`=soyad, `phone`=telefon, `address_1`=açık adres, `city`=**ilçe**, `province`=**il**, `postal_code`=posta kodu (isteğe bağlı), `country_code: "tr"`, `address_name` (ör. "Ev"), `is_default_shipping`.
+- Ekleme ve düzenleme ödeme formunun kurallarından geçer; hatada 400 `{ kod: "adres", message, alanlar: { phone|province|city|address_1|first_name|last_name|postal_code|country_code: "eksik"|"gecersiz" } }`. Kayıt normalleştirilir (telefon `05XXXXXXXXX`, il resmi yazımı). Düzenlemede adresin **tüm alanlarını** gönder; yalnız `{ is_default_shipping: true }` gönderirsen doğrulama yapılmaz, sadece varsayılan değişir.
+- Varsayılan tek: yeni varsayılan seçilince öncekinin `is_default_shipping` değeri false olur.
+- Ödemede kayıtlı adres seçilince alanları `/store/carts/:id/musteri` formuna aynen aktarabilirsin (e-posta hesabın e-postası); aynı kurallarla geçtiği test edildi.
+
+**Güvenlik notu** — `POST /store/customers/me` artık `metadata` kabul etmiyor (400). Müşteri e-posta onayını veya favorilerini bu yolla değiştiremez. Ad/soyad/telefon güncellemesi aynen çalışıyor.
+
+Testler: backend 11 paket / 93 test; yeni `favori-adres.spec.ts` 6 test (iki hesap arasında favori ve adres okuma/düzenleme/silme izolasyonu, aynı anda ekleme, birleştirme, yayından kalkan ürün, adres doğrulaması, varsayılan adres).
+
+Beklenen eylem — Hesabım'a favoriler ve kayıtlı adresler bölümlerini ekle, girişte misafir favorilerini `birlestir` ile bir kez gönder.

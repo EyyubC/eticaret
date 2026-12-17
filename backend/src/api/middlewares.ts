@@ -1,6 +1,6 @@
 import { authenticate, defineMiddlewares, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { MUSTERI_HATA_MESAJI, sepetMusteriDogrula } from "../lib/musteri-bilgisi"
+import { ADRES_ALANLARI, MUSTERI_HATA_MESAJI, kayitliAdresDogrula, sepetMusteriDogrula } from "../lib/musteri-bilgisi"
 
 // Ödeme oturumu açılmadan (müşteri kart sayfasına gitmeden) sepetteki müşteri bilgisi denetlenir.
 // Böylece eksik bilgiyle para çekilip sonra sipariş reddedilmez. Hata biçimi /store/carts/:id/musteri ile aynı.
@@ -25,9 +25,38 @@ function hazirKayitKapali(_req: MedusaRequest, res: MedusaResponse) {
   res.status(404).json({ type: "not_found", message: "Üyelik için /store/uyelik/kayit kullanılır" })
 }
 
+// Müşteri kendi metadata alanını yazamaz: e-posta onayı, KVKK onayı ve favoriler orada tutulur.
+// (Medusa'nın POST /store/customers/me ucu normalde metadata kabul eder.)
+function metadataYazilamaz(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const g: any = req.body ?? {}
+  if (g && typeof g === "object" && "metadata" in g) {
+    return res.status(400).json({ type: "invalid_data", message: "metadata alanı değiştirilemez" })
+  }
+  next()
+}
+
+// Kayıtlı adres ekleme/düzenleme: ödeme formuyla aynı doğrulama. Yalnız varsayılan seçimi değişiyorsa
+// (adres alanı gönderilmediyse) doğrulama atlanır. Geçerli adres normalleştirilmiş haliyle kaydedilir.
+function kayitliAdres(req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) {
+  const g: any = (req as any).validatedBody ?? req.body ?? {}
+  const yeni = /\/addresses\/?$/.test(req.path)
+  if (!yeni && !ADRES_ALANLARI.some((a) => a in g)) return next()
+  const sonuc = kayitliAdresDogrula(g)
+  if (!sonuc.gecerli) {
+    return res.status(400).json({ type: "invalid_data", kod: "adres", message: "Adres bilgilerinde eksik veya hatalı alan var", alanlar: sonuc.alanlar })
+  }
+  const temiz = { ...g, ...sonuc.adres }
+  delete temiz.metadata
+  ;(req as any).validatedBody = temiz
+  req.body = temiz
+  next()
+}
+
 export default defineMiddlewares({
   routes: [
     { matcher: "/store/customers", methods: ["POST"], middlewares: [hazirKayitKapali] },
+    { matcher: "/store/customers/me", methods: ["POST"], middlewares: [metadataYazilamaz] },
+    { matcher: "/store/customers/me/addresses*", methods: ["POST"], middlewares: [kayitliAdres] },
     { matcher: "/store/hesap*", middlewares: [authenticate("customer", ["session", "bearer"])] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [odemeOncesiMusteri] },
   ],

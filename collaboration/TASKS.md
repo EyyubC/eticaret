@@ -160,6 +160,8 @@ Eyyüb'ün talebiyle üyelik (Hesabım) sisteminin sunucu tarafı ve e-posta alt
 
 Kapsam: `backend/` (uyelik, eposta, eposta-dosya sağlayıcısı, abone olaylar, panel kargo e-postası), panelde yalnız e-posta ekranı (`frontend/components/panel/panel.tsx`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`). Kontroller: backend `npm test` 10 paket / 87 test (yeni `uyelik.spec.ts` 5), backend ve frontend `tsc --noEmit`, frontend `npm test`, `next build` temiz; panel e-posta ekranı 390 ve 1280 px'te denendi.
 
-## T-CL-013 | Claude Code | Sürüyor | 2026-12-17
+## T-CL-013 | Claude Code | İncelemede | 2026-12-17
 
 Eyyüb'ün talebiyle #29 üyeliği üzerine hesaba bağlı favoriler (listele, ekle, sil, girişte misafir favorilerini tekrarsız birleştir; anahtar handle) ve kayıtlı adresler (listele, ekle, düzenle, sil, varsayılan; Medusa uçları yeterliyse onlar). Hesaplar arası izolasyon testleri. Sözleşme CL-027. Kapsam yalnız `backend/` ve collaboration kayıtları; vitrin dosyalarına dokunulmaz. #29 ile aynı PR'a eklenir.
+
+Sonuç: favori uçları (`/store/hesap/favoriler*`, `lib/favori.ts`, müşteri metadata'sında, müşteri başına kilitli) ve kayıtlı adres doğrulaması (Medusa `/store/customers/me/addresses*` + `kayitliAdresDogrula`). `POST /store/customers/me` metadata yazamaz. CL-028. Kontroller: backend `npm test` 11 paket / 93 test, `tsc --noEmit` temiz.
