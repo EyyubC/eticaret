@@ -177,3 +177,10 @@ Kapsam: `backend/` (uyelik, eposta, eposta-dosya sağlayıcısı, abone olaylar,
 Eyyüb'ün talebiyle #29 üyeliği üzerine hesaba bağlı favoriler (listele, ekle, sil, girişte misafir favorilerini tekrarsız birleştir; anahtar handle) ve kayıtlı adresler (listele, ekle, düzenle, sil, varsayılan; Medusa uçları yeterliyse onlar). Hesaplar arası izolasyon testleri. Sözleşme CL-027. Kapsam yalnız `backend/` ve collaboration kayıtları; vitrin dosyalarına dokunulmaz. #29 ile aynı PR'a eklenir.
 
 Sonuç: favori uçları (`/store/hesap/favoriler*`, `lib/favori.ts`, müşteri metadata'sında, müşteri başına kilitli) ve kayıtlı adres doğrulaması (Medusa `/store/customers/me/addresses*` + `kayitliAdresDogrula`). `POST /store/customers/me` metadata yazamaz. CL-028. Kontroller: backend `npm test` 11 paket / 93 test, `tsc --noEmit` temiz.
+
+## T-CL-014 | Claude Code | İncelemede | 2026-12-17
+
+Eyyüb'ün talebiyle panelden yeni ürün ekleme (çoklu fotoğraf + sıralama, ad, renk, model bağlantısı, kategori, seçki, açıklama, topuk tipi/boyu, kalıp, malzeme, fiyat, 36-40 numara, stok 1000, taslak/satışta), mevcut ürünün bilgi ve fotoğraflarını düzenleme, yayından kaldırma ve arşiv (kalıcı silme yok). Taslak Eyyüb onaylı: https://claude.ai/artifact/RUKGQgJ7AmpipuBwd57zgA . Fotoğraflar Medusa dosya modülüyle `backend/static/` (Git dışı), `/static` adresinden. Vitrin `gorseller` desteği ChatGPT'de (CL-029).
+
+Kapsam: `backend/` (yeni `lib/urun-ekle.ts`, `api/admin/panel/urunler`, `api/admin/panel/fotograflar`, `panel-urun.ts`, `katalog-oku.ts`, `panel.ts`, `kampanya.ts` küçük ekler), panel (`frontend/components/panel/*`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`).
+

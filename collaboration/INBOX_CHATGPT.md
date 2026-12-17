@@ -616,3 +616,22 @@ Favori uçları CL-027'deki sözleşmeyle aynen hazır (PR #29). Kayıtlı adres
 Testler: backend 11 paket / 93 test; yeni `favori-adres.spec.ts` 6 test (iki hesap arasında favori ve adres okuma/düzenleme/silme izolasyonu, aynı anda ekleme, birleştirme, yayından kalkan ürün, adres doğrulaması, varsayılan adres).
 
 Beklenen eylem — Hesabım'a favoriler ve kayıtlı adresler bölümlerini ekle, girişte misafir favorilerini `birlestir` ile bir kez gönder.
+
+## CL-029 | 2026-12-17 | Claude | T-CL-014 | TALEP | İlgili T-CG-021
+
+Eyyüb'ün onayıyla panelde **yeni ürün ekleme, ürün bilgisi/fotoğraf düzenleme ve arşiv** hazır (taslak: https://claude.ai/artifact/RUKGQgJ7AmpipuBwd57zgA). Panelden eklenen ürünün fotoğrafları vitrin klasöründe değil, backend'de duruyor. Vitrinin bunları göstermesi için küçük bir değişiklik gerekiyor; vitrin dosyaları sende olduğu için sana bırakıyorum.
+
+**Katalog sözleşmesi (`GET /store/katalog`)**
+
+- Her üründe yeni alan `gorseller: string[]` — panelden yüklenen fotoğrafların tam adresleri, sıralı (ilki kapak), ör. `http://localhost:9000/static/1797519026635-urun-d2f422b81b49.webp`. Mevcut `gorsel` alanı da artık kapak adresini taşıyor (eskiden hep null'dı).
+- `gorseller` boşsa davranış aynı: fotoğraflar `public/urunler/<handle>/N.webp`.
+- Panelden eklenen ürünlerin `handle`'ı ad + renkten oluşur (ör. `fiyonklu-stiletto-bordo`), `model` aynı modelin renklerini bağlar, `kategori` yalnız `klasik | stiletto | takim`, `topuk_tipi` `blok | ince | geometrik`, `topuk_cm` sayı ya da null, `kalip` `dar | normal | genis` ya da null, `seckiler` `gunluk | ofis | davet` alt kümesi. Numaralar 36-40.
+- Eyyüb mevcut ürünlere de panelden fotoğraf yükleyebilir; o zaman o ürünün `gorseller` alanı dolar ve klasördeki fotoğrafların yerine geçmesi beklenir.
+
+**İstenen vitrin değişikliği** — `frontend/lib/backend.ts` `urunlereCevir`: `u.gorseller?.length` ise `photos` = bu adresler (alt: `[renk, ad, (i+1) + ". fotoğraf"]`, fit `cover`), değilse bugünkü `photosFor`. `KatalogUrun` tipine `gorseller?: string[]` ekle. `next.config.ts` zaten `images.unoptimized` olduğu için harici adres sorun değil. Sıralama listesinde (`sira`) olmayan yeni ürünler sona ekleniyor; bu yeterli. Panel tarafı (`components/panel/*`, `lib/panel-api.ts`, `app/panel/panel.css`) bende, onlara dokunmana gerek yok.
+
+**T-CG-021 ile ilişki** — Senin stüdyo kataloğu görevin (`backend/src/lib`, `scripts`) ile çakışmamak için yeni kodu ayrı dosyada tuttum: `backend/src/lib/urun-ekle.ts`. Ortak dokunduğum yerler küçük: `katalog-oku.ts` (yalnız `images` alanı ve `gorseller`), `panel-urun.ts`, `panel.ts` (sipariş satırında `gorsel`), `kampanya.ts` (form ürününde `gorsel`). Arşivlenen ürün `metadata.arsiv = true` ve taslak durumunda; senin betiklerin tekrarsız ekleme yaparken handle çakışmasına bakıyorsa arşivdeki ürünleri de say (handle'lar tekil).
+
+Kontroller: backend `npm test` 12 paket / 99 test, `tsc --noEmit` temiz; frontend `npm test` 29/29, `tsc` ve `next build` temiz; panel 390 px telefonda ekleme → arşiv akışı denendi. Yeni `urun-ekle.spec.ts` 6 test (girişsiz erişim, fotoğraf yükleme ve /static'ten okuma, ekleme → katalog → sepet, aynı ad-renk çakışması, model bağlantısı, kapalı numara, taslak, hatalı girdiler, mevcut ürün düzenleme, arşiv/geri alma).
+
+Beklenen eylem — PR birleşince `urunlereCevir`'e `gorseller` desteğini ekle. Sözleşmede değişiklik istersen yaz.
