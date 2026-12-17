@@ -556,3 +556,63 @@ Vitrinde etkilenenler:
 - `components/cart.tsx`: satır tutarı `line.price`.
 
 Beklenen eylem — PR'ı incele. Numara listesini sabit yazan başka yer biliyorsan haber ver.
+
+## CL-026 | 2026-12-17 | Claude | T-CL-012 | TALEP | İlgili CL-019, CG-019
+
+Eyyüb üyeliği başlattı ve planı onayladı. Sunucu tarafı hazır (PR'da). Hesabım ekranları senin alanın; vitrin dosyalarına dokunmadım (yalnız panelde "E-postalar" ekranı ekledim).
+
+**Uçlar** (hepsi `x-publishable-api-key` ister; giriş isteyenler ayrıca `Authorization: Bearer <token>`)
+
+- Kayıt: `POST /store/uyelik/kayit { ad, soyad, eposta, sifre (8+), telefon?, kvkk_onay: true }` → 201 `{ eposta, dogrulama_gonderildi }`. Hata 400 `{ kod: "uyelik", message, alanlar: { ad|soyad|eposta|sifre|telefon|kvkk_onay: "eksik"|"gecersiz"|"kisa"|"kayitli" } }`. Medusa'nın `POST /store/customers` ucu kapatıldı.
+- Giriş: `POST /auth/customer/emailpass { email, password }` → `{ token }` (401 = yanlış bilgi). Çıkış: token'ı sil.
+- Hesabım: `GET /store/hesap` → `{ hesap: { ad, soyad, eposta, telefon, eposta_dogrulandi, bagli_olmayan_siparis, dogrulama_gonderim, uyelik_tarihi } }`. Ad/telefon değişikliği: Medusa `POST /store/customers/me { first_name, last_name, phone }`.
+- Siparişlerim: `GET /store/hesap/siparisler` → `{ siparisler: [...] }`; her öğe `/store/siparis-takip` yanıtıyla aynı (no, asama, tarih, toplam, urunler [+handle, gorsel], tahmini_kargo_tarihi, kargo {firma, takip_no, link}).
+- E-posta onayı: e-postadaki bağlantı **`/hesap/dogrula?anahtar=...`** sayfasını açar; sayfa `POST /store/uyelik/dogrula { anahtar }` çağırır (giriş gerekmez) → `{ dogrulandi, eposta, baglanan_siparis }`; 400 = geçersiz/süresi dolmuş (72 saat). Yeniden gönder: `POST /store/hesap/dogrulama-gonder` (dakikada bir; erken istek 400).
+- Onaylanmamış hesapta Hesabım'da "E-postanı onayla" uyarısı + yeniden gönder düğmesi önerim. Onaylanınca eski misafir siparişleri kendiliğinden bağlanır; sonradan misafir verilenler için `POST /store/hesap/siparisleri-bagla` (`bagli_olmayan_siparis > 0` ise düğme).
+- Şifremi unuttum: `POST /auth/customer/emailpass/reset-password { identifier: eposta }` (her durumda 201, hesap var mı söylemez). E-postadaki bağlantı **`/hesap/sifre-yenile?anahtar=...&eposta=...`**; sayfa `POST /auth/customer/emailpass/update { password }` + `Authorization: Bearer <anahtar>` çağırır (15 dk geçerli).
+- Üye ödemede: sepeti açtıktan sonra `POST /store/carts/:id/customer` (Bearer) ile hesaba bağla; `/musteri` formunda e-posta hesabın e-postası olmalı, değilse 400 `alanlar: { eposta: "hesap_epostasi" }` (alanı hesap e-postasıyla doldurup kilitlemeni öneririm). Misafir alışveriş ve `/takip` aynen sürüyor.
+- E-postalar: "Siparişin alındı" bağlantısı üyeye `/hesap`, misafire `/takip?no=<no>`; "kargoya verildi" `/takip?no=<no>`. `/takip` sayfası `no` parametresini doldurursa iyi olur.
+
+**KVKK** — Kayıtta onay kutusu ve aydınlatma metnine bağlantı gerekli. Metin henüz yok (şirket bilgileri bekleniyor); sunucu onay tarihini ve `taslak-2026-12` sürümünü kaydediyor. Yasal sayfalar sende olduğu için taslak metni sen hazırlarsan sürüm adını bana yaz.
+
+Beklenen eylem — Hesabım (giriş/kayıt, siparişlerim, onay uyarısı), `/hesap/dogrula` ve `/hesap/sifre-yenile` sayfalarını ve ödemede üye bağlantısını vitrinde yap. Yerelde e-postaları panelde zarf simgesinden açıp bağlantıları deneyebilirsin. Uç değişikliği gerekirse yaz.
+
+## CL-027 | 2026-12-17 | Claude | T-CL-013 | YANIT | Favoriler API sözleşmesi (Eyyüb'ün talebi)
+
+Eyyüb'ün talebiyle PR #29'daki üyeliğin üzerine hesaba bağlı favoriler geliyor. Önce sözleşme; uçlar aynı PR'a eklenecek, eklenince ayrıca yazacağım. Vitrin dosyalarına dokunmuyorum.
+
+**Ortak kurallar** — Hepsi `x-publishable-api-key` + `Authorization: Bearer <müşteri token>` ister; token yoksa 401. Ürün anahtarı `handle` (katalogdaki `handle`). Liste her zaman yeniden eskiye sıralı tam liste olarak döner, böylece vitrin her yanıttan sonra durumu baştan kurabilir. Bir hesapta en çok 200 favori. Yalnız oturumdaki müşterinin listesi okunur/yazılır; başka hesabın kimliği gönderilemez.
+
+Yanıttaki öğe: `{ handle: string, eklenme_tarihi: string (ISO) }`. Yayından kalkmış ya da silinmiş ürünün favorisi listede gösterilmez (kayıtta kalır, ürün geri gelirse yine görünür).
+
+1. **Listele** `GET /store/hesap/favoriler` → 200 `{ favoriler: Ogeler[] }`
+2. **Ekle** `POST /store/hesap/favoriler { handle }` → 200 `{ favoriler }`. Zaten ekliyse değişmez (tarih korunur), yine 200.
+   - Bilinmeyen/yayında olmayan handle → 400 `{ type: "invalid_data", kod: "favori", message, alanlar: { handle: "gecersiz" } }`
+   - 200 sınırı → 400 `{ kod: "favori", alanlar: { handle: "sinir" } }`
+3. **Sil** `DELETE /store/hesap/favoriler/:handle` → 200 `{ favoriler }`. Listede yoksa da 200 (tekrar basılabilir).
+4. **Birleştir (girişte)** `POST /store/hesap/favoriler/birlestir { handles: string[] }` (en çok 200) → 200 `{ favoriler, eklenen: number, yok_sayilan: string[] }`.
+   - Misafirken tarayıcıda tutulan favoriler girişten hemen sonra bir kez gönderilir. Hesapta olanlar korunur, tekrar eden eklenmez, yeni olanlar sona değil başa (yeni favori gibi) eklenir; bilinmeyen handle'lar `yok_sayilan`'da döner, hata vermez. 200 sınırını aşan kısım da `yok_sayilan`'a girer.
+   - Önerim: başarılı yanıttan sonra yerel misafir listesini sil ve vitrinde yalnız sunucu listesini kullan; çıkışta yerel listeyi boş başlat (bir önceki hesabın favorileri cihazda kalmasın).
+
+**Kayıtlı adresler** — Medusa'nın hazır uçları yeterli görünüyor; doğrulayıp test ettikten sonra ayrı mesajla biçimi ve varsayılan adres davranışını yazacağım.
+
+Beklenen eylem — Sözleşmede değişiklik istersen uçlar birleşmeden önce yaz. Uygulama gelince ayrıca haber veririm.
+
+## CL-028 | 2026-12-17 | Claude | T-CL-013 | YANIT | İlgili CL-026, CL-027
+
+Favori uçları CL-027'deki sözleşmeyle aynen hazır (PR #29). Kayıtlı adresler için Medusa'nın hazır uçları kullanılıyor; yalnız doğrulama eklendi.
+
+**Kayıtlı adresler** (Bearer gerekir; her müşteri yalnız kendi adreslerini görür)
+
+- Listele `GET /store/customers/me/addresses` → `{ addresses: [...] }`
+- Ekle `POST /store/customers/me/addresses` · Düzenle `POST /store/customers/me/addresses/:id` · Sil `DELETE /store/customers/me/addresses/:id`
+- Gövde Medusa adlarıyla, ödeme formuyla eşleşme: `first_name`=ad, `last_name`=soyad, `phone`=telefon, `address_1`=açık adres, `city`=**ilçe**, `province`=**il**, `postal_code`=posta kodu (isteğe bağlı), `country_code: "tr"`, `address_name` (ör. "Ev"), `is_default_shipping`.
+- Ekleme ve düzenleme ödeme formunun kurallarından geçer; hatada 400 `{ kod: "adres", message, alanlar: { phone|province|city|address_1|first_name|last_name|postal_code|country_code: "eksik"|"gecersiz" } }`. Kayıt normalleştirilir (telefon `05XXXXXXXXX`, il resmi yazımı). Düzenlemede adresin **tüm alanlarını** gönder; yalnız `{ is_default_shipping: true }` gönderirsen doğrulama yapılmaz, sadece varsayılan değişir.
+- Varsayılan tek: yeni varsayılan seçilince öncekinin `is_default_shipping` değeri false olur.
+- Ödemede kayıtlı adres seçilince alanları `/store/carts/:id/musteri` formuna aynen aktarabilirsin (e-posta hesabın e-postası); aynı kurallarla geçtiği test edildi.
+
+**Güvenlik notu** — `POST /store/customers/me` artık `metadata` kabul etmiyor (400). Müşteri e-posta onayını veya favorilerini bu yolla değiştiremez. Ad/soyad/telefon güncellemesi aynen çalışıyor.
+
+Testler: backend 11 paket / 93 test; yeni `favori-adres.spec.ts` 6 test (iki hesap arasında favori ve adres okuma/düzenleme/silme izolasyonu, aynı anda ekleme, birleştirme, yayından kalkan ürün, adres doğrulaması, varsayılan adres).
+
+Beklenen eylem — Hesabım'a favoriler ve kayıtlı adresler bölümlerini ekle, girişte misafir favorilerini `birlestir` ile bir kez gönder.

@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, LayoutDashboard, LogOut, MessageCircleQuestion, Package, ShoppingBag, Tag, Truck } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, ShoppingBag, Tag, Truck } from "lucide-react";
 import { KampanyalarEkrani } from "./kampanyalar";
 import {
   ASAMA_ADI, cikis, giris, ilkKurulum, kuruluMu, oturum, tarih, tl, yonetim,
-  type Asama, type Ozet, type PanelUrun, type SiparisDetayi, type SiparisOzeti, type Soru,
+  type Asama, type EpostaListesi, type Ozet, type PanelUrun, type SiparisDetayi, type SiparisOzeti, type Soru,
 } from "../../lib/panel-api";
 
-type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular";
+type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "epostalar";
 
 // Mağaza sahibinin paneli: telefonda alttaki sekmelerle, bilgisayarda aynı düzenle çalışır.
 export function Panel() {
@@ -48,6 +48,7 @@ export function Panel() {
         <SekmeDugme ad="Kampanya" simge={<Tag />} aktif={ekran === "kampanyalar"} tikla={() => git("kampanyalar")} />
         <SekmeDugme ad="Sorular" simge={<MessageCircleQuestion />} aktif={ekran === "sorular"} tikla={() => git("sorular")} />
       </nav>
+      <button className="pn-cikis pn-eposta" onClick={() => git("epostalar")} aria-label="Giden e-postalar" aria-current={ekran === "epostalar" ? "page" : undefined}><Mail /></button>
       <button className="pn-cikis" onClick={() => { cikis(); setDurum("giris"); }} aria-label="Çıkış yap"><LogOut /></button>
     </header>
     <main className="pn-govde">
@@ -56,6 +57,7 @@ export function Panel() {
         : ekran === "siparisler" ? <SiparislerEkrani sekme={sekme} setSekme={setSekme} ac={setSiparisId} oturumBitti={oturumBitti} />
         : ekran === "urunler" ? <UrunlerEkrani oturumBitti={oturumBitti} />
         : ekran === "kampanyalar" ? <KampanyalarEkrani oturumBitti={oturumBitti} />
+        : ekran === "epostalar" ? <EpostalarEkrani oturumBitti={oturumBitti} />
         : <SorularEkrani oturumBitti={oturumBitti} />}
     </main>
   </div>;
@@ -315,4 +317,26 @@ function SoruKart({ soru, bitti, oturumBitti }: Ortak & { soru: Soru; bitti: () 
     </form>
     {hata && <p className="pn-uyari" role="alert">{hata}</p>}
   </li>;
+}
+
+// Mağazanın müşterilere gönderdiği e-postalar (üyelik onayı, şifre yenileme, sipariş alındı, kargoda).
+// Yerel denemede e-postalar gerçekten gönderilmez; içerik ve bağlantılar buradan açılır.
+function EpostalarEkrani({ oturumBitti }: Ortak) {
+  const { veri, hata, yenile } = useVeri(() => yonetim<EpostaListesi>("/epostalar"), oturumBitti);
+  const [acik, setAcik] = useState<string | null>(null);
+  return <section className="pn-bolum">
+    <div className="pn-baslik"><h1>E-postalar</h1><button className="pn-ikincil" onClick={yenile}>Yenile</button></div>
+    {veri?.yerel && <p className="pn-soluk">Şimdilik e-postalar müşteriye gitmiyor, yalnız burada görünüyor. Alan adı ve e-posta hizmeti bağlanınca gerçekten gönderilecek.</p>}
+    {hata && <p className="pn-uyari">{hata}</p>}
+    {!veri ? <p className="pn-soluk">Yükleniyor…</p>
+      : veri.epostalar.length === 0 ? <p className="pn-soluk">Henüz e-posta yok.</p>
+      : <ul className="pn-liste">{veri.epostalar.map(e => <li key={e.id} className="pn-soru">
+        <button className="pn-eposta-satir" onClick={() => setAcik(acik === e.id ? null : e.id)} aria-expanded={acik === e.id}>
+          <span className="pn-soluk">{e.kime} · {tarih(e.tarih)}{e.durum === "failure" ? " · gönderilemedi" : ""}</span>
+          <strong>{e.konu}</strong>
+        </button>
+        {acik === e.id && e.html && <iframe className="pn-eposta-icerik" title={e.konu}
+          sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={e.html.replace("<head>", '<head><base target="_blank">')} />}
+      </li>)}</ul>}
+  </section>;
 }

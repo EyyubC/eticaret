@@ -99,3 +99,9 @@ export type KampanyaDetayi = KampanyaOzeti & {
 };
 export type KampanyaFormUrunu = { product_id: string; ad: string; handle: string; yayinda: boolean; normal: number | null; en_dusuk_30: number | null; numaralar: string[] };
 export const KAMPANYA_DURUMU: Record<KampanyaDurumu, string> = { yayinda: "Yayında", planlandi: "Planlandı", bitti: "Bitti" };
+
+// Giden e-postalar (üyelik ve sipariş e-postaları). html yalnız yerel denemede gelir.
+export type EpostaListesi = {
+  yerel: boolean;
+  epostalar: { id: string; kime: string; sablon: string; tarih: string; durum: string; konu: string; metin?: string; html?: string }[];
+};

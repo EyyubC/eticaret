@@ -121,3 +121,26 @@ export function sepetMusteriDogrula(cart: { email?: string | null; shipping_addr
 }
 
 export const MUSTERI_HATA_MESAJI = "Müşteri bilgilerinde eksik veya hatalı alan var"
+
+// Hesaptaki kayıtlı adres (Medusa /store/customers/me/addresses gövdesi) ödeme formuyla aynı kurallardan geçer;
+// böylece kayıtlı adres seçilince /musteri ucu reddetmez. Alanlar Medusa adlarıyla döner (ör. telefon → phone).
+export const ADRES_ALANLARI = ["first_name", "last_name", "phone", "address_1", "address_2", "city", "province", "postal_code", "country_code"] as const
+const ADRES_ALAN_ADI: Partial<Record<Alan, string>> = {
+  ad: "first_name", soyad: "last_name", telefon: "phone", il: "province", ilce: "city", acik_adres: "address_1", posta_kodu: "postal_code",
+}
+export function kayitliAdresDogrula(a: Record<string, any>):
+  | { gecerli: true; adres: ReturnType<typeof sepetAdresi> & { address_2: null } }
+  | { gecerli: false; alanlar: Record<string, AlanHatasi> } {
+  const sonuc = musteriDogrula({
+    ad: a.first_name, soyad: a.last_name, telefon: a.phone, eposta: "adres@ornek.tr",
+    il: a.province, ilce: a.city, acik_adres: [a.address_1, a.address_2].filter(Boolean).join(" "), posta_kodu: a.postal_code,
+  })
+  const ulke = String(a.country_code ?? "tr").toLowerCase()
+  if (!sonuc.gecerli || ulke !== "tr") {
+    const alanlar: Record<string, AlanHatasi> = {}
+    if (!sonuc.gecerli) for (const [k, v] of Object.entries(sonuc.alanlar)) alanlar[ADRES_ALAN_ADI[k as Alan] ?? k] = v!
+    if (ulke !== "tr") alanlar.country_code = "gecersiz"
+    return { gecerli: false, alanlar }
+  }
+  return { gecerli: true, adres: { ...sepetAdresi(sonuc.bilgi), address_2: null } }
+}

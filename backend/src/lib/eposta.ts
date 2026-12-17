@@ -1,0 +1,106 @@
+import { Modules } from "@medusajs/framework/utils"
+
+// Mağazanın gönderdiği bütün e-postalar burada üretilir (konu, düz metin ve HTML).
+// Gönderimi Medusa'nın bildirim (notification) modülü yapar; yerelde "eposta-dosya" sağlayıcısı
+// e-postayı klasöre yazar ve panelde gösterir. Gerçek sağlayıcı takılınca bu dosya değişmez.
+
+export const MAGAZA_ADI = process.env.MAGAZA_ADI || "Walk Women"
+// E-postalardaki bağlantıların açılacağı vitrin adresi. Alan adı alınınca .env'de VITRIN_URL değişir.
+export const vitrinUrl = () => (process.env.VITRIN_URL || "http://127.0.0.1:3000").replace(/\/+$/, "")
+
+export type Sablon = "uyelik-dogrula" | "sifre-sifirla" | "siparis-alindi" | "kargoya-verildi"
+
+type Urun = { ad: string; secenek?: string | null; adet: number }
+export type SablonVerisi = {
+  "uyelik-dogrula": { ad?: string | null; link: string }
+  "sifre-sifirla": { link: string }
+  "siparis-alindi": { ad?: string | null; no: number; urunler: Urun[]; toplam: number; tahmini_kargo_tarihi: string; link: string }
+  "kargoya-verildi": { ad?: string | null; no: number; takip_no: string; takip_link: string; link: string }
+}
+
+export type Eposta = { konu: string; metin: string; html: string }
+
+const kacir = (s: unknown) => String(s ?? "").replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" })[c]!)
+const tl = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL"
+const gun = (t: string) => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "Europe/Istanbul" })
+const selam = (ad?: string | null) => (ad ? `Merhaba ${ad},` : "Merhaba,")
+
+// Her e-posta: selam + paragraflar + (isteğe bağlı) düğme + kapanış. Metin ve HTML aynı içerikten üretilir.
+function kur(konu: string, ad: string | null | undefined, paragraflar: string[], dugme?: { yazi: string; link: string }, liste?: string[]): Eposta {
+  const metin = [selam(ad), "", ...paragraflar.flatMap((p) => [p, ""]),
+    ...(liste?.length ? [...liste.map((s) => `- ${s}`), ""] : []),
+    ...(dugme ? [`${dugme.yazi}: ${dugme.link}`, ""] : []),
+    MAGAZA_ADI].join("\n")
+  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${kacir(konu)}</title></head>
+<body style="margin:0;background:#f6f3f0;font-family:Arial,Helvetica,sans-serif;color:#222">
+<div style="max-width:520px;margin:0 auto;padding:24px">
+<div style="background:#fff;border-radius:12px;padding:24px">
+<p style="font-size:18px;font-weight:bold;margin:0 0 16px">${kacir(MAGAZA_ADI)}</p>
+<p>${kacir(selam(ad))}</p>
+${paragraflar.map((p) => `<p style="line-height:1.5">${kacir(p)}</p>`).join("\n")}
+${liste?.length ? `<ul>${liste.map((s) => `<li>${kacir(s)}</li>`).join("")}</ul>` : ""}
+${dugme ? `<p style="margin:24px 0"><a href="${kacir(dugme.link)}" style="background:#222;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${kacir(dugme.yazi)}</a></p>
+<p style="font-size:12px;color:#777;word-break:break-all">Düğme çalışmazsa bu adresi tarayıcına yapıştır: ${kacir(dugme.link)}</p>` : ""}
+</div>
+<p style="font-size:12px;color:#999;text-align:center">${kacir(MAGAZA_ADI)} · Bu e-postayı mağazadaki işlemin nedeniyle aldın.</p>
+</div></body></html>`
+  return { konu, metin, html }
+}
+
+export function epostaOlustur<S extends Sablon>(sablon: S, v: SablonVerisi[S]): Eposta {
+  switch (sablon) {
+    case "uyelik-dogrula": {
+      const d = v as SablonVerisi["uyelik-dogrula"]
+      return kur(`${MAGAZA_ADI} üyeliğini onayla`, d.ad, [
+        "Üyeliğin açıldı. E-posta adresinin sana ait olduğunu onaylamak için aşağıdaki düğmeye bas.",
+        "Onaydan sonra bu e-postayla daha önce verdiğin siparişler de Hesabım sayfanda görünür.",
+        "Bu üyeliği sen açmadıysan e-postayı dikkate alma; hiçbir işlem yapılmaz.",
+      ], { yazi: "E-postamı onayla", link: d.link })
+    }
+    case "sifre-sifirla": {
+      const d = v as SablonVerisi["sifre-sifirla"]
+      return kur(`${MAGAZA_ADI} şifre yenileme`, null, [
+        "Şifreni yenilemek için bir istek aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye bas. Bağlantı 15 dakika geçerli.",
+        "Bu isteği sen yapmadıysan e-postayı dikkate alma; şifren değişmez.",
+      ], { yazi: "Yeni şifre belirle", link: d.link })
+    }
+    case "siparis-alindi": {
+      const d = v as SablonVerisi["siparis-alindi"]
+      return kur(`Siparişin alındı (no ${d.no})`, d.ad, [
+        `${d.no} numaralı siparişin alındı, teşekkür ederiz. Ödemen onaylandı.`,
+        `Tahmini kargoya veriliş: ${gun(d.tahmini_kargo_tarihi)}. Kargoya verildiğinde DHL takip numarasıyla ayrıca e-posta göndereceğiz.`,
+        `Toplam: ${tl(d.toplam)}`,
+      ], { yazi: "Siparişimi gör", link: d.link },
+      d.urunler.map((u) => `${u.adet} × ${u.ad}${u.secenek ? ` (${u.secenek})` : ""}`))
+    }
+    case "kargoya-verildi": {
+      const d = v as SablonVerisi["kargoya-verildi"]
+      return kur(`Siparişin kargoda (no ${d.no})`, d.ad, [
+        `${d.no} numaralı siparişin DHL ile kargoya verildi.`,
+        `DHL takip numarası: ${d.takip_no}`,
+        `Kargonu DHL sitesinden izleyebilirsin: ${d.takip_link}`,
+      ], { yazi: "Siparişimi gör", link: d.link })
+    }
+  }
+  throw new Error(`Bilinmeyen e-posta şablonu: ${sablon}`)
+}
+
+// E-postayı gönderir. idempotency_key aynı olan ikinci istek tekrar gönderilmez (ör. aynı sipariş için iki "alındı").
+// Gönderim hatası asıl işlemi (sipariş, kargo) bozmaz; hata kaydedilir ve false döner.
+export async function epostaGonder<S extends Sablon>(
+  container: any, alici: string, sablon: S, veri: SablonVerisi[S], tekrarAnahtari?: string,
+): Promise<boolean> {
+  const e = epostaOlustur(sablon, veri)
+  try {
+    const bildirim: any = container.resolve(Modules.NOTIFICATION)
+    await bildirim.createNotifications({
+      to: alici, channel: "email", template: sablon, data: veri as any,
+      content: { subject: e.konu, text: e.metin, html: e.html },
+      ...(tekrarAnahtari ? { idempotency_key: tekrarAnahtari } : {}),
+    })
+    return true
+  } catch (hata: any) {
+    container.resolve("logger")?.warn?.(`E-posta gönderilemedi (${sablon} → ${alici}): ${hata?.message ?? hata}`)
+    return false
+  }
+}
