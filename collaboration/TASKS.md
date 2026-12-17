@@ -188,9 +188,11 @@ Eyyüb'ün talebiyle doğrulanmış müşteri değerlendirmeleri (yıldız + yor
 
 Kapsam: `backend/` (`modules/urun-yorum`, `lib/yorum.ts`, `/store/yorumlar*`, `/store/hesap/yorumlar*`, `/admin/panel/yorumlar*`, panel özetinde `bekleyen_yorum`), panelde Yorumlar ekranı (`frontend/components/panel/panel.tsx`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`). Vitrin dosyalarına dokunulmadı. Kontroller: backend `npm test` 12 paket / 98 test (yeni `yorum.spec.ts` 5: teslim şartı, onay akışı, ortalama/özet, düzenleyince yeniden onay, iki hesap arası izolasyon, aynı anda gönderim, yayından kalkan ürün), backend ve frontend `tsc --noEmit`, frontend `npm test` 23/23, `next build` temiz; gerçek Medusa ile uçtan uca deneme ve panel 390 px'te denendi.
 
-## T-CG-023 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-023 | ChatGPT | İncelemede | 2026-12-17
 
 Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo bileşeni, fotoğraf stilleri ve gerekirse stüdyo fonu yardımcı kodu ve testleri. Bitiş ölçütü katalog ve galeri görünümlerinde fon tutarlılığı ve ürün renklerinin kontrolü.
+
+[PR #37](https://github.com/EyyubC/eticaret/pull/37) · 31 model / 130 vitrin kopyası, orijinaller korunuyor. 40/40 test, üretim derlemesi, 130 boyut ve bileşen yolu kontrolü geçti. İlk başlatmada npm run dev veya npm run build ile kopyalar hazırlanır.
 
 ## T-CL-014 | Claude Code | İncelemede | 2026-12-17
 
