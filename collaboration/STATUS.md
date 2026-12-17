@@ -1,6 +1,12 @@
 # Proje durumu
 
-## Walk Women · 16 Aralık 2026 · Her yeni oturumda önce burayı oku
+## Walk Women · 17 Aralık 2026 · Her yeni oturumda önce burayı oku
+
+- #26–28 birleşti. Üyelik için #29 ve ardından #30, sepet için [#31](https://github.com/EyyubC/eticaret/pull/31) incelemede. Birleştirme Eyyüb’de.
+- T-CG-018 sepette numara değiştirme, stok yetersizliğinde satırı koruma ve kampanya fiyatı. #30 ile birlikte 29 test, tip kontrolü ve derleme geçti. İki ortak dosyada yerel birleştirme temiz. Mobil ve masaüstü tarayıcıda ayrıca doğrula.
+- Sıradaki iş hesaba bağlı favoriler, ardından kayıtlı adresler. Eyyüb'e Claude için görev metni verildi. Başlamadan önce API sözleşmesini ve PR durumunu kontrol et. Sonraki işler ilçe seçimi, yorumlar ve filtre başına sonuç sayısı. Banner kadrajı ve yayın öncesi kontroller geçerli.
+
+## 16 Aralık 2026 · Önceki durum
 
 Eyyüb her aşamayı ayrı oturumda, sırayla yürütmek istiyor. Önce [görevleri](TASKS.md), gelen kutunu ve son PR durumunu kontrol et. Bitmiş işi tekrarlama. Her teslimde bu kaydı güncelle. PR birleştirme Eyyüb’de.
 
