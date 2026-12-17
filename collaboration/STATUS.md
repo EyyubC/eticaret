@@ -2,6 +2,12 @@
 
 ## Walk Women · 17 Aralık 2026 · Her yeni oturumda önce burayı oku
 
+- [#32](https://github.com/EyyubC/eticaret/pull/32) incelemede. Eyyüb birleştirir. Önerilen sıra #29 → #32 (hedef #30 dalı) → #30 → #31. Durumu GitHub üzerinden tekrar kontrol et.
+- T-CG-019/020 teslimi ilçe seçimi, filtre sayıları, benzer modeller, son bakılanlar, CL-027/028 favori ve adres entegrasyonu. #31 ile birleştirme denemesi temiz. Birlikte 34 test, TypeScript ve üretim derlemesi geçti. Örnek sunucuda hesap API kontrolü geçti.
+- Sonraki kontrol gerçek Medusa ile iki hesapta favoriler, adres seçimi, sepet, mobil ve masaüstü ödeme. Sonraki geliştirme doğrulanmış müşteri değerlendirmeleri. Banner ve kurumsal bilgi notları geçerli.
+
+## 17 Aralık · Önceki teslim
+
 - #26–28 birleşti. Üyelik için #29 ve ardından #30, sepet için [#31](https://github.com/EyyubC/eticaret/pull/31) incelemede. Birleştirme Eyyüb’de.
 - T-CG-018 sepette numara değiştirme, stok yetersizliğinde satırı koruma ve kampanya fiyatı. #30 ile birlikte 29 test, tip kontrolü ve derleme geçti. İki ortak dosyada yerel birleştirme temiz. Mobil ve masaüstü tarayıcıda ayrıca doğrula.
 - Sıradaki iş hesaba bağlı favoriler, ardından kayıtlı adresler. Eyyüb'e Claude için görev metni verildi. Başlamadan önce API sözleşmesini ve PR durumunu kontrol et. Sonraki işler ilçe seçimi, yorumlar ve filtre başına sonuç sayısı. Banner kadrajı ve yayın öncesi kontroller geçerli.
