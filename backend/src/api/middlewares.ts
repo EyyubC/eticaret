@@ -58,6 +58,9 @@ export default defineMiddlewares({
     { matcher: "/store/customers/me", methods: ["POST"], middlewares: [metadataYazilamaz] },
     { matcher: "/store/customers/me/addresses*", methods: ["POST"], middlewares: [kayitliAdres] },
     { matcher: "/store/hesap*", middlewares: [authenticate("customer", ["session", "bearer"])] },
+    // İade talebi: üye girişliyse kendi siparişi, değilse sipariş no + e-posta (T-CL-016). Müşteri en çok 3 fotoğraf ekler.
+    { matcher: "/store/iadeler*", middlewares: [authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true })] },
+    { matcher: "/store/iadeler", methods: ["POST"], bodyParser: { sizeLimit: "15mb" } },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [odemeOncesiMusteri] },
     // Panelden fotoğraf yükleme (telefonda küçültülmüş, base64): varsayılan gövde sınırı yetmez.
     { matcher: "/admin/panel/fotograflar", methods: ["POST"], bodyParser: { sizeLimit: "40mb" } },
