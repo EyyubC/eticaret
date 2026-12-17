@@ -29,3 +29,5 @@ build
 !.env.test
 sim/durum.json
 /private/giden-epostalar
+# Panelden yüklenen ürün fotoğrafları (yerel dosya modülü, /static adresinden sunulur)
+/static

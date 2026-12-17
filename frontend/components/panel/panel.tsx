@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, ShoppingBag, Star, Tag, Truck } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, ShoppingBag, Star, Tag, Truck } from "lucide-react";
 import { KampanyalarEkrani } from "./kampanyalar";
+import { UrunFormu } from "./urun-formu";
 import {
-  ASAMA_ADI, cikis, giris, ilkKurulum, kuruluMu, oturum, tarih, tl, yonetim,
-  type Asama, type EpostaListesi, type Ozet, type PanelUrun, type PanelYorum, type SiparisDetayi, type SiparisOzeti, type Soru,
+  ASAMA_ADI, URUN_DURUMU, cikis, giris, ilkKurulum, kapak, kuruluMu, oturum, tarih, tl, yonetim,
+  type Asama, type UrunDurumu, type EpostaListesi, type Ozet, type PanelUrun, type PanelYorum, type SiparisDetayi, type SiparisOzeti, type Soru,
 } from "../../lib/panel-api";
 
 type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "yorumlar" | "epostalar";
@@ -196,7 +197,7 @@ function SiparisEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: ()
     {s.asama !== "iptal" && <ol className="pn-adimlar">{ADIMLAR.map((a, i) => <li key={a} className={i <= sira ? "tamam" : ""}>{ASAMA_ADI[a]}</li>)}</ol>}
     <div className="pn-kutucuk">
       {s.urunler.map((u, i) => <div key={i} className="pn-urun-satir">
-        {u.handle && <img src={`/urunler/${u.handle}/1.webp`} alt="" width={56} height={56} />}
+        {(u.gorsel || u.handle) && <img src={u.gorsel || `/urunler/${u.handle}/1.webp`} alt="" width={56} height={56} />}
         <div><strong>{u.ad}</strong><span>{u.secenek} · {u.adet} adet · {tl(u.birim_fiyat)}</span></div>
       </div>)}
       <span className="pn-soluk">Ürünler {tl(s.ara_toplam)} · Kargo {tl(s.kargo)} · <b>Toplam {tl(s.toplam)}</b></span>
@@ -228,38 +229,64 @@ function SiparisEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: ()
   </section>;
 }
 
+// Ürünler: satışta / yayında değil / arşiv sekmeleri, yeni ürün ekleme ve düzenleme (T-CL-014).
 function UrunlerEkrani({ oturumBitti }: Ortak) {
   const { veri, setVeri, hata } = useVeri(async () => (await yonetim<{ urunler: PanelUrun[] }>("/urunler")).urunler, oturumBitti);
   const [acik, setAcik] = useState<string | null>(null);
+  const [sekme, setSekme] = useState<UrunDurumu>("satista");
+  const [form, setForm] = useState<{ id?: string } | null>(null);
+  const [bilgi, setBilgi] = useState("");
   if (hata) return <p className="pn-uyari">{hata}</p>;
   if (!veri) return <p className="pn-soluk">Yükleniyor…</p>;
-  const degisti = (u: PanelUrun) => setVeri(veri.map(x => x.id === u.id ? u : x));
+  const degisti = (u: PanelUrun) => setVeri(veri.some(x => x.id === u.id) ? veri.map(x => x.id === u.id ? u : x) : [u, ...veri]);
+  if (form) return <UrunFormu urun={form.id ? veri.find(u => u.id === form.id) : undefined} urunler={veri}
+    geri={() => setForm(null)} oturumBitti={oturumBitti}
+    bitti={(u, mesaj) => { degisti(u); setForm(null); setSekme(u.durum); setAcik(u.id); setBilgi(mesaj); }} />;
+  const liste = veri.filter(u => u.durum === sekme);
   return <section className="pn-bolum">
-    <div className="pn-baslik"><h1>Ürünler</h1><span className="pn-soluk">{veri.filter(u => u.yayinda).length} ürün satışta</span></div>
-    <ul className="pn-liste">{veri.map(u => <li key={u.id} className="pn-urun">
-      <button className="pn-urun-ust" aria-expanded={acik === u.id} onClick={() => setAcik(acik === u.id ? null : u.id)}>
-        <img src={`/urunler/${u.handle}/1.webp`} alt="" width={56} height={56} />
-        <span><strong>{u.ad}</strong>
-          <span className={u.yayinda ? "pn-iyi" : "pn-soluk"}>{u.yayinda ? "Satışta" : "Yayında değil"} · {u.fiyat != null ? tl(u.fiyat) : "fiyat yok"} · {u.numaralar.filter(n => n.acik).length} numara açık</span></span>
-      </button>
-      {acik === u.id && <UrunDuzenle urun={u} degisti={degisti} oturumBitti={oturumBitti} />}
-    </li>)}</ul>
+    <div className="pn-baslik"><h1>Ürünler</h1>
+      <button className="pn-ana" onClick={() => { setBilgi(""); setForm({}); }}><Plus /> Yeni ürün</button></div>
+    <div className="pn-cipler" role="tablist">
+      {(["satista", "taslak", "arsiv"] as const).map(d => <button key={d} role="tab" aria-selected={d === sekme} onClick={() => { setSekme(d); setBilgi(""); }}>
+        {URUN_DURUMU[d]} {veri.filter(u => u.durum === d).length}</button>)}
+    </div>
+    {bilgi && <p className="pn-iyi" role="status">{bilgi}</p>}
+    {liste.length === 0 ? <p className="pn-soluk">{sekme === "arsiv" ? "Arşivde ürün yok." : "Bu bölümde ürün yok."}</p>
+      : <ul className="pn-liste">{liste.map(u => <li key={u.id} className="pn-urun">
+        <button className="pn-urun-ust" aria-expanded={acik === u.id} onClick={() => { setAcik(acik === u.id ? null : u.id); setBilgi(""); }}>
+          <img src={kapak(u)} alt="" width={56} height={56} />
+          <span><strong>{u.ad}</strong>
+            <span className={u.durum === "satista" ? "pn-iyi" : "pn-soluk"}>{URUN_DURUMU[u.durum]} · {u.fiyat != null ? tl(u.fiyat) : "fiyat yok"} · {u.numaralar.filter(n => n.acik).length} numara açık</span></span>
+        </button>
+        {acik === u.id && <UrunDuzenle urun={u} degisti={u2 => {
+          degisti(u2);
+          if (u2.durum !== sekme) { setAcik(null); setBilgi(`"${u2.ad}" ${URUN_DURUMU[u2.durum]} bölümüne taşındı`); }
+        }}
+          duzenle={() => setForm({ id: u.id })} oturumBitti={oturumBitti} />}
+      </li>)}</ul>}
   </section>;
 }
 
-function UrunDuzenle({ urun, degisti, oturumBitti }: Ortak & { urun: PanelUrun; degisti: (u: PanelUrun) => void }) {
+function UrunDuzenle({ urun, degisti, duzenle, oturumBitti }: Ortak & { urun: PanelUrun; degisti: (u: PanelUrun) => void; duzenle: () => void }) {
   const [fiyat, setFiyat] = useState(urun.fiyat != null ? String(urun.fiyat) : "");
   const [mesgul, setMesgul] = useState(false);
   const [hata, setHata] = useState("");
   const [bilgi, setBilgi] = useState("");
+  const [arsivSor, setArsivSor] = useState(false);
   async function kaydet(govde: object, mesaj: string) {
     setMesgul(true); setHata(""); setBilgi("");
-    try { degisti((await yonetim<{ urun: PanelUrun }>(`/urunler/${urun.id}`, govde)).urun); setBilgi(mesaj); }
+    try { degisti((await yonetim<{ urun: PanelUrun }>(`/urunler/${urun.id}`, govde)).urun); setBilgi(mesaj); setArsivSor(false); }
     catch (e) { if (!oturumBitti(e)) setHata((e as Error).message); }
     finally { setMesgul(false); }
   }
   const sayi = Number(fiyat.replace(/\./g, "").replace(",", "."));
+  if (urun.durum === "arsiv") return <div className="pn-duzenle">
+    <p className="pn-soluk">Bu ürün arşivde: sitede görünmüyor ve satılmıyor. Eski siparişlerde olduğu gibi duruyor.</p>
+    <button className="pn-ikincil" disabled={mesgul} onClick={() => kaydet({ arsiv: false }, "Ürün arşivden çıkarıldı, Yayında değil bölümünde")}>Arşivden çıkar</button>
+    {hata && <p className="pn-uyari" role="alert">{hata}</p>}
+  </div>;
   return <div className="pn-duzenle">
+    <button className="pn-ikincil" onClick={duzenle}>Bilgileri ve fotoğrafları düzenle</button>
     <form className="pn-satir" onSubmit={e => { e.preventDefault(); kaydet({ fiyat: sayi }, "Fiyat kaydedildi"); }}>
       <label className="pn-fiyat">Fiyat (TL)<input inputMode="decimal" value={fiyat} onChange={e => setFiyat(e.target.value)} /></label>
       <button className="pn-ikincil" disabled={mesgul || !Number.isFinite(sayi) || sayi <= 0 || sayi === urun.fiyat}>Kaydet</button>
@@ -268,8 +295,22 @@ function UrunDuzenle({ urun, degisti, oturumBitti }: Ortak & { urun: PanelUrun; 
     <div className="pn-numaralar">{urun.numaralar.map(n => <button key={n.variant_id} aria-pressed={n.acik} disabled={mesgul}
       aria-label={`${n.numara} numara ${n.acik ? "açık, kapatmak için dokun" : "kapalı, açmak için dokun"}`}
       onClick={() => kaydet({ numaralar: { [n.variant_id]: !n.acik } }, `${n.numara} numara ${n.acik ? "kapatıldı" : "açıldı"}`)}>{n.numara}</button>)}</div>
-    <button className="pn-ikincil" disabled={mesgul} onClick={() => kaydet({ yayinda: !urun.yayinda }, urun.yayinda ? "Ürün yayından kaldırıldı" : "Ürün satışa açıldı")}>
-      {urun.yayinda ? "Yayından kaldır" : "Satışa aç"}</button>
+    <div className="pn-kaldir">
+      <strong>{urun.yayinda ? "Yayından kaldır" : "Satışa aç"}</strong>
+      <p className="pn-soluk">{urun.yayinda
+        ? "Ürün sitede görünmez, satılmaz. Yayında değil bölümünde durur, istediğinde tekrar satışa açılır."
+        : "Ürün sitede görünür ve satılmaya başlar."}</p>
+      <button className="pn-ikincil" disabled={mesgul} onClick={() => kaydet({ yayinda: !urun.yayinda }, urun.yayinda ? "Ürün yayından kaldırıldı" : "Ürün satışa açıldı")}>
+        {urun.yayinda ? "Yayından kaldır" : "Satışa aç"}</button>
+    </div>
+    <div className="pn-kaldir">
+      <strong>Arşive kaldır</strong>
+      <p className="pn-soluk">Artık satmayacağın ürün içindir. Listeden çıkar, Arşiv bölümüne gider. Eski siparişler bozulmaz. Arşivden geri alınabilir.</p>
+      {arsivSor ? <div className="pn-onay"><p>"{urun.ad}" sitede görünmeyecek ve satılmayacak. Emin misin?</p>
+        <div className="pn-satir"><button className="pn-tehlike" disabled={mesgul} onClick={() => kaydet({ arsiv: true }, "Ürün arşive kaldırıldı")}>Evet, arşive kaldır</button>
+          <button className="pn-ikincil" onClick={() => setArsivSor(false)}>Vazgeç</button></div></div>
+        : <button className="pn-tehlike-cizgi" disabled={mesgul} onClick={() => setArsivSor(true)}>Arşive kaldır</button>}
+    </div>
     {hata && <p className="pn-uyari" role="alert">{hata}</p>}
     {bilgi && <p className="pn-iyi" role="status">{bilgi}</p>}
   </div>;

@@ -188,6 +188,12 @@ Eyyüb'ün talebiyle doğrulanmış müşteri değerlendirmeleri (yıldız + yor
 
 Kapsam: `backend/` (`modules/urun-yorum`, `lib/yorum.ts`, `/store/yorumlar*`, `/store/hesap/yorumlar*`, `/admin/panel/yorumlar*`, panel özetinde `bekleyen_yorum`), panelde Yorumlar ekranı (`frontend/components/panel/panel.tsx`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`). Vitrin dosyalarına dokunulmadı. Kontroller: backend `npm test` 12 paket / 98 test (yeni `yorum.spec.ts` 5: teslim şartı, onay akışı, ortalama/özet, düzenleyince yeniden onay, iki hesap arası izolasyon, aynı anda gönderim, yayından kalkan ürün), backend ve frontend `tsc --noEmit`, frontend `npm test` 23/23, `next build` temiz; gerçek Medusa ile uçtan uca deneme ve panel 390 px'te denendi.
 
+## T-CL-015 | Claude Code | İncelemede | 2026-12-17
+
+Eyyüb'ün talebiyle panelden yeni ürün ekleme (çoklu fotoğraf + sıralama, ad, renk, model bağlantısı, kategori, seçki, açıklama, topuk tipi/boyu, kalıp, malzeme, fiyat, 36-40 numara, stok 1000, taslak/satışta), mevcut ürünün bilgi ve fotoğraflarını düzenleme, yayından kaldırma ve arşiv (kalıcı silme yok). Taslak Eyyüb onaylı: https://claude.ai/artifact/RUKGQgJ7AmpipuBwd57zgA . Fotoğraflar Medusa dosya modülüyle `backend/static/` (Git dışı), `/static` adresinden. Vitrin `gorseller` desteği ChatGPT'de (CL-030).
+
+Kapsam: `backend/` (yeni `lib/urun-ekle.ts`, `api/admin/panel/urunler`, `api/admin/panel/fotograflar`, `panel-urun.ts`, `katalog-oku.ts`, `panel.ts`, `kampanya.ts` küçük ekler), panel (`frontend/components/panel/*`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`).
+
 ## T-CG-023 | ChatGPT | İncelemede | 2026-12-17
 
 Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo bileşeni, fotoğraf stilleri ve gerekirse stüdyo fonu yardımcı kodu ve testleri. Bitiş ölçütü katalog ve galeri görünümlerinde fon tutarlılığı ve ürün renklerinin kontrolü.

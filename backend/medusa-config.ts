@@ -58,6 +58,18 @@ module.exports = defineConfig({
         ],
       },
     },
+    {
+      // Panelden yüklenen ürün fotoğrafları (T-CL-014): backend/static/ klasörüne yazılır, /static adresinden sunulur.
+      // Sunucu 127.0.0.1'de dinlediği için adres de öyle (Windows'ta "localhost" bazen IPv6'ya gider).
+      // Alan adı / bulut depolama gelince BACKEND_URL ya da S3 sağlayıcısı ile değişir.
+      resolve: "@medusajs/medusa/file",
+      options: {
+        providers: [{
+          resolve: "@medusajs/medusa/file-local", id: "local",
+          options: { backend_url: `${process.env.BACKEND_URL || "http://127.0.0.1:9000"}/static` },
+        }],
+      },
+    },
     { resolve: "./src/modules/odeme-izleme" },
     { resolve: "./src/modules/urun-soru" },
     { resolve: "./src/modules/urun-yorum" },

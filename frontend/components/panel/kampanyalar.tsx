@@ -206,7 +206,7 @@ function KampanyaFormu({ id, geri, oturumBitti }: Ortak & { id?: string; geri: (
       <ul className="pn-liste">{satirlar.map(s => <li key={s.product_id} className={"pn-kampanya-urun" + (s.on ? " secili" : "")}>
         <label className="pn-urun-satir">
           <input type="checkbox" checked={s.on} onChange={e => setSecili({ ...secili, [s.product_id]: e.target.checked })} />
-          <img src={`/urunler/${s.handle}/1.webp`} alt="" width={56} height={56} />
+          <img src={s.gorsel || `/urunler/${s.handle}/1.webp`} alt="" width={56} height={56} />
           <span><strong>{s.ad}</strong>
             <span className="pn-soluk">Normal: {tl(s.normal!)}{!s.yayinda && " · yayında değil"}</span>
             <b className={s.on && !s.gecerli ? "pn-uyari" : "pn-kampanya-fiyat"}>{!s.on ? "Kampanyada değil" : !s.gecerli ? "Fiyatı kontrol et" : `Kampanyada: ${tl(s.fiyat)} (%${s.oran}${s.elleVar ? ", elle" : ""})`}</b></span>

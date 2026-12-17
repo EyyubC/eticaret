@@ -121,3 +121,28 @@
 .pn-eposta-icerik { width: 100%; height: 520px; border: 1px solid var(--rule); border-radius: 8px; margin-top: 8px; background: #f6f3f0; }
 .pn-yildiz { color: #b8860b; font-size: 18px; letter-spacing: 2px; }
 .pn-yildiz-bos { color: #e3dcd6; }
+
+/* Ürün ekleme ve düzenleme (T-CL-015) */
+.pn select { border: 1px solid #c9c1ba; border-radius: 10px; padding: 0 12px; min-height: 46px; font: inherit; font-weight: 500; background: white; width: 100%; }
+.pn-baslik .pn-ana svg { width: 18px; height: 18px; }
+.pn-urun-formu h2 { margin: 0; }
+.pn-urun-formu .pn-kutucuk { gap: 12px; }
+.pn-urun-formu .pn-soluk { margin: -4px 0 0; line-height: 1.45; }
+.pn-alan { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.pn-secim button { font-weight: 600; }
+.pn-secim button[aria-pressed="true"] { background: var(--wine); border-color: var(--wine); color: white; }
+.pn-fotolar { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pn-fotolar li { display: flex; flex-direction: column; gap: 4px; }
+.pn-foto { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--wash); }
+.pn-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pn-foto span { position: absolute; left: 6px; top: 6px; font-size: 11px; font-weight: 700; background: white; border-radius: 6px; padding: 2px 6px; }
+.pn-foto button { position: absolute; right: 4px; top: 4px; width: 32px; height: 32px; border-radius: 50%; background: white; display: grid; place-items: center; }
+.pn-foto button svg { width: 16px; height: 16px; }
+.pn-foto-ok { display: flex; justify-content: space-between; gap: 4px; }
+.pn-foto-ok button { flex: 1; min-height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: white; display: grid; place-items: center; }
+.pn-foto-ok button:disabled { opacity: .35; }
+.pn-foto-ok svg { width: 18px; height: 18px; }
+.pn-foto-ekle { width: 100%; aspect-ratio: 1; border: 1.5px dashed #b9a9ad; border-radius: 10px; background: white; color: var(--wine); font-weight: 700; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.pn-kaldir { border: 1px solid var(--rule); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pn-kaldir p { margin: 0; line-height: 1.45; }
+.pn-urun-formu textarea, .pn-urun-formu select, .pn-urun-formu input { font-weight: 500; }
