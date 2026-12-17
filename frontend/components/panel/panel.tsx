@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, ShoppingBag, Tag, Truck } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, ShoppingBag, Star, Tag, Truck } from "lucide-react";
 import { KampanyalarEkrani } from "./kampanyalar";
 import { UrunFormu } from "./urun-formu";
 import {
   ASAMA_ADI, URUN_DURUMU, cikis, giris, ilkKurulum, kapak, kuruluMu, oturum, tarih, tl, yonetim,
-  type Asama, type UrunDurumu, type EpostaListesi, type Ozet, type PanelUrun, type SiparisDetayi, type SiparisOzeti, type Soru,
+  type Asama, type UrunDurumu, type EpostaListesi, type Ozet, type PanelUrun, type PanelYorum, type SiparisDetayi, type SiparisOzeti, type Soru,
 } from "../../lib/panel-api";
 
-type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "epostalar";
+type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "yorumlar" | "epostalar";
 
 // Mağaza sahibinin paneli: telefonda alttaki sekmelerle, bilgisayarda aynı düzenle çalışır.
 export function Panel() {
@@ -48,17 +48,19 @@ export function Panel() {
         <SekmeDugme ad="Ürünler" simge={<Package />} aktif={ekran === "urunler"} tikla={() => git("urunler")} />
         <SekmeDugme ad="Kampanya" simge={<Tag />} aktif={ekran === "kampanyalar"} tikla={() => git("kampanyalar")} />
         <SekmeDugme ad="Sorular" simge={<MessageCircleQuestion />} aktif={ekran === "sorular"} tikla={() => git("sorular")} />
+        <SekmeDugme ad="Yorumlar" simge={<Star />} aktif={ekran === "yorumlar"} tikla={() => git("yorumlar")} />
       </nav>
       <button className="pn-cikis pn-eposta" onClick={() => git("epostalar")} aria-label="Giden e-postalar" aria-current={ekran === "epostalar" ? "page" : undefined}><Mail /></button>
       <button className="pn-cikis" onClick={() => { cikis(); setDurum("giris"); }} aria-label="Çıkış yap"><LogOut /></button>
     </header>
     <main className="pn-govde">
       {siparisId ? <SiparisEkrani id={siparisId} geri={() => setSiparisId(null)} oturumBitti={oturumBitti} />
-        : ekran === "ozet" ? <OzetEkrani ac={setSiparisId} git={(s) => { setSekme(s); git("siparisler"); }} soruya={() => git("sorular")} oturumBitti={oturumBitti} />
+        : ekran === "ozet" ? <OzetEkrani ac={setSiparisId} git={(s) => { setSekme(s); git("siparisler"); }} soruya={() => git("sorular")} yoruma={() => git("yorumlar")} oturumBitti={oturumBitti} />
         : ekran === "siparisler" ? <SiparislerEkrani sekme={sekme} setSekme={setSekme} ac={setSiparisId} oturumBitti={oturumBitti} />
         : ekran === "urunler" ? <UrunlerEkrani oturumBitti={oturumBitti} />
         : ekran === "kampanyalar" ? <KampanyalarEkrani oturumBitti={oturumBitti} />
         : ekran === "epostalar" ? <EpostalarEkrani oturumBitti={oturumBitti} />
+        : ekran === "yorumlar" ? <YorumlarEkrani oturumBitti={oturumBitti} />
         : <SorularEkrani oturumBitti={oturumBitti} />}
     </main>
   </div>;
@@ -107,7 +109,7 @@ function Giris({ ilk, bitti }: { ilk: boolean; bitti: () => void }) {
 
 type Ortak = { oturumBitti: (e: unknown) => boolean };
 
-function OzetEkrani({ ac, git, soruya, oturumBitti }: Ortak & { ac: (id: string) => void; git: (s: Asama) => void; soruya: () => void }) {
+function OzetEkrani({ ac, git, soruya, yoruma, oturumBitti }: Ortak & { ac: (id: string) => void; git: (s: Asama) => void; soruya: () => void; yoruma: () => void }) {
   const { veri: o, hata } = useVeri(() => yonetim<Ozet>("/ozet"), oturumBitti);
   if (hata) return <p className="pn-uyari">{hata}</p>;
   if (!o) return <p className="pn-soluk">Yükleniyor…</p>;
@@ -123,6 +125,7 @@ function OzetEkrani({ ac, git, soruya, oturumBitti }: Ortak & { ac: (id: string)
       </div>
       <button className="pn-sayi" onClick={() => git("kargoda")}><b>{o.sayilar.kargoda}</b>Kargoda</button>
       <button className="pn-sayi" onClick={soruya}><b>{o.sayilar.bekleyen_soru}</b>Cevap bekleyen soru</button>
+      <button className="pn-sayi" onClick={yoruma}><b>{o.sayilar.bekleyen_yorum ?? 0}</b>Onay bekleyen yorum</button>
     </div>
     <h2>Dikkat isteyenler</h2>
     {o.dikkat.length === 0 ? <p className="pn-soluk">Şu an geciken sipariş yok.</p>
@@ -356,6 +359,55 @@ function SoruKart({ soru, bitti, oturumBitti }: Ortak & { soru: Soru; bitti: () 
           {soru.durum === "gizli" ? "Geri al" : "Gizle"}</button>
       </div>
     </form>
+    {hata && <p className="pn-uyari" role="alert">{hata}</p>}
+  </li>;
+}
+
+const YILDIZ = (n: number) => <>{"★".repeat(n)}<span className="pn-yildiz-bos">{"★".repeat(5 - n)}</span></>;
+const KALIP_ADI = { dar: "Dar kalıp", tam: "Tam kalıp", genis: "Geniş kalıp" } as const;
+
+// Müşteri değerlendirmeleri: yalnız ürünü teslim almış üyeler yazar. Mağaza onaylayınca vitrinde görünür.
+function YorumlarEkrani({ oturumBitti }: Ortak) {
+  const [durum, setDurum] = useState<PanelYorum["durum"]>("bekliyor");
+  const { veri, hata, yenile } = useVeri(async () => (await yonetim<{ yorumlar: PanelYorum[] }>("/yorumlar?durum=" + durum)).yorumlar, oturumBitti, [durum]);
+  return <section className="pn-bolum">
+    <div className="pn-baslik"><h1>Yorumlar</h1></div>
+    <p className="pn-soluk">Yalnız ürünü teslim almış üyeler yorum yazabilir. Onayladığın yorumlar ürün sayfasında görünür ve yıldız ortalamasına girer.</p>
+    <div className="pn-cipler" role="tablist">
+      {(["bekliyor", "yayinda", "gizli"] as const).map(d => <button key={d} role="tab" aria-selected={d === durum} onClick={() => setDurum(d)}>
+        {d === "bekliyor" ? "Onay bekleyen" : d === "yayinda" ? "Yayında" : "Gizlenen"}</button>)}
+    </div>
+    {hata && <p className="pn-uyari">{hata}</p>}
+    {!veri ? <p className="pn-soluk">Yükleniyor…</p>
+      : veri.length === 0 ? <p className="pn-soluk">Bu bölümde yorum yok.</p>
+      : <ul className="pn-liste">{veri.map(y => <YorumKart key={y.id + y.updated_at} yorum={y} bitti={yenile} oturumBitti={oturumBitti} />)}</ul>}
+  </section>;
+}
+
+function YorumKart({ yorum, bitti, oturumBitti }: Ortak & { yorum: PanelYorum; bitti: () => void }) {
+  const [yanit, setYanit] = useState(yorum.satici_yaniti ?? "");
+  const [mesgul, setMesgul] = useState(false);
+  const [hata, setHata] = useState("");
+  async function gonder(govde: object) {
+    setMesgul(true); setHata("");
+    try { await yonetim(`/yorumlar/${yorum.id}`, govde); bitti(); }
+    catch (e) { if (!oturumBitti(e)) setHata((e as Error).message); }
+    finally { setMesgul(false); }
+  }
+  const yanitDegisti = yanit.trim() !== (yorum.satici_yaniti ?? "");
+  return <li className="pn-soru">
+    <span className="pn-soluk">{yorum.urun_adi}{yorum.numara ? ` · ${yorum.numara} numara` : ""} · {yorum.ad} · {tarih(yorum.updated_at)}</span>
+    <strong aria-label={`${yorum.puan} yıldız`} className="pn-yildiz">{YILDIZ(yorum.puan)}</strong>
+    {yorum.kalip && <span className="pn-soluk">{KALIP_ADI[yorum.kalip]}</span>}
+    {yorum.metin ? <p>{yorum.metin}</p> : <p className="pn-soluk">Yalnız yıldız verdi, yorum yazmadı.</p>}
+    <label className="pn-gizli-etiket" htmlFor={"y-" + yorum.id}>Mağaza yanıtı</label>
+    <textarea id={"y-" + yorum.id} rows={2} value={yanit} onChange={e => setYanit(e.target.value)} placeholder="İstersen yanıt yaz. Yorumun altında “Mağaza yanıtı” olarak görünür." />
+    <div className="pn-satir">
+      {yorum.durum !== "yayinda" && <button className="pn-ana" disabled={mesgul}
+        onClick={() => gonder(yanitDegisti ? { islem: "yayinla", yanit } : { islem: "yayinla" })}>Onayla, yayınla</button>}
+      {yorum.durum === "yayinda" && <button className="pn-ana" disabled={mesgul || !yanitDegisti} onClick={() => gonder({ yanit })}>Yanıtı kaydet</button>}
+      {yorum.durum !== "gizli" && <button type="button" className="pn-ikincil" disabled={mesgul} onClick={() => gonder({ islem: "gizle" })}>Gizle</button>}
+    </div>
     {hata && <p className="pn-uyari" role="alert">{hata}</p>}
   </li>;
 }

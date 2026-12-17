@@ -138,6 +138,10 @@ Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı da
 
 #22, #23 ve #24 birleşti. Kullanıcı geri bildirimi — frontend/components içinde genel sohbet, menü, banner ve favori animasyonları, sipariş sonrası boşluk ve ilgili stil/testler. Mevcut /store/sss kullanılacak. Banner fotoğraflarının kadrajı yayın öncesi tekrar değerlendirilecek.
 
+## T-CG-022 | ChatGPT | Sürüyor | 2026-12-17
+
+#32'nin ana dala geçmeyen 15 vitrin dosyasını geri getir. Sepet (#31), panel (#33) ve stüdyo kataloğunu (#34) koru.
+
 ## T-CG-021 | ChatGPT | Sürüyor | 2026-12-17
 
 Stüdyo kataloğu, görsel seçimi, malzeme grupları ve yerel mağazaya tekrarsız ürün ekleme. frontend/lib, components, public/urunler, tests ve backend/src/lib, scripts.
@@ -180,7 +184,13 @@ Sonuç: favori uçları (`/store/hesap/favoriler*`, `lib/favori.ts`, müşteri m
 
 ## T-CL-014 | Claude Code | İncelemede | 2026-12-17
 
-Eyyüb'ün talebiyle panelden yeni ürün ekleme (çoklu fotoğraf + sıralama, ad, renk, model bağlantısı, kategori, seçki, açıklama, topuk tipi/boyu, kalıp, malzeme, fiyat, 36-40 numara, stok 1000, taslak/satışta), mevcut ürünün bilgi ve fotoğraflarını düzenleme, yayından kaldırma ve arşiv (kalıcı silme yok). Taslak Eyyüb onaylı: https://claude.ai/artifact/RUKGQgJ7AmpipuBwd57zgA . Fotoğraflar Medusa dosya modülüyle `backend/static/` (Git dışı), `/static` adresinden. Vitrin `gorseller` desteği ChatGPT'de (CL-029).
+Eyyüb'ün talebiyle doğrulanmış müşteri değerlendirmeleri (yıldız + yorum) için sunucu tarafı. ChatGPT vitrinde gösterecek; Claude'dan backend istendi. Kurallar: yalnız ürünü içeren ve panelde "Teslim edildi" olan kendi siparişi bulunan üye yazar; üye başına ürün başına tek değerlendirme; yayın öncesi panel onayı; mağaza yanıtı; ayakkabı için aldığı numara ve kalıp görüşü (dar/tam/geniş). Sözleşme CL-029. #29 (üyelik) üzerine kurulu, PR tabanı #29 dalı.
+
+Kapsam: `backend/` (`modules/urun-yorum`, `lib/yorum.ts`, `/store/yorumlar*`, `/store/hesap/yorumlar*`, `/admin/panel/yorumlar*`, panel özetinde `bekleyen_yorum`), panelde Yorumlar ekranı (`frontend/components/panel/panel.tsx`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`). Vitrin dosyalarına dokunulmadı. Kontroller: backend `npm test` 12 paket / 98 test (yeni `yorum.spec.ts` 5: teslim şartı, onay akışı, ortalama/özet, düzenleyince yeniden onay, iki hesap arası izolasyon, aynı anda gönderim, yayından kalkan ürün), backend ve frontend `tsc --noEmit`, frontend `npm test` 23/23, `next build` temiz; gerçek Medusa ile uçtan uca deneme ve panel 390 px'te denendi.
+
+## T-CL-015 | Claude Code | İncelemede | 2026-12-17
+
+Eyyüb'ün talebiyle panelden yeni ürün ekleme (çoklu fotoğraf + sıralama, ad, renk, model bağlantısı, kategori, seçki, açıklama, topuk tipi/boyu, kalıp, malzeme, fiyat, 36-40 numara, stok 1000, taslak/satışta), mevcut ürünün bilgi ve fotoğraflarını düzenleme, yayından kaldırma ve arşiv (kalıcı silme yok). Taslak Eyyüb onaylı: https://claude.ai/artifact/RUKGQgJ7AmpipuBwd57zgA . Fotoğraflar Medusa dosya modülüyle `backend/static/` (Git dışı), `/static` adresinden. Vitrin `gorseller` desteği ChatGPT'de (CL-030).
 
 Kapsam: `backend/` (yeni `lib/urun-ekle.ts`, `api/admin/panel/urunler`, `api/admin/panel/fotograflar`, `panel-urun.ts`, `katalog-oku.ts`, `panel.ts`, `kampanya.ts` küçük ekler), panel (`frontend/components/panel/*`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`).
 

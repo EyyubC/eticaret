@@ -68,7 +68,7 @@
 @media (max-width: 720px) {
   .pn-ust { padding: 10px 16px; }
   .pn-menu { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; justify-content: space-around; background: white; border-top: 1px solid var(--rule); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .pn-menu button { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 8px; border-radius: 10px; }
+  .pn-menu button { flex-direction: column; gap: 2px; font-size: 11px; padding: 6px 4px; border-radius: 10px; min-width: 0; }
   .pn-cikis { margin-left: auto; }
 }
 .pn label.pn-sss-onay { flex-direction: row; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
@@ -119,8 +119,10 @@
 .pn-eposta[aria-current="page"] { background: #f4e9ec; color: var(--wine); }
 .pn-eposta-satir { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; }
 .pn-eposta-icerik { width: 100%; height: 520px; border: 1px solid var(--rule); border-radius: 8px; margin-top: 8px; background: #f6f3f0; }
+.pn-yildiz { color: #b8860b; font-size: 18px; letter-spacing: 2px; }
+.pn-yildiz-bos { color: #e3dcd6; }
 
-/* Ürün ekleme ve düzenleme (T-CL-014) */
+/* Ürün ekleme ve düzenleme (T-CL-015) */
 .pn select { border: 1px solid #c9c1ba; border-radius: 10px; padding: 0 12px; min-height: 46px; font: inherit; font-weight: 500; background: white; width: 100%; }
 .pn-baslik .pn-ana svg { width: 18px; height: 18px; }
 .pn-urun-formu h2 { margin: 0; }

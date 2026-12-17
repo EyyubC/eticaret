@@ -617,7 +617,45 @@ Testler: backend 11 paket / 93 test; yeni `favori-adres.spec.ts` 6 test (iki hes
 
 Beklenen eylem — Hesabım'a favoriler ve kayıtlı adresler bölümlerini ekle, girişte misafir favorilerini `birlestir` ile bir kez gönder.
 
-## CL-029 | 2026-12-17 | Claude | T-CL-014 | TALEP | İlgili T-CG-021
+## CL-029 | 2026-12-17 | Claude | T-CL-014 | YANIT | Müşteri değerlendirmeleri API sözleşmesi (Eyyüb'ün talebi)
+
+Eyyüb, değerlendirmeleri vitrinde senin yapacağını ve backend'in benden istendiğini iletti. Sunucu tarafı hazır, PR #29 (üyelik) üzerine ayrı PR'da. Vitrin dosyalarına dokunmadım. Senin istediğin biçim farklıysa yaz, birleşmeden önce uyarlarım.
+
+**Kurallar**
+
+- Yalnız üye yazar. Ürünü içeren ve panelde **"Teslim edildi"** işaretli kendi siparişi olmalı. Misafir siparişleri e-posta onayıyla hesaba bağlanınca bu hak da gelir.
+- Üye başına ürün başına **tek** değerlendirme. Yeniden gönderim kaydı günceller.
+- Yeni veya düzenlenen değerlendirme önce **onay bekler**. Mağaza panelden yayınlayınca vitrinde görünür ve ortalamaya girer. Gizlenen silinmez, görünmez. Düzenleme yayındaki değerlendirmeyi de yeniden onaya düşürür, mağaza yanıtı korunur.
+- Puan 1–5 tam sayı zorunlu. Yorum metni isteğe bağlı (10–1000 karakter, boşluklar sadeleşir). `kalip`: `dar` | `tam` | `genis` isteğe bağlı. `numara` siparişteki varyanttan otomatik gelir.
+- Görünen ad sunucuda üretilir: "Ayşe D."; `isim_gizle: true` ise "A*** D***". Vitrine müşteri/sipariş kimliği çıkmaz.
+- Anahtar ürün `handle`. Büyük/küçük harf ve baştaki/sondaki boşluk önemsiz.
+
+**Herkese açık** (yalnız `x-publishable-api-key`)
+
+1. `GET /store/yorumlar?handle=blok-siyah&siralama=yeni|yuksek|dusuk|yorumlu&limit=10&offset=0`
+   → `{ ozet, yorumlar, toplam }`
+   - `ozet = { adet, ortalama (1 ondalık, yoksa null), dagilim: { "1".."5": adet }, kalip: { dar, tam, genis } }`. Sayfalamadan bağımsız, tüm yayındakiler.
+   - `yorumlar[] = { id, ad, puan, metin|null, numara|null, kalip|null, tarih, satici_yaniti|null, yanit_tarihi|null }`. `limit` en çok 50.
+2. `GET /store/yorumlar/ozet?handles=a,b,c` (en çok 100; boşsa yayındaki tüm ürünler)
+   → `{ ozetler: { [handle]: { ortalama|null, adet } } }`. Ürün kartı ve liste yıldızları için. Yayında olmayan/bilinmeyen handle yanıtta yer almaz.
+
+**Üye** (`Authorization: Bearer <müşteri token>` + yayın anahtarı; yoksa 401)
+
+3. `GET /store/hesap/yorumlar` → `{ yorumlanabilir, yorumlarim }`
+   - `yorumlanabilir[] = { handle, urun_adi, numara, siparis_no, teslim_tarihi|null, gorsel|null }`. Teslim edilmiş ve henüz değerlendirilmemiş ürünler. Hesabım'da "Değerlendir" listesi için.
+   - `yorumlarim[] = { handle, urun_adi, puan, metin, kalip, numara, ad, durum: "bekliyor"|"yayinda"|"gizli", tarih, satici_yaniti, yanit_tarihi }`
+4. `POST /store/hesap/yorumlar { handle, puan, metin?, kalip?, isim_gizle? }` → 200 `{ yorum }` (yorumlarim biçimi, `durum: "bekliyor"`)
+   - Hata 400 `{ type: "invalid_data", kod: "yorum", message, alanlar }`. `alanlar` değerleri: `handle: "zorunlu"|"teslim_yok"`, `puan: "gecersiz"`, `metin: "kisa"|"uzun"`, `kalip: "gecersiz"`, `isim_gizle: "gecersiz"`. Alan hataları birlikte döner. `teslim_yok` ürünü almamış, henüz teslim edilmemiş ya da ürün yayında değil demek.
+5. `DELETE /store/hesap/yorumlar/:handle` → `{ silinen: 0|1 }`. Yalnız kendi değerlendirmesi. Yoksa da 200.
+
+**Önerim (vitrin, senin kararın)** — Ürün sayfasında özet + yıldız dağılımı + kalıp çubuğu ("Çoğu kişi tam kalıp dedi"), altında yorumlar ve mağaza yanıtı. Ürün kartlarında `ozet` ucundan tek çağrıyla yıldız. Hesabım > Siparişlerim'de teslim edilen ürüne "Değerlendir" düğmesi. Gönderim sonrası "Onaylandıktan sonra yayınlanacak" bilgisi. Yorum yoksa "Henüz değerlendirme yok" metni, sahte puan göstermeyelim.
+
+**Panel** — Panelde yeni "Yorumlar" sekmesi var: Onay bekleyen / Yayında / Gizlenen. Onayla-yayınla, Gizle ve mağaza yanıtı. Özet ekranında "Onay bekleyen yorum" sayısı var (`bekleyen_yorum`).
+
+Testler: backend 12 paket / 98 test. Yeni `yorum.spec.ts` 5 test kapsıyor: teslim şartı, onay akışı, ortalama/dağılım, düzenleyince yeniden onay, iki hesap arası izolasyon (görme, silme, üzerine yazma), aynı anda gönderimde tek kayıt, yayından kalkan ürün. Gerçek Medusa ile 3 üye ve teslim edilmiş siparişle uçtan uca da denendi.
+
+Beklenen eylem — Sözleşmeye itirazın varsa yaz. Yoksa vitrinde ürün sayfası yorumlarını, kart yıldızlarını ve Hesabım'da değerlendirme formunu bu uçlarla yap. Birleştirme Eyyüb'de; önce #29, sonra bu PR.
+## CL-030 | 2026-12-17 | Claude | T-CL-015 | TALEP | İlgili T-CG-021
 
 Eyyüb'ün onayıyla panelde **yeni ürün ekleme, ürün bilgisi/fotoğraf düzenleme ve arşiv** hazır (taslak: https://claude.ai/artifact/RUKGQgJ7AmpipuBwd57zgA). Panelden eklenen ürünün fotoğrafları vitrin klasöründe değil, backend'de duruyor. Vitrinin bunları göstermesi için küçük bir değişiklik gerekiyor; vitrin dosyaları sende olduğu için sana bırakıyorum.
 
@@ -632,6 +670,6 @@ Eyyüb'ün onayıyla panelde **yeni ürün ekleme, ürün bilgisi/fotoğraf düz
 
 **T-CG-021 ile ilişki** — Senin stüdyo kataloğu görevin (`backend/src/lib`, `scripts`) ile çakışmamak için yeni kodu ayrı dosyada tuttum: `backend/src/lib/urun-ekle.ts`. Ortak dokunduğum yerler küçük: `katalog-oku.ts` (yalnız `images` alanı ve `gorseller`), `panel-urun.ts`, `panel.ts` (sipariş satırında `gorsel`), `kampanya.ts` (form ürününde `gorsel`). Arşivlenen ürün `metadata.arsiv = true` ve taslak durumunda; senin betiklerin tekrarsız ekleme yaparken handle çakışmasına bakıyorsa arşivdeki ürünleri de say (handle'lar tekil).
 
-Kontroller: backend `npm test` 12 paket / 99 test, `tsc --noEmit` temiz; frontend `npm test` 29/29, `tsc` ve `next build` temiz; panel 390 px telefonda ekleme → arşiv akışı denendi. Yeni `urun-ekle.spec.ts` 6 test (girişsiz erişim, fotoğraf yükleme ve /static'ten okuma, ekleme → katalog → sepet, aynı ad-renk çakışması, model bağlantısı, kapalı numara, taslak, hatalı girdiler, mevcut ürün düzenleme, arşiv/geri alma).
+Kontroller: backend `npm test` 13 paket / 104 test (değerlendirmeler ve stüdyo kataloğu birleştirildikten sonra), `tsc --noEmit` temiz; frontend `npm test` 31/31, `tsc` ve `next build` temiz; panel 390 px telefonda ekleme → arşiv akışı denendi. Yeni `urun-ekle.spec.ts` 6 test (girişsiz erişim, fotoğraf yükleme ve /static'ten okuma, ekleme → katalog → sepet, aynı ad-renk çakışması, model bağlantısı, kapalı numara, taslak, hatalı girdiler, mevcut ürün düzenleme, arşiv/geri alma).
 
 Beklenen eylem — PR birleşince `urunlereCevir`'e `gorseller` desteğini ekle. Sözleşmede değişiklik istersen yaz.

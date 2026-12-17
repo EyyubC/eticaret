@@ -87,6 +87,10 @@ Panel arayüzü vitrinde `/panel` (frontend/components/panel). Giriş Medusa yö
 | `GET /admin/panel/urunler`, `POST …/:id` | `fiyat` (TL, tüm numaralara), `yayinda`, `numaralar: { variant_id: acik }`. Kapalı numara = satılabilir stok 0 + `variant.metadata.kapali`; `veri-guncelle` kapalıyı açmaz. |
 | `GET /admin/panel/sorular?durum=`, `POST …/:id` | `cevap` yazınca vitrinde görünür; `gizle: true/false`. |
 | `GET/POST /store/sorular` | Ürünün cevaplı soruları; yeni soru (`handle`, `soru`, `ad?`) panele düşer. Aynı metin tek kayıt. |
+| `GET /store/yorumlar?handle=` | Ürünün yayındaki değerlendirmeleri + özet (ortalama, yıldız dağılımı, kalıp). `siralama`, `limit`, `offset`. Sözleşme CL-029. |
+| `GET /store/yorumlar/ozet?handles=` | Ürün kartları için ortalama ve adet. |
+| `GET/POST /store/hesap/yorumlar`, `DELETE /store/hesap/yorumlar/:handle` | Üye: değerlendirebileceği ürünler (teslim edilmiş siparişlerinden), kendi değerlendirmeleri; yaz/güncelle (onaya düşer), sil. |
+| `GET /admin/panel/yorumlar`, `POST /admin/panel/yorumlar/:id` | Panel: onay bekleyen/yayında/gizli; `islem: yayinla|gizle`, `yanit` (mağaza yanıtı). |
 | `POST /store/siparis-takip` | `no` + `eposta` birlikte tutarsa aşama, tahmini kargo günü ve DHL takip bağlantısı. |
 
 Kargo firması DHL; takip numarasını DHL verir, panelden elle girilir. DHL API bağlantısı yok.

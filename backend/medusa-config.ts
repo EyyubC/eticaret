@@ -72,6 +72,7 @@ module.exports = defineConfig({
     },
     { resolve: "./src/modules/odeme-izleme" },
     { resolve: "./src/modules/urun-soru" },
+    { resolve: "./src/modules/urun-yorum" },
     { resolve: "./src/modules/kampanya" },
     ...redisModules,
   ],

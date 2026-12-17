@@ -150,7 +150,9 @@ export function UrunFormu({ urun, urunler, geri, bitti, oturumBitti }: Ortak & {
       <p className="pn-soluk">Sitedeki topuk filtresi bunu kullanır. Bilmiyorsan boş bırak.</p>
       <label>Kalıp<select value={kalip} onChange={e => setKalip(e.target.value)}>
         <option value="normal">Normal (kendi numarası)</option><option value="dar">Dar</option><option value="genis">Geniş</option></select></label>
-      <label>Malzeme (isteğe bağlı)<input value={malzeme} onChange={e => setMalzeme(e.target.value)} maxLength={60} placeholder="ör. Saten" /></label>
+      <label>Malzeme (isteğe bağlı)<input value={malzeme} onChange={e => setMalzeme(e.target.value)} maxLength={60} placeholder="ör. Saten" list="pn-malzemeler" /></label>
+      <datalist id="pn-malzemeler">{[...new Set(urunler.map(u => u.malzeme).filter(Boolean))].map(m => <option key={m} value={m!} />)}</datalist>
+      <p className="pn-soluk">Sitedeki malzeme filtresi bunu kullanır; mevcut ürünlerdekiyle aynı yazarsan aynı grupta çıkar.</p>
     </div>
 
     {!duzenle && <div className="pn-kutucuk">
