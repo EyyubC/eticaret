@@ -2,6 +2,11 @@
 
 ## Walk Women · 17 Aralık 2026 · Her yeni oturumda önce burayı oku
 
+- [#34](https://github.com/EyyubC/eticaret/pull/34) katalog incelemede. 21 yeni kart, 83 stüdyo görseli, malzeme filtresi. Eyyüb birleştirince Guncelle.cmd çalıştırılmalı. Deneme fiyatları 1499/1799/2999 TL. 31 vitrin testi ve derleme geçti. Gerçek veritabanı güncellemesi denenmedi.
+- #29, #30, #31 ana dala birleşti. #32 hedefi #30 dalıydı. #32 kapalı olsa da ana dalın 054c4c2 sürümünde frontend/lib/discovery.ts ve yeni adres ekranları yok. Tekrar kontrol edip katalog filtrelerini koruyarak ayrı PR'da bütünleştir.
+
+## Önceki teslim
+
 - [#32](https://github.com/EyyubC/eticaret/pull/32) incelemede. Eyyüb birleştirir. Önerilen sıra #29 → #32 (hedef #30 dalı) → #30 → #31. Durumu GitHub üzerinden tekrar kontrol et.
 - T-CG-019/020 teslimi ilçe seçimi, filtre sayıları, benzer modeller, son bakılanlar, CL-027/028 favori ve adres entegrasyonu. #31 ile birleştirme denemesi temiz. Birlikte 34 test, TypeScript ve üretim derlemesi geçti. Örnek sunucuda hesap API kontrolü geçti.
 - Sonraki kontrol gerçek Medusa ile iki hesapta favoriler, adres seçimi, sepet, mobil ve masaüstü ödeme. Sonraki geliştirme doğrulanmış müşteri değerlendirmeleri. Banner ve kurumsal bilgi notları geçerli.
