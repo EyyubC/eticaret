@@ -9,6 +9,7 @@ export const MAGAZA_ADI = process.env.MAGAZA_ADI || "Walk Women"
 export const vitrinUrl = () => (process.env.VITRIN_URL || "http://127.0.0.1:3000").replace(/\/+$/, "")
 
 export type Sablon = "uyelik-dogrula" | "sifre-sifirla" | "siparis-alindi" | "kargoya-verildi" | "teslim-edildi"
+  | "iade-alindi" | "iade-onaylandi" | "iade-reddedildi" | "iade-ulasti" | "iade-tamamlandi"
 
 type Urun = { ad: string; secenek?: string | null; adet: number }
 export type SablonVerisi = {
@@ -17,6 +18,20 @@ export type SablonVerisi = {
   "siparis-alindi": { ad?: string | null; no: number; urunler: Urun[]; toplam: number; tahmini_kargo_tarihi: string; link: string }
   "kargoya-verildi": { ad?: string | null; no: number; takip_no: string; takip_link: string; link: string }
   "teslim-edildi": { ad?: string | null; no: number; uye: boolean; link: string }
+  "iade-alindi": IadeVerisi
+  "iade-onaylandi": IadeVerisi
+  "iade-reddedildi": IadeVerisi
+  "iade-ulasti": IadeVerisi
+  "iade-tamamlandi": IadeVerisi
+}
+
+// İade / değişim e-postaları (T-CL-016, src/lib/iade.ts).
+export type IadeVerisi = {
+  ad?: string | null; talep_no: string; siparis_no: number; tur: "iade" | "degisim"; urunler: Urun[]; link: string
+  gonderim?: { adres: string | null; not: string | null; kod: string; kargo_ucreti: "magaza" | "musteri" } | null
+  red?: { asama: "talep" | "urun"; sebep: string } | null
+  iade_tutari?: number | null; kismi_sebep?: string | null
+  kargo?: { takip_no: string; link: string } | null
 }
 
 export type Eposta = { konu: string; metin: string; html: string }
@@ -91,8 +106,59 @@ export function epostaOlustur<S extends Sablon>(sablon: S, v: SablonVerisi[S]): 
           : "Bir sorun varsa ya da değişim istersen bu e-postayı yanıtlayabilir veya sitedeki iletişim sayfasından bize yazabilirsin.",
       ], { yazi: d.uye ? "Değerlendirme yaz" : "Siparişimi gör", link: d.link })
     }
+    case "iade-alindi":
+    case "iade-onaylandi":
+    case "iade-reddedildi":
+    case "iade-ulasti":
+    case "iade-tamamlandi":
+      return iadeEpostasi(sablon, v as IadeVerisi)
   }
   throw new Error(`Bilinmeyen e-posta şablonu: ${sablon}`)
+}
+
+function iadeEpostasi(sablon: Sablon, d: IadeVerisi): Eposta {
+  const ne = d.tur === "iade" ? "iade" : "numara değişimi"
+  const liste = d.urunler.map((u) => `${u.adet} × ${u.ad}${u.secenek ? ` (${u.secenek})` : ""}`)
+  const dugme = { yazi: "Talebimi gör", link: d.link }
+  const bas = `${d.siparis_no} numaralı siparişin için açtığın ${d.talep_no} numaralı ${ne} talebi`
+  switch (sablon) {
+    case "iade-alindi":
+      return kur(`${d.talep_no} ${ne} talebin alındı`, d.ad, [
+        `${bas} bize ulaştı. Talebini inceleyip en kısa sürede sonucu e-postayla bildireceğiz.`,
+        "Onaylanmadan ürünü kargoya verme; gönderim bilgisini onay e-postasında paylaşacağız.",
+      ], dugme, liste)
+    case "iade-onaylandi": {
+      const g = d.gonderim
+      return kur(`${d.talep_no} ${ne} talebin onaylandı`, d.ad, [
+        `${bas} onaylandı.`,
+        `Ürünü kutusuyla birlikte paketle ve DHL şubesine "${g?.kod ?? d.talep_no}" koduyla teslim et.`,
+        ...(g?.adres ? [`Gönderim adresi: ${g.adres}`] : []),
+        ...(g?.not ? [g.not] : []),
+        g?.kargo_ucreti === "musteri" ? "Geri gönderim kargo ücreti sana aittir." : "Geri gönderim kargo ücretini biz ödüyoruz.",
+      ], dugme, liste)
+    }
+    case "iade-reddedildi":
+      return kur(`${d.talep_no} ${ne} talebin hakkında`, d.ad, [
+        `${bas} kabul edilemedi.`,
+        `Sebep: ${d.red?.sebep ?? "-"}`,
+        ...(d.red?.asama === "urun" && d.kargo ? [`Ürünü sana geri gönderdik. DHL takip numarası: ${d.kargo.takip_no}`, `Kargonu izle: ${d.kargo.link}`] : []),
+        "Bir sorun olduğunu düşünüyorsan bu e-postayı yanıtlayabilir ya da sitedeki iletişim sayfasından bize yazabilirsin.",
+      ], dugme, liste)
+    case "iade-ulasti":
+      return kur(`${d.talep_no} ürünün bize ulaştı`, d.ad, [
+        `${bas} için gönderdiğin ürün bize ulaştı. Kontrol ettikten sonra ${d.tur === "iade" ? "para iadeni yapacağız" : "yeni numarayı kargoya vereceğiz"}.`,
+      ], dugme, liste)
+    case "iade-tamamlandi":
+      return kur(`${d.talep_no} ${ne} talebin tamamlandı`, d.ad, d.tur === "iade" ? [
+        `${bas} tamamlandı. ${tl(Number(d.iade_tutari ?? 0))} ödediğin karta iade edildi.`,
+        ...(d.kismi_sebep ? [`Ödediğin tutarın bir kısmı iade edildi. Sebep: ${d.kismi_sebep}`] : []),
+        "İadenin hesabına yansıması bankana göre birkaç iş günü sürebilir.",
+      ] : [
+        `${bas} tamamlandı. Yeni numaran DHL ile kargoya verildi.`,
+        ...(d.kargo ? [`DHL takip numarası: ${d.kargo.takip_no}`, `Kargonu izle: ${d.kargo.link}`] : []),
+      ], dugme, liste)
+  }
+  throw new Error(`Bilinmeyen iade e-postası: ${sablon}`)
 }
 
 // E-postayı gönderir. idempotency_key aynı olan ikinci istek tekrar gönderilmez (ör. aynı sipariş için iki "alındı").

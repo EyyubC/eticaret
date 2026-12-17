@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, ShoppingBag, Star, Tag, Truck } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, RotateCcw, ShoppingBag, Star, Tag, Truck } from "lucide-react";
+import { IadelerEkrani } from "./iadeler";
 import { KampanyalarEkrani } from "./kampanyalar";
 import { UrunFormu } from "./urun-formu";
 import {
@@ -9,7 +10,7 @@ import {
   type Asama, type UrunDurumu, type EpostaListesi, type Ozet, type PanelUrun, type PanelYorum, type SiparisDetayi, type SiparisOzeti, type Soru,
 } from "../../lib/panel-api";
 
-type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "yorumlar" | "epostalar";
+type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "yorumlar" | "iadeler" | "epostalar";
 
 // Mağaza sahibinin paneli: telefonda alttaki sekmelerle, bilgisayarda aynı düzenle çalışır.
 export function Panel() {
@@ -49,18 +50,20 @@ export function Panel() {
         <SekmeDugme ad="Kampanya" simge={<Tag />} aktif={ekran === "kampanyalar"} tikla={() => git("kampanyalar")} />
         <SekmeDugme ad="Sorular" simge={<MessageCircleQuestion />} aktif={ekran === "sorular"} tikla={() => git("sorular")} />
         <SekmeDugme ad="Yorumlar" simge={<Star />} aktif={ekran === "yorumlar"} tikla={() => git("yorumlar")} />
+        <SekmeDugme ad="İadeler" simge={<RotateCcw />} aktif={ekran === "iadeler"} tikla={() => git("iadeler")} />
       </nav>
       <button className="pn-cikis pn-eposta" onClick={() => git("epostalar")} aria-label="Giden e-postalar" aria-current={ekran === "epostalar" ? "page" : undefined}><Mail /></button>
       <button className="pn-cikis" onClick={() => { cikis(); setDurum("giris"); }} aria-label="Çıkış yap"><LogOut /></button>
     </header>
     <main className="pn-govde">
       {siparisId ? <SiparisEkrani id={siparisId} geri={() => setSiparisId(null)} oturumBitti={oturumBitti} />
-        : ekran === "ozet" ? <OzetEkrani ac={setSiparisId} git={(s) => { setSekme(s); git("siparisler"); }} soruya={() => git("sorular")} yoruma={() => git("yorumlar")} oturumBitti={oturumBitti} />
+        : ekran === "ozet" ? <OzetEkrani ac={setSiparisId} git={(s) => { setSekme(s); git("siparisler"); }} soruya={() => git("sorular")} yoruma={() => git("yorumlar")} iadeye={() => git("iadeler")} oturumBitti={oturumBitti} />
         : ekran === "siparisler" ? <SiparislerEkrani sekme={sekme} setSekme={setSekme} ac={setSiparisId} oturumBitti={oturumBitti} />
         : ekran === "urunler" ? <UrunlerEkrani oturumBitti={oturumBitti} />
         : ekran === "kampanyalar" ? <KampanyalarEkrani oturumBitti={oturumBitti} />
         : ekran === "epostalar" ? <EpostalarEkrani oturumBitti={oturumBitti} />
         : ekran === "yorumlar" ? <YorumlarEkrani oturumBitti={oturumBitti} />
+        : ekran === "iadeler" ? <IadelerEkrani oturumBitti={oturumBitti} />
         : <SorularEkrani oturumBitti={oturumBitti} />}
     </main>
   </div>;
@@ -109,7 +112,7 @@ function Giris({ ilk, bitti }: { ilk: boolean; bitti: () => void }) {
 
 type Ortak = { oturumBitti: (e: unknown) => boolean };
 
-function OzetEkrani({ ac, git, soruya, yoruma, oturumBitti }: Ortak & { ac: (id: string) => void; git: (s: Asama) => void; soruya: () => void; yoruma: () => void }) {
+function OzetEkrani({ ac, git, soruya, yoruma, iadeye, oturumBitti }: Ortak & { ac: (id: string) => void; git: (s: Asama) => void; soruya: () => void; yoruma: () => void; iadeye: () => void }) {
   const { veri: o, hata } = useVeri(() => yonetim<Ozet>("/ozet"), oturumBitti);
   if (hata) return <p className="pn-uyari">{hata}</p>;
   if (!o) return <p className="pn-soluk">Yükleniyor…</p>;
@@ -126,6 +129,7 @@ function OzetEkrani({ ac, git, soruya, yoruma, oturumBitti }: Ortak & { ac: (id:
       <button className="pn-sayi" onClick={() => git("kargoda")}><b>{o.sayilar.kargoda}</b>Kargoda</button>
       <button className="pn-sayi" onClick={soruya}><b>{o.sayilar.bekleyen_soru}</b>Cevap bekleyen soru</button>
       <button className="pn-sayi" onClick={yoruma}><b>{o.sayilar.bekleyen_yorum ?? 0}</b>Onay bekleyen yorum</button>
+      <button className="pn-sayi" onClick={iadeye}><b>{o.sayilar.bekleyen_iade ?? 0}</b>İşlem bekleyen iade</button>
     </div>
     <h2>Dikkat isteyenler</h2>
     {o.dikkat.length === 0 ? <p className="pn-soluk">Şu an geciken sipariş yok.</p>

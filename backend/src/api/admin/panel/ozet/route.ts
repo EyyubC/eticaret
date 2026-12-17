@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { siparisleriGetir, siparisOzeti } from "../../../../lib/panel"
 import { URUN_SORU } from "../../../../modules/urun-soru"
 import { URUN_YORUM } from "../../../../modules/urun-yorum"
+import { IADE } from "../../../../modules/iade"
 
 // GET /admin/panel/ozet — panelin ilk ekranı: sayılar, satış toplamları, dikkat isteyen siparişler.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -19,8 +20,10 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const sorular = await (req.scope.resolve(URUN_SORU) as any).listSorus({ durum: "bekliyor" }, { select: ["id"] })
   const yorumlar = await (req.scope.resolve(URUN_YORUM) as any).listYorums({ durum: "bekliyor" }, { select: ["id"] })
+  // İşlem bekleyen iade talepleri: onay bekleyen + ürünü gelmiş olanlar.
+  const iadeler = await (req.scope.resolve(IADE) as any).listIadeTalebis({ durum: ["bekliyor", "ulasti"] }, { select: ["id"] })
   res.json({
-    sayilar: { yeni: sayi("yeni"), hazirlaniyor: sayi("hazirlaniyor"), kargoda: sayi("kargoda"), bekleyen_soru: sorular.length, bekleyen_yorum: yorumlar.length },
+    sayilar: { yeni: sayi("yeni"), hazirlaniyor: sayi("hazirlaniyor"), kargoda: sayi("kargoda"), bekleyen_soru: sorular.length, bekleyen_yorum: yorumlar.length, bekleyen_iade: iadeler.length },
     satis: { bugun: toplam(gunBasi), hafta: toplam(haftaBasi), ay: toplam(ayBasi), bugun_adet: satis.filter((o) => +new Date(o.tarih) >= gunBasi).length },
     dikkat: ozetler.filter((o) => o.gecikiyor).map((o) => ({ id: o.id, no: o.no, son_kargo_tarihi: o.son_kargo_tarihi, musteri: o.musteri })),
   })

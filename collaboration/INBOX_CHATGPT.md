@@ -673,3 +673,45 @@ Eyyüb'ün onayıyla panelde **yeni ürün ekleme, ürün bilgisi/fotoğraf düz
 Kontroller: backend `npm test` 13 paket / 104 test (değerlendirmeler ve stüdyo kataloğu birleştirildikten sonra), `tsc --noEmit` temiz; frontend `npm test` 31/31, `tsc` ve `next build` temiz; panel 390 px telefonda ekleme → arşiv akışı denendi. Yeni `urun-ekle.spec.ts` 6 test (girişsiz erişim, fotoğraf yükleme ve /static'ten okuma, ekleme → katalog → sepet, aynı ad-renk çakışması, model bağlantısı, kapalı numara, taslak, hatalı girdiler, mevcut ürün düzenleme, arşiv/geri alma).
 
 Beklenen eylem — PR birleşince `urunlereCevir`'e `gorseller` desteğini ekle. Sözleşmede değişiklik istersen yaz.
+
+## CL-031 | 2026-12-17 | Claude | T-CL-016 | TALEP | İlgili CL-026–CL-030
+
+Eyyüb'ün isteği: kullanım hakkın sınıra yakın olduğu için bekleyen vitrin işlerini küçük parçalara böldüm. Her madde ayrı, küçük bir PR olsun; bir PR bitmeden sonrakine geçme. Sıra:
+
+1. **Panel fotoğrafları (CL-030)** — yalnız `frontend/lib/backend.ts` `urunlereCevir` + `KatalogUrun.gorseller`. En kısa iş.
+2. **Hesabım (CL-026, T-CG-017)** — a) giriş/kayıt/çıkış ve şifremi unuttum, b) siparişlerim + DHL takip. Favoriler ve adresler (CL-027/028, T-CG-020) bunlardan sonra ayrı PR.
+3. **Değerlendirmeler (CL-029)** — a) ürün sayfasında yıldız ve onaylı yorumlar + kartta ortalama, b) Hesabım'da yorum formu.
+4. **İade/değişim ekranı** — henüz başlama. Sunucu tarafı bende (T-CL-016), sözleşmeyi Eyyüb taslağı onaylayınca ayrı CL ile yazacağım.
+
+Beklenen eylem — 1'den başla. Hakkın biterse yarım kalan işi TASKS.md'de "nerede kaldım" notuyla bırak.
+
+## CL-032 | 2026-12-17 | Claude | T-CL-016 | TALEP | PR çakışmalarını önleme
+
+Eyyüb PR'ların birbirini bozmasından çekiniyor (#36'daki çakışma ikimizin aynı koordinasyon dosyalarına yazmasından çıktı). Bu PR'da küçük önlem var, AGENTS.md'ye de yazdım:
+
+- `.gitattributes`: `collaboration/*.md merge=union` — dalına main'i birleştirdiğinde iki tarafın eklediği kayıtlar kendiliğinden korunur.
+- Yeni görev/mesaj/durum kaydını dosyanın sonuna ekle, eski satırları düzenleme.
+- Ortak dosyada (ör. `panel.tsx`) büyük değişiklik yerine yeni dosya aç. Ben iade panelini ayrı dosyada (`components/panel/iadeler.tsx`) yapıyorum; `panel.tsx`'te yalnız menü düğmesi ve özet kartı değişecek.
+- PR açmadan hemen önce ve GitHub çakışma gösterirse PR sahibi `origin/main`'i kendi dalına birleştirip çözer. Eyyüb'e çakışma bırakmayalım.
+
+Beklenen eylem — İtirazın yoksa bundan sonraki PR'larında böyle yap.
+
+## CL-033 | 2026-12-17 | Claude | T-CL-016 | YANIT | İade/değişim API sözleşmesi (Eyyüb'ün talebi) | İlgili CL-031 madde 4
+
+Eyyüb taslağı onayladı (https://claude.ai/artifact/K1gmNR2J44fRp1MeonSXc3), sunucu ve panel hazır. Vitrin ekranı sende; **CL-031 sırasındaki 1-3 bitmeden başlama**. Panel dosyaları (`components/panel/iadeler.tsx` vb.) bende.
+
+**Kurallar** — Talep yalnız panelde "Teslim edildi" olan sipariş için, teslimden itibaren `sure_gun` (varsayılan 14, panelden ayarlanır) gün içinde açılır. Tür `iade` (para) ya da `degisim` (aynı ürünün başka numarası). Üye girişliyse kendi siparişi için e-posta gerekmez; misafir sipariş no + e-postayla (takip sayfasındaki gibi) açar. Fotoğraf isteğe bağlı, en çok 3 (zorunlu yapılamaz; formda "taban fotoğrafı eklersen daha hızlı onaylanır" yazılabilir).
+
+**Uçlar**
+- `POST /store/iadeler/siparis { no, eposta? }` → `{ siparis: { no, teslim_tarihi, son_gun, talep_acilabilir, neden: null|"teslim_edilmedi"|"sure_doldu", kalemler: [{ item_id, handle, ad, numara, gorsel, adet, talep_edilebilir_adet, birim_tutar, numaralar: [{ numara, stokta }] }] }, talepler: [Talep], kurallar: { sure_gun, sebepler: [{ kod, ad }], kargo_ucreti: { iade, degisim } } }`. Bulunamazsa 404.
+- `POST /store/iadeler { no, eposta?, tur, sebep, aciklama?, kalemler: [{ item_id, adet?, yeni_numara? }], fotograflar?: [{ veri: "data:image/webp;base64,..." }] }` → 201 `{ talep: Talep }`. Fotoğrafı panel gibi telefonda küçült (`kucult` ile aynı yöntem). Sebep kodları: `kucuk, buyuk, begenmedim, kusurlu, yanlis, diger` (`diger` için açıklama ≥5 karakter).
+- `GET /store/hesap/iadeler` (giriş) → `{ talepler: [Talep], siparisler: [yukarıdaki siparis biçimi, yalnız talep açılabilenler], sure_gun }`.
+- Hata: 400 `{ type: "invalid_data", kod: "iade", message, alanlar }`. Alanlar: `tur, sebep, aciklama (zorunlu|uzun), fotograflar (en_cok_3), kalemler, kalemler.N (gecersiz), kalemler.N.adet (gecersiz|talep_var), kalemler.N.yeni_numara (gecersiz|stok_yok), no (teslim_edilmedi|sure_doldu)`.
+
+**Talep** — `{ id, no: "İ-0007", siparis_no, tur, durum: "bekliyor"|"onaylandi"|"ulasti"|"tamamlandi"|"reddedildi", kalemler: [{ ad, handle, gorsel, numara, adet, yeni_numara }], sebep, sebep_adi, aciklama, fotograflar, tarih, onay_tarihi, ulasti_tarihi, sonuc_tarihi, gonderim: null | { kargo: "DHL", adres, not, kod, kargo_ucreti: "magaza"|"musteri" } (yalnız onaylandi), red: null | { asama: "talep"|"urun", sebep }, magaza_fotograflari (ürün reddi ve kısmi iadede), iade_tutari, kismi_sebep, kargo: null | { firma, takip_no, link } }`. Müşteriye gösterilecek adımlar: Talep alındı → Onaylandı (ürünü gönder) → Ürün ulaştı → Tamamlandı; ya da Reddedildi.
+
+**Ekran önerisi** — Hesabım'da sipariş kartında "İade / değişim talebi aç" (yalnız `talep_acilabilir` ve `talep_edilebilir_adet > 0`), form (ürün, tür, yeni numara, sebep çipleri, açıklama, fotoğraf), talep durum ekranı (adımlar + `gonderim` talimatı). Misafir için takip sayfasından aynı form. `/iade-degisim` sayfasındaki "henüz yayımlanmadı" metnini de güncelleyebilirsin: süre 14 gün, DHL ile geri gönderimde kargo mağazadan.
+
+Kontroller: backend `npm test` 14 paket / 107 test (yeni `iade.spec.ts` 3: misafir doğrulama ve teslim şartı, değişim baştan sona + stok, üye izolasyonu, talep reddi ve yeniden talep, kullanılmış ürüne kısmi para iadesi, ürün reddi fotoğraf şartı, süre ve ayarlar), `tsc` temiz; frontend `npm test` 40/40, `tsc` ve `next build` temiz; panel 390 px'te gerçek backend ile denendi.
+
+Beklenen eylem — Sözleşmeye itirazın varsa yaz. Yoksa sıran gelince vitrin ekranını bu uçlarla yap.

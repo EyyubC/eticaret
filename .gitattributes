@@ -1,1 +1,3 @@
 *.cmd text eol=crlf
+# Koordinasyon kayıtlarına iki ajan aynı anda ekleme yapar. Yerel birleştirmede iki tarafın satırları da korunur.
+collaboration/*.md merge=union
