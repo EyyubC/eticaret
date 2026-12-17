@@ -131,3 +131,9 @@ export const products: Product[] = [
   model("antrasit-takim", "Antrasit Çantalı Takım", "Çantalı takımlar", "Antrasit", "takim",
     1890, "Blok topuk", ["Davet"], [0, 1, 3, 1, 2, 1, 1]),
 ];
+
+// Match the build list exactly. New panel uploads keep their original URLs.
+export const studioSources = new Set([
+  ...products.flatMap(p => p.photos),
+  ...Object.keys(studioViews).flatMap(handle => photosFor(handle, "", "", "")),
+].map(photo => photo.src));

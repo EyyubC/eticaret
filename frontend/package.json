@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "predev": "node scripts/studio.mjs",
+    "prebuild": "node scripts/studio.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",
@@ -15,7 +17,8 @@
     "lucide-react": "1.92.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^22",
