@@ -59,7 +59,7 @@ export type SiparisDetayi = SiparisOzeti & {
   gecmis: { onay: string | null; kargo: string | null; teslim: string | null; iptal: string | null };
 };
 export type Ozet = {
-  sayilar: { yeni: number; hazirlaniyor: number; kargoda: number; bekleyen_soru: number };
+  sayilar: { yeni: number; hazirlaniyor: number; kargoda: number; bekleyen_soru: number; bekleyen_yorum?: number };
   satis: { bugun: number; hafta: number; ay: number; bugun_adet: number };
   dikkat: { id: string; no: number; son_kargo_tarihi: string; musteri: string }[];
 };
@@ -71,6 +71,12 @@ export type Soru = {
   id: string; urun_handle: string; urun_adi: string; ad: string | null; soru: string;
   cevap: string | null; durum: "bekliyor" | "cevaplandi" | "gizli"; created_at: string;
   sss: boolean; // cevap o ürünün otomatik yanıtlarına eklendi mi
+};
+
+export type PanelYorum = {
+  id: string; urun_handle: string; urun_adi: string; ad: string; numara: string | null; puan: number;
+  metin: string | null; kalip: "dar" | "tam" | "genis" | null; durum: "bekliyor" | "yayinda" | "gizli";
+  satici_yaniti: string | null; created_at: string; updated_at: string;
 };
 
 export const tl = (n: number) => n.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " TL";
