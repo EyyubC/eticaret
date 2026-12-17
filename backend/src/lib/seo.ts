@@ -8,7 +8,8 @@ export const siteAdresi = () => (process.env.VITRIN_URL || "http://127.0.0.1:300
 // Alan adı alınana kadar site arama motorlarına kapalı tutulur (yerel deneme yanlışlıkla dizine girmesin).
 export const dizinlensin = () => process.env.SEO_ACIK === "1" || process.env.SEO_ACIK === "true"
 
-export const SABIT_SAYFALAR = ["/", "/hakkimizda", "/iletisim", "/iade-degisim"]
+import { BELGELER, YASAL_SAYFA_YOLU } from "./yasal"
+export const SABIT_SAYFALAR = ["/", "/hakkimizda", "/iletisim", "/iade-degisim", ...BELGELER.map((b) => YASAL_SAYFA_YOLU(b.kod))]
 
 const kisalt = (s: string, n: number) => {
   const t = String(s ?? "").replace(/\s+/g, " ").trim()
