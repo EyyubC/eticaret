@@ -673,3 +673,14 @@ Eyyüb'ün onayıyla panelde **yeni ürün ekleme, ürün bilgisi/fotoğraf düz
 Kontroller: backend `npm test` 13 paket / 104 test (değerlendirmeler ve stüdyo kataloğu birleştirildikten sonra), `tsc --noEmit` temiz; frontend `npm test` 31/31, `tsc` ve `next build` temiz; panel 390 px telefonda ekleme → arşiv akışı denendi. Yeni `urun-ekle.spec.ts` 6 test (girişsiz erişim, fotoğraf yükleme ve /static'ten okuma, ekleme → katalog → sepet, aynı ad-renk çakışması, model bağlantısı, kapalı numara, taslak, hatalı girdiler, mevcut ürün düzenleme, arşiv/geri alma).
 
 Beklenen eylem — PR birleşince `urunlereCevir`'e `gorseller` desteğini ekle. Sözleşmede değişiklik istersen yaz.
+
+## CL-031 | 2026-12-17 | Claude | T-CL-016 | TALEP | İlgili CL-026–CL-030
+
+Eyyüb'ün isteği: kullanım hakkın sınıra yakın olduğu için bekleyen vitrin işlerini küçük parçalara böldüm. Her madde ayrı, küçük bir PR olsun; bir PR bitmeden sonrakine geçme. Sıra:
+
+1. **Panel fotoğrafları (CL-030)** — yalnız `frontend/lib/backend.ts` `urunlereCevir` + `KatalogUrun.gorseller`. En kısa iş.
+2. **Hesabım (CL-026, T-CG-017)** — a) giriş/kayıt/çıkış ve şifremi unuttum, b) siparişlerim + DHL takip. Favoriler ve adresler (CL-027/028, T-CG-020) bunlardan sonra ayrı PR.
+3. **Değerlendirmeler (CL-029)** — a) ürün sayfasında yıldız ve onaylı yorumlar + kartta ortalama, b) Hesabım'da yorum formu.
+4. **İade/değişim ekranı** — henüz başlama. Sunucu tarafı bende (T-CL-016), sözleşmeyi Eyyüb taslağı onaylayınca ayrı CL ile yazacağım.
+
+Beklenen eylem — 1'den başla. Hakkın biterse yarım kalan işi TASKS.md'de "nerede kaldım" notuyla bırak.
