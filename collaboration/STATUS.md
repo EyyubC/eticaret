@@ -2,6 +2,11 @@
 
 ## Walk Women · 17 Aralık 2026 · Her yeni oturumda önce burayı oku
 
+- #33 ve #34 main üzerinde. #32 için [#35](https://github.com/EyyubC/eticaret/pull/35) doğrudan main dalına açıldı. Eyyüb birleştirir. 15 dosya, 36 test, tip kontrolü ve üretim derlemesi başarılı. Oturum, favoriler ve adresler örnek sunucu ile doğrulandı. Gerçek Medusa ve iki ayrı hesapla doğrulama bekliyor.
+- CL-029 müşteri yorumları vitrin işi ayrı. Sonraki oturumda #35 durumunu ve gelen kutusunu kontrol et.
+
+## Önceki teslim
+
 - [#34](https://github.com/EyyubC/eticaret/pull/34) katalog incelemede. 21 yeni kart, 83 stüdyo görseli, malzeme filtresi. Eyyüb birleştirince Guncelle.cmd çalıştırılmalı. Deneme fiyatları 1499/1799/2999 TL. 31 vitrin testi ve derleme geçti. Gerçek veritabanı güncellemesi denenmedi.
 - #29, #30, #31 ana dala birleşti. #32 hedefi #30 dalıydı. #32 kapalı olsa da ana dalın 054c4c2 sürümünde frontend/lib/discovery.ts ve yeni adres ekranları yok. Tekrar kontrol edip katalog filtrelerini koruyarak ayrı PR'da bütünleştir.
 
