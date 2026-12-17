@@ -196,7 +196,7 @@ h1 sup {
   border-radius: 5px;
   isolation: isolate;
 }
-.photo img { object-fit: cover; mix-blend-mode: multiply; }
+.photo img { object-fit: cover; }
 .photo.contain img { object-fit: contain; }
 .watermark { font: 400 16px var(--serif); letter-spacing: .1em; color: var(--muted); }
 .card-info {

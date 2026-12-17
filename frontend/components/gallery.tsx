@@ -3,16 +3,19 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { store } from "../lib/catalog";
+import { store, studioSources } from "../lib/catalog";
 import type { Product } from "../lib/shop";
 
 export function Photo({ product, index = 0, small = false }: {
   product: Product; index?: number; small?: boolean;
 }) {
   const photo = product.photos[index];
+  const [failed, setFailed] = useState("");
+  const studio = photo && studioSources.has(photo.src) && failed !== photo.src;
   const contain = photo?.fit === "contain";
-  return <div className={contain ? "photo contain" : "photo"} style={{ backgroundColor: product.tone }}>
-    {photo ? <Image src={photo.src} alt={photo.alt} fill
+  return <div className={contain ? "photo contain" : "photo"} style={{ backgroundColor: studio ? "#f8f6f4" : product.tone }}>
+    {photo ? <Image src={studio ? "/studio" + photo.src : photo.src}
+      onError={studio ? () => setFailed(photo.src) : undefined} alt={photo.alt} fill
       sizes={small ? "96px" : "(max-width: 720px) 100vw, 50vw"} />
       : <span className="watermark" aria-hidden="true">{store.brand}</span>}
   </div>;
