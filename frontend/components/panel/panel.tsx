@@ -1,16 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, RotateCcw, ShoppingBag, Star, Tag, Truck } from "lucide-react";
+import { BarChart3, ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, RotateCcw, Settings, ShoppingBag, Star, Tag, Truck } from "lucide-react";
 import { IadelerEkrani } from "./iadeler";
 import { KampanyalarEkrani } from "./kampanyalar";
+import { RaporlarEkrani } from "./raporlar";
+import { SirketBilgileriEkrani } from "./sirket-bilgileri";
 import { UrunFormu } from "./urun-formu";
 import {
   ASAMA_ADI, URUN_DURUMU, cikis, giris, ilkKurulum, kapak, kuruluMu, oturum, tarih, tl, yonetim,
   type Asama, type UrunDurumu, type EpostaListesi, type Ozet, type PanelUrun, type PanelYorum, type SiparisDetayi, type SiparisOzeti, type Soru,
 } from "../../lib/panel-api";
 
-type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "yorumlar" | "iadeler" | "epostalar";
+type Ekran = "ozet" | "siparisler" | "urunler" | "kampanyalar" | "sorular" | "yorumlar" | "iadeler" | "epostalar" | "raporlar" | "sirket";
 
 // Mağaza sahibinin paneli: telefonda alttaki sekmelerle, bilgisayarda aynı düzenle çalışır.
 export function Panel() {
@@ -52,6 +54,8 @@ export function Panel() {
         <SekmeDugme ad="Yorumlar" simge={<Star />} aktif={ekran === "yorumlar"} tikla={() => git("yorumlar")} />
         <SekmeDugme ad="İadeler" simge={<RotateCcw />} aktif={ekran === "iadeler"} tikla={() => git("iadeler")} />
       </nav>
+      <button className="pn-cikis pn-eposta" onClick={() => git("raporlar")} aria-label="Raporlar" aria-current={ekran === "raporlar" ? "page" : undefined}><BarChart3 /></button>
+      <button className="pn-cikis pn-eposta" onClick={() => git("sirket")} aria-label="Şirket bilgileri" aria-current={ekran === "sirket" ? "page" : undefined}><Settings /></button>
       <button className="pn-cikis pn-eposta" onClick={() => git("epostalar")} aria-label="Giden e-postalar" aria-current={ekran === "epostalar" ? "page" : undefined}><Mail /></button>
       <button className="pn-cikis" onClick={() => { cikis(); setDurum("giris"); }} aria-label="Çıkış yap"><LogOut /></button>
     </header>
@@ -62,6 +66,8 @@ export function Panel() {
         : ekran === "urunler" ? <UrunlerEkrani oturumBitti={oturumBitti} />
         : ekran === "kampanyalar" ? <KampanyalarEkrani oturumBitti={oturumBitti} />
         : ekran === "epostalar" ? <EpostalarEkrani oturumBitti={oturumBitti} />
+        : ekran === "raporlar" ? <RaporlarEkrani oturumBitti={oturumBitti} />
+        : ekran === "sirket" ? <SirketBilgileriEkrani oturumBitti={oturumBitti} />
         : ekran === "yorumlar" ? <YorumlarEkrani oturumBitti={oturumBitti} />
         : ekran === "iadeler" ? <IadelerEkrani oturumBitti={oturumBitti} />
         : <SorularEkrani oturumBitti={oturumBitti} />}

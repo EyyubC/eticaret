@@ -209,3 +209,12 @@ Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo 
 ## T-CL-014 | Claude Code | İncelemede | 2026-12-17
 
 Eyyüb'ün talebiyle "Siparişin teslim edildi" e-postası: panelde "Teslim edildi" işaretlenince bir kez gider. Üyeye Hesabım'dan değerlendirme yazma çağrısı (`/hesap`), misafire takip bağlantısı. Testlerin e-postaları artık geçici klasöre yazılıyor (`integration-tests/setup.js`). Kontroller: backend `npm test` 12 paket / 98 test, `tsc --noEmit` temiz.
+
+## T-CL-017..020 | Claude Code | İncelemede | 2026-12-17
+
+Eyyüb'ün talebiyle sunucu tarafında "şimdi yapılabilecekler", tek PR'da ayrı commitlerle:
+- T-CL-017 arama: `GET /store/arama` (ad, renk, topuk tipi, kategori, seçki; Türkçe karakter duyarsız; numara süzgeci; yazarken öneri). `lib/arama.ts`.
+- T-CL-018 SEO: `GET /store/seo/site-haritasi` (sitemap + robots verisi), `GET /store/seo/urun/:handle` (başlık, açıklama, kanonik, og, schema.org JSON-LD). Alan adı gelene kadar `SEO_ACIK=0` → robots siteyi kapatır. `lib/seo.ts`.
+- T-CL-019 yasal metinler (taslak, avukat kontrolü gerekir): `GET /store/yasal`, `GET /store/yasal/:kod[?cart_id]`; şirket bilgileri `GET/POST /admin/panel/sirket-bilgileri` + panel ekranı. `lib/yasal.ts`.
+- T-CL-020 raporlar: `GET /admin/panel/raporlar?gun=7|30|90|365` + panel ekranı (`components/panel/raporlar.tsx`).
+Vitrin ekranları ChatGPT'de (CL-034).

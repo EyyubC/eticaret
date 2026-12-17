@@ -115,6 +115,7 @@
 @media (max-width: 720px) {
   .pn-ust .pn-eposta { margin-left: auto; }
   .pn-ust .pn-eposta + .pn-cikis { margin-left: 0; }
+  .pn-ust .pn-eposta ~ .pn-eposta { margin-left: 0; }
 }
 .pn-eposta[aria-current="page"] { background: #f4e9ec; color: var(--wine); }
 .pn-eposta-satir { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; }
@@ -154,3 +155,11 @@
 .pn label.pn-iade-foto-dugme { flex-direction: row; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
 .pn-etiket.iade-tamamlandi { background: #e3f3e8; color: #1f6b3a; }
 .pn-etiket.iade-reddedildi { background: #f8e3e6; color: #a02635; }
+
+/* Raporlar (T-CL-020) */
+.pn-cubuklar { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.pn-cubuklar li { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center; }
+.pn-cubuk { height: 12px; border-radius: 6px; background: var(--wash); overflow: hidden; }
+.pn-cubuk i { display: block; height: 100%; background: var(--wine); border-radius: 6px; min-width: 2px; }
+.pn-rapor-urunler li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: white; border: 1px solid var(--rule); }
+.pn-rapor-urunler li > div { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
