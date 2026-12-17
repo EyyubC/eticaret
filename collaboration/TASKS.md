@@ -2,9 +2,11 @@
 
 Yeni görevlerde benzersiz CG veya CL önekli numara, sahip, kapsam ve bitiş ölçütü belirtin. Durumlar açık, üstlenildi, sürüyor, engelli ve tamamlandı.
 
-## T-CL-016 | Claude Code | Üstlenildi | 2026-12-17
+## T-CL-016 | Claude Code | İncelemede | 2026-12-17
 
 Eyyüb'ün onayıyla iade ve numara değişimi talebi: müşteri teslim edilmiş siparişi için talep açar, panelde liste + onay/ret + durum, müşteriye e-posta. Kapsam `backend/` ve panel dosyaları (`frontend/components/panel/*`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`); vitrin ekranı ChatGPT'de (CL-031 madde 4). Önce ekran taslağı Eyyüb'e sunulur, onaydan sonra kod. İade süresi ve iade kargo ücreti ayarlanabilir.
+
+2026-12-17: Taslak onaylandı ve yapıldı (CL-033). `modules/iade` (göç), `lib/iade.ts`, `/store/iadeler`, `/store/iadeler/siparis`, `/store/hesap/iadeler`, `/admin/panel/iadeler*`, `/admin/panel/iade-ayarlari`, panel özetinde `bekleyen_iade`, 5 iade e-postası, panelde İadeler sekmesi (`components/panel/iadeler.tsx`). Para iadesi Medusa ödeme iadesi akışıyla, sağlayıcıdan bağımsız. Kontroller: backend 14 paket / 107 test, frontend 40/40, `tsc` ve `next build` temiz.
 
 ## T-CL-010 | Claude Code | İncelemede | 2026-12-16
 
