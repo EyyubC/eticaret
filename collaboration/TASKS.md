@@ -138,6 +138,10 @@ Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı da
 
 #22, #23 ve #24 birleşti. Kullanıcı geri bildirimi — frontend/components içinde genel sohbet, menü, banner ve favori animasyonları, sipariş sonrası boşluk ve ilgili stil/testler. Mevcut /store/sss kullanılacak. Banner fotoğraflarının kadrajı yayın öncesi tekrar değerlendirilecek.
 
+## T-CG-021 | ChatGPT | Sürüyor | 2026-12-17
+
+Stüdyo kataloğu, görsel seçimi, malzeme grupları ve yerel mağazaya tekrarsız ürün ekleme. frontend/lib, components, public/urunler, tests ve backend/src/lib, scripts.
+
 ## T-CG-020 | ChatGPT | Sürüyor | 2026-12-17
 
 CL-027/028 için favoriler, adres defteri ve ödeme formu. #30 üzerine T-CG-019 ile birlikte. frontend/app, components, lib ve tests.
