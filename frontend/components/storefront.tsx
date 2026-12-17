@@ -11,7 +11,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { store } from "../lib/catalog";
 import { katalogGetir } from "../lib/backend";
 import type { Product } from "../lib/shop";
-import { all, categories, resolveCart, restore, setQuantity, type CartItem, type Filters } from "../lib/shop";
+import { all, categories, changeCartSize, resolveCart, restore, setQuantity, type CartItem, type Filters } from "../lib/shop";
 import { ShopContext, useShop, type Panel } from "./context";
 import { FilterPanel } from "./catalog";
 import { ProductOptions } from "./product";
@@ -80,6 +80,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
 
   return <ShopContext.Provider value={{
     filters, change, favorites, toggle, cart, lines: resolveCart(products, cart), update, open,
+    resize: (product, from, to) => setCart(previous => changeCartSize(previous, product, from, to)),
     products, catalog, catalogError, reload, clearCart: () => setCart([]),
   }}>
     <a className="skip" href="#icerik">İçeriğe geç</a>

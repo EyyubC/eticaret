@@ -24,6 +24,7 @@ type StoreState = {
   toggle: (handle: string) => void;
   cart: CartItem[];
   lines: Line[];
+  resize: (product: Product, from: string, to: string) => void;
   update: (id: string, quantity: number) => void;
   open: (panel: Panel) => void;
 };

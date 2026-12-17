@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { products, store } from "../lib/catalog.ts";
 import {
-  all, checkoutItems, filterProducts, money, priceOf, resolveCart, restore, setQuantity, sizes, totals,
+  all, changeCartSize, checkoutItems, filterProducts, money, priceOf, resolveCart, restore, setQuantity, sizes, totals,
 } from "../lib/shop.ts";
 
 const search = (filters, favorites = []) => filterProducts(products, { ...all, ...filters }, favorites);
@@ -117,4 +117,37 @@ test("topuk boyu diğer filtrelerle birleşir ve ölçüsüz ürünleri dışlar
   assert.equal(search({ heelCm: 5, shape: "İnce topuk" }).length, 0);
   assert.deepEqual(search({ search: "taraklı" }).map(p => p.family), ["blok", "blok"]);
   assert.equal(search({ heelCm: null }).length, products.length);
+});
+
+const pair = { ...products[0], price: 120000, variants: [
+  { id: "small", size: 36, stock: 0, price: 150000 },
+  { id: "medium", size: 37, stock: 3 },
+  { id: "large", size: 38, stock: 4, price: 150000 },
+] };
+const row = (variantId, quantity) => ({ variantId, quantity });
+
+test("Numara değişince adet ve sıra korunur, kampanya fiyatı ve toplam yeniden hesaplanır", () => {
+  const before = [row("small", 2), row("large", 1)];
+  const after = changeCartSize(before, pair, "small", "medium");
+  assert.deepEqual(after, [row("medium", 2), row("large", 1)]);
+  assert.deepEqual(before[0], row("small", 2));
+  const lines = resolveCart([pair], after);
+  assert.equal(totals(lines, 5000).total, 395000);
+  assert.equal(totals(lines, 5000).canCheckout, true);
+  assert.deepEqual(restore([pair], JSON.stringify({ cart: after })).cart, after);
+});
+
+test("Sepetteki numaraya geçince aynı ürünün satırları stok sınırında birleşir", () => {
+  const before = [row("medium", 3), row("large", 1)];
+  const after = changeCartSize(before, pair, "medium", "large");
+  assert.deepEqual(after, [row("large", 4)]);
+  assert.equal(totals(resolveCart([pair], after), 0).subtotal, 600000);
+});
+
+test("Stok yetersizse, numara aynıysa veya başka ürüne aitse sepet değişmez", () => {
+  const cart = [row("medium", 3), row("large", 2), row("other", 1)];
+  for (const target of ["small", "medium", "large", "other", "unknown"]) {
+    assert.equal(changeCartSize(cart, pair, "medium", target), cart);
+  }
+  assert.equal(changeCartSize(cart, pair, "other", "large"), cart);
 });
