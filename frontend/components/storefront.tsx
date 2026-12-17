@@ -5,7 +5,7 @@ import { useTabIndicator } from "./use-tab-indicator";
 
 import { useEffect, useRef, useState } from "react";
 import { Chat } from "./chat";
-import { MessageCircle, Heart, Menu, Truck, Search, ShoppingBag, X } from "lucide-react";
+import { UserRound, MessageCircle, Heart, Menu, Truck, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { store } from "../lib/catalog";
@@ -85,7 +85,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
     <a className="skip" href="#icerik">İçeriğe geç</a>
     <Header />
     <main className="wrap" id="icerik">
-      {catalog === "ready" || helpLinks.some(([url]) => url === pathname) ? children : <div role="status" className="empty">
+      {catalog === "ready" || pathname.startsWith("/hesap") || helpLinks.some(([url]) => url === pathname) ? children : <div role="status" className="empty">
         <h2>{catalog === "loading" ? "Modeller yükleniyor" : "Mağaza sunucusuna ulaşılamadı"}</h2>
         {catalog === "error" && <>
           <p>{catalogError}</p>
@@ -167,7 +167,7 @@ function Drawer({ panel, visible = true }: { panel: NonNullable<Panel>; visible?
   const { open, cart } = useShop();
   const count = cart.reduce((n, row) => n + row.quantity, 0);
   const heading = {
-    chat: "Walk Women Asistan", menu: "Menü", cart: "Sepetim", quick: "Numara seç", checkout: "Üyeliksiz alışveriş", filter: "Filtrele",
+    chat: "Walk Women Asistan", menu: "Menü", cart: "Sepetim", quick: "Numara seç", checkout: "Ödeme", filter: "Filtrele",
   }[panel.type];
 
   useEffect(() => {
@@ -202,8 +202,8 @@ function CustomerMenu() {
     <button onClick={() => open({ type: "chat" })}><MessageCircle /> Asistanla sohbet et</button>
     {helpLinks.slice(1).map(([href, label]) =>
       <Link key={href} href={href} onClick={() => open(null)}>{label}</Link>)}
-    <h3>Hesap bilgileri</h3>
-    <p>Misafir olarak alışveriş yapıyorsun. Üyelik henüz açık değil. Favorilerin ve sepetin bu tarayıcıda saklanır.</p>
+    <Link href="/hesap" onClick={() => open(null)}><UserRound /> Hesabım ve siparişlerim</Link>
+    <p>Favorilerin ve sepetin bu tarayıcıda saklanır.</p>
     <Link href="/" onClick={() => {
       change({ ...all, favoritesOnly: true });
       open(null);

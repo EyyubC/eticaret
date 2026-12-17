@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CreditCard, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { DeliveryError, ILLER, fields, validateDelivery, type Delivery } from "../lib/delivery";
 import { store } from "../lib/catalog";
-import { odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet } from "../lib/backend";
+import { currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet } from "../lib/backend";
 import { checkoutItems, money, resolveCart, totals, type Line } from "../lib/shop";
 import { useShop } from "./context";
 import { Photo } from "./gallery";
@@ -69,7 +69,7 @@ export function CartPanel() {
     <div className="cart-end">
       <Summary lines={lines} />
       <button className="primary" disabled={!totals(lines, store.shipping).canCheckout}
-        onClick={() => open({ type: "checkout" })}>Üye olmadan devam et <ArrowRight /></button>
+        onClick={() => open({ type: "checkout" })}>Ödemeye geç <ArrowRight /></button>
       <Link href="/" className="outline" onClick={() => open(null)}>Alışverişe devam et</Link>
     </div>
   </>;
@@ -77,6 +77,14 @@ export function CartPanel() {
 
 export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string }) {
   const { cart, open, products, clearCart, reload } = useShop();
+  const [member, setMember] = useState<Member | null>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    currentMember().then(m => { if (active) setMember(m); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, []);
   const [items] = useState(() => checkoutItems(cart, singleVariantId));
   const lines = resolveCart(products, items);
   const [server, setServer] = useState<Sepet | null>(null);
@@ -119,11 +127,12 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     }
     setBusy(true);
     try {
-      const prepared = await sepetHazirla(items, result.values);
+      const prepared = await sepetHazirla(items, result.values, !!member);
       setDelivery(result.values);
       setServer(prepared);
     } catch (e) {
-      if (!showErrors(e)) setError("Sepet hazırlanamadı. Teslimat bilgilerini ve bağlantını kontrol edip tekrar dene.");
+      if (e instanceof BackendHatasi && e.durum === 401) setError(e.message);
+      else if (!showErrors(e)) setError("Sepet hazırlanamadı. Teslimat bilgilerini ve bağlantını kontrol edip tekrar dene.");
     } finally { setBusy(false); }
   }
 
@@ -200,10 +209,14 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     {!server || !delivery ? <form noValidate onSubmit={prepare}>
       <h3 tabIndex={-1} ref={heading}>İletişim ve teslimat</h3>
       <p className="notice">Deneme mağazasındasın. Yalnızca örnek bilgiler gir. Siparişini takip etmek için burada yazdığın e-postayı kullan.</p>
-      <fieldset className="delivery" disabled={busy}>
+      {failed && member === undefined ? <p role="alert">Hesap kontrol edilemedi. <button type="button" className="under" onClick={() => setMember(null)}>Misafir olarak devam et</button></p>
+        : member === undefined ? <p role="status">Hesap kontrol ediliyor…</p>
+        : member ? <p>Siparişin hesabına kaydedilecek.</p>
+        : <p>Misafir olarak devam edebilir veya <Link className="under" href="/hesap" onClick={() => open(null)}>giriş yapabilirsin</Link>.</p>}
+      <fieldset className="delivery" disabled={busy || member === undefined} key={member?.eposta ?? "guest"}>
         {fields.map(([key, label, autoComplete, maxLength]) => {
           const props = {
-            name: key, autoComplete, required: key !== "posta_kodu", defaultValue: delivery?.[key],
+            name: key, autoComplete, required: key !== "posta_kodu", defaultValue: delivery?.[key] ?? (member && (key === "eposta" || key === "ad" || key === "soyad" || key === "telefon") ? member[key] ?? "" : ""),
             "aria-invalid": !!errors[key], "aria-describedby": errors[key] ? key + "-error" : undefined,
             onChange: () => { if (errors[key]) setErrors(prev => ({ ...prev, [key]: undefined })); },
           };
@@ -214,7 +227,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
               {ILLER.map(il => <option key={il}>{il}</option>)}
             </select> : key === "acik_adres"
               ? <textarea {...props} maxLength={maxLength} rows={3} placeholder="Mahalle, sokak, bina ve daire no" />
-              : <input {...props} maxLength={maxLength} type={key === "telefon" ? "tel" : key === "eposta" ? "email" : "text"}
+              : <input {...props} readOnly={key === "eposta" && !!member} maxLength={maxLength} type={key === "telefon" ? "tel" : key === "eposta" ? "email" : "text"}
                   inputMode={key === "posta_kodu" ? "numeric" : undefined} />}
             {errors[key] && <span className="warning" id={key + "-error"}>{errors[key]}</span>}
           </label>;
@@ -222,7 +235,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       </fieldset>
       <p className="hint">Teslimat Türkiye içi. Fatura için aynı adres kullanılacak.</p>
       {error && <p className="warning" role="alert">{error}</p>}
-      <button className="primary" type="submit" disabled={busy}>
+      <button className="primary" type="submit" disabled={busy || member === undefined}>
         {busy ? "Stok ve fiyat kontrol ediliyor…" : "Siparişi gözden geçir"}</button>
     </form> : <>
     <section className="address">

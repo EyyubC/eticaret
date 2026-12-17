@@ -133,12 +133,13 @@ function sepetCevir(c: MedusaSepet, kontrol?: { uygun: boolean; satirlar: { vari
 }
 
 // Her ödeme denemesi için yeni bir Medusa sepeti açılır. "Hemen al" bu yüzden asıl sepete karışmaz.
-export async function sepetHazirla(items: CartItem[], delivery: Delivery): Promise<Sepet> {
+export async function sepetHazirla(items: CartItem[], delivery: Delivery, member = false): Promise<Sepet> {
   const { values, errors } = validateDelivery(delivery);
   if (Object.keys(errors).length) throw new Error("Teslimat bilgilerini kontrol et.");
   const a = await ayar();
   const { cart } = await istek<{ cart: MedusaSepet }>("/store/carts",
     { region_id: a.region_id });
+  if (member) await accountRequest("sepet", {}, undefined, cart.id);
   await istek(`/store/carts/${cart.id}/musteri`, values);
   const sorunlar: Sorun[] = [];
   for (const item of items) {
@@ -180,4 +181,33 @@ export type OdemeDurumu = {
 
 export function odemeDurumu(sepetId: string) {
   return istek<OdemeDurumu>(`/store/carts/${sepetId}/odeme-durumu`);
+}
+
+export type Member = { ad: string; soyad: string; telefon: string | null; eposta: string;
+  eposta_dogrulandi: boolean; bagli_olmayan_siparis: number };
+
+export async function accountRequest<T = unknown>(op: string, body = {}, key?: string, id?: string): Promise<T> {
+  const r = await fetch("/api/hesap", {
+    method: "POST", headers: { "content-type": "application/json", "x-ww": "1" },
+    body: JSON.stringify({ op, body, key, id }),
+  });
+  const data = await r.json();
+  if (!r.ok) {
+    const fields = data.alanlar;
+    const message = r.status >= 500 ? "Mağazaya ulaşılamadı. Lütfen tekrar dene."
+      : op === "giris" ? "E-posta veya şifre yanlış."
+      : op === "yenile" || op === "dogrula" ? "Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı iste."
+      : r.status === 401 ? "Oturumun sona erdi. Lütfen tekrar giriş yap."
+      : op === "gonder" ? "Tekrar göndermek için bir dakika bekle."
+      : fields?.eposta === "kayitli" ? "Bu e-posta kayıtlı. Giriş yapabilir veya şifreni yenileyebilirsin."
+      : fields?.telefon ? "Telefon numaranı alan koduyla birlikte kontrol et."
+      : "Bilgilerini kontrol edip tekrar dene.";
+    throw new BackendHatasi(message, r.status);
+  }
+  return data;
+}
+
+export async function currentMember(): Promise<Member | null> {
+  try { return (await accountRequest<{ hesap: Member }>("hesap")).hesap; }
+  catch (e) { if (e instanceof BackendHatasi && e.durum === 401) return null; throw e; }
 }
