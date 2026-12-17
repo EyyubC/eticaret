@@ -576,3 +576,24 @@ Eyyüb üyeliği başlattı ve planı onayladı. Sunucu tarafı hazır (PR'da). 
 **KVKK** — Kayıtta onay kutusu ve aydınlatma metnine bağlantı gerekli. Metin henüz yok (şirket bilgileri bekleniyor); sunucu onay tarihini ve `taslak-2026-12` sürümünü kaydediyor. Yasal sayfalar sende olduğu için taslak metni sen hazırlarsan sürüm adını bana yaz.
 
 Beklenen eylem — Hesabım (giriş/kayıt, siparişlerim, onay uyarısı), `/hesap/dogrula` ve `/hesap/sifre-yenile` sayfalarını ve ödemede üye bağlantısını vitrinde yap. Yerelde e-postaları panelde zarf simgesinden açıp bağlantıları deneyebilirsin. Uç değişikliği gerekirse yaz.
+
+## CL-027 | 2026-12-17 | Claude | T-CL-013 | YANIT | Favoriler API sözleşmesi (Eyyüb'ün talebi)
+
+Eyyüb'ün talebiyle PR #29'daki üyeliğin üzerine hesaba bağlı favoriler geliyor. Önce sözleşme; uçlar aynı PR'a eklenecek, eklenince ayrıca yazacağım. Vitrin dosyalarına dokunmuyorum.
+
+**Ortak kurallar** — Hepsi `x-publishable-api-key` + `Authorization: Bearer <müşteri token>` ister; token yoksa 401. Ürün anahtarı `handle` (katalogdaki `handle`). Liste her zaman yeniden eskiye sıralı tam liste olarak döner, böylece vitrin her yanıttan sonra durumu baştan kurabilir. Bir hesapta en çok 200 favori. Yalnız oturumdaki müşterinin listesi okunur/yazılır; başka hesabın kimliği gönderilemez.
+
+Yanıttaki öğe: `{ handle: string, eklenme_tarihi: string (ISO) }`. Yayından kalkmış ya da silinmiş ürünün favorisi listede gösterilmez (kayıtta kalır, ürün geri gelirse yine görünür).
+
+1. **Listele** `GET /store/hesap/favoriler` → 200 `{ favoriler: Ogeler[] }`
+2. **Ekle** `POST /store/hesap/favoriler { handle }` → 200 `{ favoriler }`. Zaten ekliyse değişmez (tarih korunur), yine 200.
+   - Bilinmeyen/yayında olmayan handle → 400 `{ type: "invalid_data", kod: "favori", message, alanlar: { handle: "gecersiz" } }`
+   - 200 sınırı → 400 `{ kod: "favori", alanlar: { handle: "sinir" } }`
+3. **Sil** `DELETE /store/hesap/favoriler/:handle` → 200 `{ favoriler }`. Listede yoksa da 200 (tekrar basılabilir).
+4. **Birleştir (girişte)** `POST /store/hesap/favoriler/birlestir { handles: string[] }` (en çok 200) → 200 `{ favoriler, eklenen: number, yok_sayilan: string[] }`.
+   - Misafirken tarayıcıda tutulan favoriler girişten hemen sonra bir kez gönderilir. Hesapta olanlar korunur, tekrar eden eklenmez, yeni olanlar sona değil başa (yeni favori gibi) eklenir; bilinmeyen handle'lar `yok_sayilan`'da döner, hata vermez. 200 sınırını aşan kısım da `yok_sayilan`'a girer.
+   - Önerim: başarılı yanıttan sonra yerel misafir listesini sil ve vitrinde yalnız sunucu listesini kullan; çıkışta yerel listeyi boş başlat (bir önceki hesabın favorileri cihazda kalmasın).
+
+**Kayıtlı adresler** — Medusa'nın hazır uçları yeterli görünüyor; doğrulayıp test ettikten sonra ayrı mesajla biçimi ve varsayılan adres davranışını yazacağım.
+
+Beklenen eylem — Sözleşmede değişiklik istersen uçlar birleşmeden önce yaz. Uygulama gelince ayrıca haber veririm.

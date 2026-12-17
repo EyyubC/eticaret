@@ -159,3 +159,7 @@ Eyyüb'ün talebiyle kampanya sistemi: panelde kampanya oluşturma (ad, başlang
 Eyyüb'ün talebiyle üyelik (Hesabım) sisteminin sunucu tarafı ve e-posta altyapısı. Plan Eyyüb'e sunuldu ve onaylandı: kayıt (KVKK onayı), giriş/çıkış, şifremi unuttum, e-posta doğrulama, doğrulanınca aynı e-postalı misafir siparişlerinin hesaba bağlanması, Hesabım sipariş + DHL takibi, "siparişin alındı" ve "kargoya verildi" e-postaları. Yerelde e-postalar gönderilmez; `backend/private/giden-epostalar/` klasörüne yazılır ve panelde "E-postalar" ekranında görünür. Hesabım ekranları (vitrin) ChatGPT'de (CL-026).
 
 Kapsam: `backend/` (uyelik, eposta, eposta-dosya sağlayıcısı, abone olaylar, panel kargo e-postası), panelde yalnız e-posta ekranı (`frontend/components/panel/panel.tsx`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`). Kontroller: backend `npm test` 10 paket / 87 test (yeni `uyelik.spec.ts` 5), backend ve frontend `tsc --noEmit`, frontend `npm test`, `next build` temiz; panel e-posta ekranı 390 ve 1280 px'te denendi.
+
+## T-CL-013 | Claude Code | Sürüyor | 2026-12-17
+
+Eyyüb'ün talebiyle #29 üyeliği üzerine hesaba bağlı favoriler (listele, ekle, sil, girişte misafir favorilerini tekrarsız birleştir; anahtar handle) ve kayıtlı adresler (listele, ekle, düzenle, sil, varsayılan; Medusa uçları yeterliyse onlar). Hesaplar arası izolasyon testleri. Sözleşme CL-027. Kapsam yalnız `backend/` ve collaboration kayıtları; vitrin dosyalarına dokunulmaz. #29 ile aynı PR'a eklenir.
