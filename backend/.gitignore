@@ -28,3 +28,4 @@ build
 !.env.template
 !.env.test
 sim/durum.json
+/private/giden-epostalar

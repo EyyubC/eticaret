@@ -47,6 +47,17 @@ module.exports = defineConfig({
         ],
       },
     },
+    {
+      // E-postalar (üyelik onayı, şifre yenileme, sipariş ve kargo). Yerelde gönderilmez, backend/private/giden-epostalar/
+      // klasörüne yazılır ve panelde görünür. Alan adı + e-posta sağlayıcısı gelince buraya gerçek gönderen
+      // sağlayıcı eklenir ve EPOSTA_SAGLAYICI değiştirilir (src/lib/eposta.ts değişmez).
+      resolve: "@medusajs/medusa/notification",
+      options: {
+        providers: [
+          { resolve: "./src/modules/eposta-dosya", id: "eposta-dosya", options: { channels: ["email"], klasor: process.env.EPOSTA_KLASORU } },
+        ],
+      },
+    },
     { resolve: "./src/modules/odeme-izleme" },
     { resolve: "./src/modules/urun-soru" },
     { resolve: "./src/modules/kampanya" },

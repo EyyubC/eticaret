@@ -1,4 +1,4 @@
-import { defineMiddlewares, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
+import { authenticate, defineMiddlewares, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { MUSTERI_HATA_MESAJI, sepetMusteriDogrula } from "../lib/musteri-bilgisi"
 
@@ -19,8 +19,16 @@ async function odemeOncesiMusteri(req: MedusaRequest, res: MedusaResponse, next:
   next()
 }
 
+// Üyelik yalnız /store/uyelik/kayit ile açılır (KVKK onayı ve e-posta doğrulaması orada).
+// Medusa'nın doğrudan müşteri hesabı açan ucu kapatılır; /store/customers/me uçları açık kalır.
+function hazirKayitKapali(_req: MedusaRequest, res: MedusaResponse) {
+  res.status(404).json({ type: "not_found", message: "Üyelik için /store/uyelik/kayit kullanılır" })
+}
+
 export default defineMiddlewares({
   routes: [
+    { matcher: "/store/customers", methods: ["POST"], middlewares: [hazirKayitKapali] },
+    { matcher: "/store/hesap*", middlewares: [authenticate("customer", ["session", "bearer"])] },
     { matcher: "/store/payment-collections/:id/payment-sessions", methods: ["POST"], middlewares: [odemeOncesiMusteri] },
   ],
 })
