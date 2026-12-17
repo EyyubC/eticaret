@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CreditCard, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { DeliveryError, ILLER, fields, validateDelivery, type Delivery } from "../lib/delivery";
+import { districtsFor } from "../lib/districts";
 import { store } from "../lib/catalog";
-import { currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet } from "../lib/backend";
+import { deliveryFrom, type Address } from "../lib/addresses";
+import { accountRequest, currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet } from "../lib/backend";
 import { checkoutItems, money, resolveCart, totals, type Line } from "../lib/shop";
 import { useShop } from "./context";
 import { Photo } from "./gallery";
@@ -78,10 +80,24 @@ export function CartPanel() {
 export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string }) {
   const { cart, open, products, clearCart, reload } = useShop();
   const [member, setMember] = useState<Member | null>();
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [addressId, setAddressId] = useState("");
+  const [addressError, setAddressError] = useState(false);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
-    currentMember().then(m => { if (active) setMember(m); })
+    currentMember().then(async m => {
+      if (!active) return;
+      if (m) {
+        try {
+          const data = await accountRequest<{ addresses: Address[] }>("adresler");
+          if (!active) return;
+          setAddresses(data.addresses);
+          chooseAddress(data.addresses.find(row => row.is_default_shipping), m);
+        } catch { if (active) setAddressError(true); }
+      }
+      if (active) setMember(m);
+    })
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, []);
@@ -96,11 +112,22 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
 
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [errors, setErrors] = useState<Partial<Delivery>>({});
+  const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (step === "form" && delivery) heading.current?.focus();
   }, [server, step, delivery]);
+
+  function chooseAddress(row: Address | undefined, user: Member) {
+    setAddressId(row?.id ?? "");
+    setCity(row?.province ?? "");
+    setDistrict(row?.city ?? "");
+    setDelivery(row ? deliveryFrom(row, user.eposta) : null);
+    setErrors({});
+    setError("");
+  }
 
   function showErrors(e: unknown) {
     if (!(e instanceof DeliveryError)) return false;
@@ -213,7 +240,19 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
         : member === undefined ? <p role="status">Hesap kontrol ediliyor…</p>
         : member ? <p>Siparişin hesabına kaydedilecek.</p>
         : <p>Misafir olarak devam edebilir veya <Link className="under" href="/hesap" onClick={() => open(null)}>giriş yapabilirsin</Link>.</p>}
-      <fieldset className="delivery" disabled={busy || member === undefined} key={member?.eposta ?? "guest"}>
+      {member && addressError && <p className="hint">Kayıtlı adreslere ulaşılamadı. Adresini elle girebilirsin.</p>}
+      {member && !!addresses.length && <div className="delivery">
+        <label className="wide">Kayıtlı adresim
+          <select disabled={busy} value={addressId}
+            onChange={e => chooseAddress(addresses.find(row => row.id === e.target.value), member)}>
+            <option value="">Başka adres gir</option>
+            {addresses.map(row => <option key={row.id} value={row.id}>
+              {row.address_name || row.address_1} · {row.city} / {row.province}{row.is_default_shipping ? " (Varsayılan)" : ""}
+            </option>)}
+          </select>
+        </label>
+      </div>}
+      <fieldset className="delivery" disabled={busy || member === undefined} key={addressId || member?.eposta || "guest"}>
         {fields.map(([key, label, autoComplete, maxLength]) => {
           const props = {
             name: key, autoComplete, required: key !== "posta_kodu", defaultValue: delivery?.[key] ?? (member && (key === "eposta" || key === "ad" || key === "soyad" || key === "telefon") ? member[key] ?? "" : ""),
@@ -222,9 +261,18 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
           };
           return <label key={key} className={["eposta", "telefon", "acik_adres"].includes(key) ? "wide" : ""}>
             {label}
-            {key === "il" ? <select {...props}>
+            {key === "il" ? <select {...props} defaultValue={undefined} value={city}
+              onChange={e => {
+                setCity(e.target.value);
+                setDistrict("");
+                setErrors(prev => ({ ...prev, il: undefined, ilce: undefined }));
+              }}>
               <option value="">İl seç</option>
               {ILLER.map(il => <option key={il}>{il}</option>)}
+            </select> : key === "ilce" ? <select {...props} defaultValue={undefined} value={district}
+              disabled={!city} onChange={e => { setDistrict(e.target.value); props.onChange(); }}>
+              <option value="">{city ? "İlçe seç" : "Önce il seç"}</option>
+              {districtsFor(city).map(name => <option key={name}>{name}</option>)}
             </select> : key === "acik_adres"
               ? <textarea {...props} maxLength={maxLength} rows={3} placeholder="Mahalle, sokak, bina ve daire no" />
               : <input {...props} readOnly={key === "eposta" && !!member} maxLength={maxLength} type={key === "telefon" ? "tel" : key === "eposta" ? "email" : "text"}

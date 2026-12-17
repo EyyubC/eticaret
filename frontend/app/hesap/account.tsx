@@ -1,5 +1,8 @@
 "use client";
 
+import { AddressBook } from "./addresses";
+import { useShop } from "../../components/context";
+import { all } from "../../lib/shop";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { accountRequest, BackendHatasi, currentMember, type Member } from "../../lib/backend";
@@ -24,6 +27,7 @@ function PersonalFields({ member }: { member?: Member }) {
 }
 
 export default function Account({ initial = "giris" }: { initial?: Mode }) {
+  const { favorites, change } = useShop();
   const [mode, setMode] = useState(initial);
   const [member, setMember] = useState<Member | null>(null);
   const [orders, setOrders] = useState<Takip[]>();
@@ -132,6 +136,8 @@ export default function Account({ initial = "giris" }: { initial?: Mode }) {
         </div> : member.bagli_olmayan_siparis > 0 && <button className="outline" disabled={busy}
           onClick={() => run(async () => { await accountRequest("bagla"); await refresh(); })}>
           Misafir siparişlerimi ekle ({member.bagli_olmayan_siparis})</button>}
+        <Link className="outline" href="/" onClick={() => change({ ...all, favoritesOnly: true })}>Favorilerim ({favorites.length})</Link>
+        <AddressBook key={member.eposta} email={member.eposta} />
         <details><summary>Bilgilerimi düzenle</summary>
           <form onSubmit={submit}><PersonalFields member={member} /><button className="primary" disabled={busy}>Kaydet</button></form>
         </details>
