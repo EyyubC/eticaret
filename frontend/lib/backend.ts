@@ -200,9 +200,14 @@ export async function accountRequest<T = unknown>(op: string, body = {}, key?: s
       : r.status === 401 ? "Oturumun sona erdi. Lütfen tekrar giriş yap."
       : op === "gonder" ? "Tekrar göndermek için bir dakika bekle."
       : fields?.eposta === "kayitli" ? "Bu e-posta kayıtlı. Giriş yapabilir veya şifreni yenileyebilirsin."
-      : fields?.telefon ? "Telefon numaranı alan koduyla birlikte kontrol et."
+      : fields?.handle === "sinir" ? "En fazla 200 favori ekleyebilirsin."
+      : fields?.phone || fields?.telefon ? "Telefon numaranı alan koduyla birlikte kontrol et."
       : "Bilgilerini kontrol edip tekrar dene.";
     throw new BackendHatasi(message, r.status);
+  }
+  if (typeof window !== "undefined" && ["giris", "cikis", "yenile"].includes(op)) {
+    window.dispatchEvent(new Event("ww-session"));
+    try { localStorage.setItem("ww-session-change", String(Date.now())); } catch { /* Bu sekme güncellendi. */ }
   }
   return data;
 }

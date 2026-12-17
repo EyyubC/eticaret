@@ -6,6 +6,8 @@ import { UrunSorulari } from "./sorular";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
 import { cm, money, priceOf, type Product } from "../lib/shop";
+import { recentHandles, similar } from "../lib/discovery";
+import discovery from "./discovery.module.css";
 import { useShop } from "./context";
 import { sizeRows, heelLabel } from "../lib/measurements";
 import styles from "./measurements.module.css";
@@ -54,7 +56,7 @@ export function ProductCard({ product: p }: Props) {
   </article>;
 }
 
-export function ProductOptions({ product: p, quick = false }: Props & { quick?: boolean }) {
+export function ProductOptions({ product: p, quick = false, onSize }: Props & { quick?: boolean; onSize?: (n: number) => void }) {
   const { filters, cart, open, update } = useShop();
   const [size, select] = useState<number | null>(filters.size);
   const legend = useRef<HTMLLegendElement>(null);
@@ -110,7 +112,7 @@ export function ProductOptions({ product: p, quick = false }: Props & { quick?: 
       <div className="sizes">{p.variants.map(v =>
         <button key={v.id} disabled={!v.stock} aria-pressed={size === v.size && v.stock > 0}
           aria-label={v.stock ? String(v.size) : v.size + " tükendi"}
-          onClick={() => { select(v.size); setPrompt(false); }}>{v.size}</button>)}</div>
+          onClick={() => { select(v.size); onSize?.(v.size); setPrompt(false); }}>{v.size}</button>)}</div>
     </fieldset>
     {farkliFiyat && <p className="size-price">{selected!.size} numara: <Price product={p} variant={selected} /></p>}
     <p className={prompt || soldOut ? "warning" : "hint"} role="status">
@@ -167,9 +169,8 @@ export function ProductRoute({ handle }: { handle: string }) {
 export function ProductPage({ product: p }: Props) {
   const { filters, products } = useShop();
   const colors = products.filter(q => q.family === p.family);
-  const related = products.filter(q => q.handle !== p.handle &&
-    q.occasions.some(o => p.occasions.includes(o)) &&
-    q.variants.some(v => (!filters.size || v.size === filters.size) && v.stock > 0)).slice(0, 4);
+  const [size, setSize] = useState(filters.size);
+  const related = similar(products, p, size);
   return <>
     <Link className="back" href="/"><ArrowLeft /> Modellere dön</Link>
     <div className="details">
@@ -187,7 +188,7 @@ export function ProductPage({ product: p }: Props) {
           {colors.map(q => <Link key={q.handle} href={"/urun/" + q.handle}
             aria-current={p.handle === q.handle ? "page" : undefined}>{q.color}</Link>)}
         </div>}
-        <ProductOptions product={p} />
+        <ProductOptions product={p} onSize={setSize} />
         <details className="size-guide">
           <summary>İade ve değişim</summary>
           <p>Bu deneme mağazasında gerçek iade ve değişim işlemi yapılmıyor.</p>
@@ -197,8 +198,39 @@ export function ProductPage({ product: p }: Props) {
     </div>
     <UrunSorulari handle={p.handle} />
     {!!related.length && <section className="related">
-      <h2>{filters.size ? filters.size + " numarada diğer modeller" : "Bunları da beğenebilirsin"}</h2>
+      <h2>{size ? size + " numarada benzer modeller" : "Benzer modeller"}</h2>
       <div className="grid">{related.map(product => <ProductCard key={product.handle} product={product} />)}</div>
     </section>}
+    <RecentProducts current={p.handle} exclude={related} />
   </>;
+}
+
+const recentKey = "walk-women:recent:v1";
+
+export function RecentProducts({ current, exclude = [] }: { current?: string; exclude?: Product[] }) {
+  const { products } = useShop();
+  const [handles, setHandles] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const next = recentHandles(localStorage.getItem(recentKey) ?? "[]", current);
+      setHandles(next);
+      if (current) localStorage.setItem(recentKey, JSON.stringify(next));
+    } catch { /* Tarayıcı depolaması kapalıysa ürün sayfası çalışmaya devam eder. */ }
+  }, [current]);
+  const items = handles.flatMap(handle => {
+    const product = products.find(p => p.handle === handle);
+    return product && handle !== current && !exclude.includes(product)
+      && product.variants.some(v => v.stock > 0) ? [product] : [];
+  }).slice(0, 4);
+  if (!items.length) return null;
+  return <section className="related">
+    <div className={discovery.recentHeading}>
+      <h2>Son baktığın modeller</h2>
+      <button className="under" onClick={() => {
+        setHandles([]);
+        try { localStorage.removeItem(recentKey); } catch { /* Yalnızca ekrandan kaldır. */ }
+      }}>Geçmişi temizle</button>
+    </div>
+    <div className="grid">{items.map(product => <ProductCard key={product.handle} product={product} />)}</div>
+  </section>;
 }

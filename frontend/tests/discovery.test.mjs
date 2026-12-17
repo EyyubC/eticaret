@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ILLER, validateDelivery } from "../lib/delivery.ts";
+import { districtsFor } from "../lib/districts.ts";
+import { all } from "../lib/shop.ts";
+import { facetCounts, recentHandles, similar } from "../lib/discovery.ts";
+
+test("81 ilde 973 ilçe var, geçersiz il ve yanlış eşleşme reddedilir", () => {
+  assert.equal(ILLER.length, 81);
+  assert.equal(ILLER.flatMap(districtsFor).length, 973);
+  for (const city of ILLER) {
+    const names = districtsFor(city);
+    assert.ok(names.length > 0);
+    assert.equal(new Set(names).size, names.length);
+  }
+  assert.deepEqual(districtsFor("constructor"), []);
+  const input = { il: "İstanbul", ilce: "Kadıköy", ad: "", soyad: "", eposta: "", telefon: "", posta_kodu: "", acik_adres: "" };
+  assert.equal(validateDelivery(input).errors.ilce, undefined);
+  assert.ok(validateDelivery({ ...input, il: "Ankara" }).errors.ilce);
+  assert.equal(validateDelivery({ ...input, il: "Trabzon", ilce: "Of" }).errors.ilce, undefined);
+});
+
+const model = { handle: "a", name: "Model", category: "Klasik", color: "Siyah", shape: "İnce", family: "a",
+  heelCm: 5, occasions: ["Ofis"], variants: [{ size: 37, stock: 2 }, { size: 38, stock: 0 }] };
+const other = { ...model, handle: "b", family: "b", color: "Bej", variants: [{ size: 38, stock: 1 }] };
+const empty = { ...model, handle: "c", variants: [{ size: 38, stock: 0 }] };
+
+test("Sayım kendi filtresini kaldırır, diğer filtreler, stok ve favoriler korunur", () => {
+  const products = [model, other, empty];
+  const query = { ...all, size: 38, color: "Siyah" };
+  const colors = facetCounts(products, query, [], "color");
+  assert.equal(colors("Siyah"), 0);
+  assert.equal(colors("Bej"), 1);
+  assert.equal(facetCounts(products, query, [], "size")(37), 1);
+  assert.equal(facetCounts(products, { ...all, favoritesOnly: true }, ["b"], "occasion")("Ofis"), 1);
+  assert.equal(facetCounts(products, all, [], "heelCm")(5), 2);
+  assert.equal(facetCounts(products, { ...all, search: "bej" }, [], "shape")("İnce"), 1);
+});
+
+test("Öneri sırası benzerliği ve seçilen numaranın stoğunu dikkate alır", () => {
+  const close = { ...other, handle: "d", family: "a", color: "Siyah" };
+  const products = [model, empty, other, close];
+  assert.deepEqual(similar(products, model, 38), [close, other]);
+  assert.deepEqual(similar(products, model, 37), []);
+});
+
+test("Son bakılanlarda tekrarlar ve bozuk kayıtlar ayıklanır, en yeni ilk sıradadır", () => {
+  assert.deepEqual(recentHandles("broken", "b"), ["b"]);
+  assert.deepEqual(recentHandles('["a",2,"b","a",null]', "b"), ["b", "a"]);
+  assert.equal(recentHandles(JSON.stringify(Array.from({ length: 20 }, (_, i) => String(i)))).length, 12);
+});
+
+import { addressBody, deliveryFrom } from "../lib/addresses.ts";
+
+test("Medusa adresinde province il, city ilçe olur, e-posta oturumdaki hesaptan gelir", () => {
+  const delivery = { ad: "Ada", soyad: "Kaya", telefon: "05320000001", il: "İstanbul", ilce: "Kadıköy",
+    acik_adres: "Örnek Mahallesi 10", posta_kodu: "", eposta: "test@example.test" };
+  const body = addressBody(delivery, " Ev ", true);
+  assert.equal(body.address_name, "Ev");
+  assert.equal(body.is_default_shipping, true);
+  assert.equal(body.country_code, "tr");
+  assert.equal(body.province, "İstanbul");
+  assert.equal(body.city, "Kadıköy");
+  assert.ok(!("eposta" in body));
+  assert.deepEqual(deliveryFrom({ ...body, id: "adres_1" }, delivery.eposta), delivery);
+});

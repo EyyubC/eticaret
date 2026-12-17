@@ -1,3 +1,5 @@
+import { districtsFor } from "./districts.ts";
+
 export const ILLER = [
   "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Aksaray", "Amasya", "Ankara", "Antalya", "Ardahan", "Artvin",
   "Aydın", "Balıkesir", "Bartın", "Batman", "Bayburt", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa",
@@ -35,6 +37,7 @@ export function validateDelivery(input: Delivery) {
       && !/^\p{L}[\p{L}\p{M} .'-]+$/u.test(values[key])) errors[key] = "En az iki harf gir.";
   }
   if (!ILLER.includes(values.il)) errors.il = "İl seç.";
+  else if (!districtsFor(values.il).includes(values.ilce)) errors.ilce = "Seçtiğin ile ait bir ilçe seç.";
   const telefon = values.telefon.replace(/[\s().-]/g, "");
   if (!/^(?:\+?90|0)?[2-58]\d{9}$/.test(telefon) || /^(\d)\1+$/.test(telefon.slice(-7))) errors.telefon = "Alan koduyla birlikte 10 haneli telefon numaranı gir.";
   else values.telefon = "0" + telefon.slice(-10);
