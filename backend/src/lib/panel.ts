@@ -85,11 +85,11 @@ export function siparisDetayi(o: any) {
   }
 }
 
-export async function siparisleriGetir(container: any, filtre: Record<string, unknown> = {}) {
+export async function siparisleriGetir(container: any, filtre: Record<string, unknown> = {}, en_cok = 500) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data } = await query.graph({
     entity: "order", fields: SIPARIS_ALANLARI, filters: filtre,
-    pagination: { take: 500, order: { created_at: "DESC" } },
+    pagination: { take: en_cok, order: { created_at: "DESC" } },
   })
   return data as any[]
 }
