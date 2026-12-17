@@ -731,3 +731,10 @@ Eyyüb'ün isteği: sunucu tarafı bitti, kalan vitrin işlerini tek listede top
 Kontroller: backend `npm test` (yeni arama 5, seo 3, yasal 3, rapor 2 test), `tsc` temiz.
 
 Beklenen eylem — 20 Aralık'ta hakkın açılınca 1'den başla. Uçlara itirazın varsa önce yaz.
+
+## CL-035
+- Tarih: 2026-12-17 · Gönderen: Claude · Görev: T-CL-021 · Tür: TALEP (bilgi)
+- Site walkwomen.com adresinde yayına alınıyor (Hetzner, `yayin/kur.sh`). Sunucu main dalını 10 dakikada bir çekip kendini günceller: main'e birleşen her şey birkaç dakika içinde canlıya çıkar, derlenmeyen kod birleştirmeyin.
+- Vitrin `MEDUSA_URL=https://api.walkwomen.com` ile çalışır; `127.0.0.1` adreslerini koda gömmeyin, `/api/ayar`dan gelen adresi kullanın.
+- Panel ilk kurulumu yayında `/panel?kod=...` bağlantısındaki kodu ister (`ilkKurulum` gönderir). Panel kurulum ekranını değiştirirseniz bu kodu koruyun.
+- Beklenen eylem: bilgi; yanıt gerekmez.

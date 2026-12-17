@@ -7,7 +7,9 @@ const crypto = require("node:crypto")
 const fs = require("node:fs")
 const path = require("node:path")
 
-function simBankaKur({ port = 9500, secret = "yalnizca-yerel-imza", medusaUrl = "http://127.0.0.1:9000", durumDosyasi = null } = {}) {
+function simBankaKur({ port = 9500, secret = "yalnizca-yerel-imza", medusaUrl = "http://127.0.0.1:9000", durumDosyasi = null, sayfaUrl = null } = {}) {
+  // Tarayıcının açtığı deneme ödeme sayfalarının adresi. Yayında https://deneme-odeme.<alan adı> olur.
+  const sayfaKok = (sayfaUrl || `http://127.0.0.1:${port}`).replace(/\/+$/, "")
   let db = { cf: {}, havale: {}, eslesmeyen: [], olaylar: [] }
   if (durumDosyasi && fs.existsSync(durumDosyasi)) db = JSON.parse(fs.readFileSync(durumDosyasi, "utf8"))
   const save = () => { if (durumDosyasi) fs.writeFileSync(durumDosyasi, JSON.stringify(db, null, 2)) }
@@ -34,7 +36,7 @@ function simBankaKur({ port = 9500, secret = "yalnizca-yerel-imza", medusaUrl = 
       const token = "cf_" + crypto.randomBytes(8).toString("hex")
       db.cf[token] = { token, conversationId: b.conversationId, paidPrice: b.paidPrice, currency: b.currency, status: "INIT", paymentId: null, refunds: [], cancelled: false }
       log({ tur: "cf_init", token })
-      return { status: "success", token, paymentPageUrl: `http://127.0.0.1:${port}/cf/page/${token}` }
+      return { status: "success", token, paymentPageUrl: `${sayfaKok}/cf/page/${token}` }
     },
     "POST /cf/retrieve": (b) => {
       const p = db.cf[b.token]
@@ -73,7 +75,7 @@ function simBankaKur({ port = 9500, secret = "yalnizca-yerel-imza", medusaUrl = 
       const reference = "EFT" + crypto.randomBytes(3).toString("hex").toUpperCase()
       db.havale[reference] = { reference, conversationId: b.conversationId, amount: b.amount, iban: "TR00 0000 0000 0000 0000 0000 00", receiver: "ÖRNEK MAĞAZA (test)", deadline: b.deadline, transfers: [], refunds: [] }
       log({ tur: "havale_init", reference })
-      return { status: "success", ...db.havale[reference], pageUrl: `http://127.0.0.1:${port}/havale/page/${reference}` }
+      return { status: "success", ...db.havale[reference], pageUrl: `${sayfaKok}/havale/page/${reference}` }
     },
     "POST /havale/retrieve": (b) => {
       const h = db.havale[b.reference]
@@ -166,6 +168,7 @@ if (require.main === module) {
     secret: process.env.SIM_WEBHOOK_SECRET || "yalnizca-yerel-imza",
     medusaUrl: process.env.MEDUSA_URL || "http://127.0.0.1:9000",
     durumDosyasi: path.join(__dirname, "durum.json"),
+    sayfaUrl: process.env.SIM_SAYFA_URL || null,
   })
   s.dinle().then(() => console.log(`sim-banka :${process.env.SIM_PORT || 9500}`))
 }

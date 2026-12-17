@@ -218,3 +218,6 @@ Eyyüb'ün talebiyle sunucu tarafında "şimdi yapılabilecekler", tek PR'da ayr
 - T-CL-019 yasal metinler (taslak, avukat kontrolü gerekir): `GET /store/yasal`, `GET /store/yasal/:kod[?cart_id]`; şirket bilgileri `GET/POST /admin/panel/sirket-bilgileri` + panel ekranı. `lib/yasal.ts`.
 - T-CL-020 raporlar: `GET /admin/panel/raporlar?gun=7|30|90|365` + panel ekranı (`components/panel/raporlar.tsx`).
 Vitrin ekranları ChatGPT'de (CL-034).
+
+## T-CL-021 Yayına alma (Claude, 2026-12-17)
+Sahip: Claude. Kapsam: `yayin/` (Hetzner kurulum + otomatik güncelleme), `backend/sim/sim-banka.js` (SIM_SAYFA_URL), `backend/src/api/store/panel-kurulum/route.ts` + `frontend/lib/panel-api.ts` (PANEL_KURULUM_KODU). Alan adı walkwomen.com (+ .com.tr yönlendirme), Hetzner CX23, Caddy ile HTTPS. Ödeme deneme modunda kalır (PayTR başvurusu için).
