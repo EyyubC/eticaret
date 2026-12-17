@@ -9,6 +9,7 @@ import { currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, se
 import { checkoutItems, money, resolveCart, totals, type Line } from "../lib/shop";
 import { useShop } from "./context";
 import { Photo } from "./gallery";
+import { CartSize } from "./cart-size";
 
 // Ödeme adımında tutarlar backend sepetinden gelir (server), sepet panelinde yerel tahmindir.
 function Summary({ lines, server }: { lines: Line[]; server?: Sepet | null }) {
@@ -41,7 +42,8 @@ function CartLine({ line, editable, problem }: { line: Line; editable?: boolean;
         {editable && <button aria-label="Sepetten çıkar" title="Sepetten çıkar"
           onClick={() => update(variantId, 0)}><Trash2 /></button>}
       </div>
-      <p>{p.color} · {size} numara{!editable && " · " + quantity + " adet"}</p>
+      {editable ? <><p>{p.color}</p><CartSize line={line} /></>
+        : <p>{p.color} · {size} numara · {quantity} adet</p>}
       {quantity > stock && <p className="warning">Yeterli stok yok. Kalan adet {stock}.</p>}
       {problem && quantity <= stock && <p className="warning">{sorunMetni[problem] ?? "Bu satırda sorun var."}</p>}
       <div className="row">

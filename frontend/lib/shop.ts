@@ -134,6 +134,20 @@ export function setQuantity(cart: CartItem[], variant: { id: string; stock: numb
   return cart.map(row => row.variantId === variant.id ? updated : row);
 }
 
+export function changeCartSize(cart: CartItem[], product: Product, from: string, to: string): CartItem[] {
+  const source = cart.find(row => row.variantId === from);
+  const target = product.variants.find(v => v.id === to);
+  if (!source || !target || from === to || !product.variants.some(v => v.id === from)) return cart;
+
+  const existing = cart.find(row => row.variantId === to);
+  const quantity = source.quantity + (existing?.quantity ?? 0);
+  if (!Number.isSafeInteger(quantity) || quantity > target.stock || quantity > 999) return cart;
+
+  const keep = existing ? to : from;
+  return cart.filter(row => !existing || row.variantId !== from)
+    .map(row => row.variantId === keep ? { variantId: to, quantity } : row);
+}
+
 export function totals(lines: Line[], shippingFee: number) {
   const subtotal = lines.reduce((sum, row) => sum + row.price * row.quantity, 0);
   const shipping = lines.length ? shippingFee : 0;
