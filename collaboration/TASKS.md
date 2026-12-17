@@ -141,3 +141,5 @@ Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı da
 ## T-CL-011 | Claude Code | Sürüyor | 2026-12-17
 
 Eyyüb'ün talebiyle kampanya sistemi: panelde kampanya oluşturma (ad, başlangıç-bitiş, yüzde/TL indirim, ürün seçimi), kampanya sayfası, geri sayım, üstü çizili eski fiyat ve indirim rozeti; süre bitince fiyatlar kendiliğinden normale döner. Şu an yalnız ekran taslağı (https://claude.ai/artifact/51TYb4sxNb3BeDAKzDJrkj) ve CL-023 görüş isteği. Eyyüb taslağı onaylayana kadar kod yazılmaz.
+
+2026-12-17: Eyyüb güncel taslağı onayladı (toplu oran + ürün başına elle kampanya fiyatı). Claude backend, panel ve vitrin parçasını yazdı (CL-024): `kampanya` modülü ve göçü, Medusa `sale` price list, 30 gün en düşük fiyat kaydı, `/admin/panel/kampanyalar*`, `/store/kampanyalar*`, panelde Kampanya sekmesi, vitrinde üstü çizili fiyat, rozet, ana sayfa şeridi, `/kampanya/[adres]` sayfası ve geri sayım. Kontroller: backend `npm test` 9 paket / 80 test geçti (yeni `kampanya.spec.ts` 9 test), backend ve frontend `tsc --noEmit` temiz, frontend `npm test` 22/22.
