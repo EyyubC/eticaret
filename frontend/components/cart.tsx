@@ -228,7 +228,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       <p>Ödemeyi deneme bankasının sayfasında onayla. Onaylanınca bu ekran kendiliğinden güncellenir.</p>
       {paymentPage && <a className="primary" href={paymentPage} target="_blank" rel="noopener">Ödeme sayfasını aç</a>}
       {durum === "incelemede" && <p className="notice">Ödeme incelemeye alındı. Sonuç burada görünecek.</p>}
-      <p className="notice">Yerel deneme. Gerçek ödeme alınmaz.</p>
+      <p className="notice">Ödeme sistemi deneme aşamasında. Gerçek ödeme alınmaz.</p>
       <button className="outline" onClick={() => open(null)}>Kapat</button>
     </div>;
   }

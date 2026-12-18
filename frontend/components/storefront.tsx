@@ -201,7 +201,7 @@ function Header() {
   useEffect(() => { setSearching(false); }, [path]);
 
   return <header>
-    <div className="announcement">Yerel deneme <span>·</span> Fiyat ve stoklar örnektir</div>
+    <div className="announcement">Siparişler 3 iş gününde kargoda <span>·</span> DHL ile takipli gönderim</div>
     <div className="wrap mast">
       <Link className="logo" href="/" onClick={() => change(all)} aria-label="Ana sayfa">{store.brand}</Link>
       <nav ref={nav} aria-label="Kategoriler">
