@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, ChevronLeft, LayoutDashboard, LogOut, Mail, MessageCircleQuestion, Package, Plus, RotateCcw, Settings, ShoppingBag, Star, Tag, Truck } from "lucide-react";
+import { EpostaAyarlari } from "./eposta-ayarlari";
 import { IadelerEkrani } from "./iadeler";
 import { KampanyalarEkrani } from "./kampanyalar";
 import { RaporlarEkrani } from "./raporlar";
@@ -429,7 +430,8 @@ function EpostalarEkrani({ oturumBitti }: Ortak) {
   const [acik, setAcik] = useState<string | null>(null);
   return <section className="pn-bolum">
     <div className="pn-baslik"><h1>E-postalar</h1><button className="pn-ikincil" onClick={yenile}>Yenile</button></div>
-    {veri?.yerel && <p className="pn-soluk">Şimdilik e-postalar müşteriye gitmiyor, yalnız burada görünüyor. Alan adı ve e-posta hizmeti bağlanınca gerçekten gönderilecek.</p>}
+    <EpostaAyarlari oturumBitti={oturumBitti} degisti={yenile} />
+    {veri?.yerel && <p className="pn-soluk">Şimdilik e-postalar müşteriye gitmiyor, yalnız burada görünüyor. Yukarıdan e-posta hizmeti bağlanınca gerçekten gönderilecek.</p>}
     {hata && <p className="pn-uyari">{hata}</p>}
     {!veri ? <p className="pn-soluk">Yükleniyor…</p>
       : veri.epostalar.length === 0 ? <p className="pn-soluk">Henüz e-posta yok.</p>

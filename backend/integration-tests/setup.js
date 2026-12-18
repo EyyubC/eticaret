@@ -7,3 +7,7 @@ if (!process.env.EPOSTA_KLASORU) {
   const { mkdtempSync } = require("node:fs")
   process.env.EPOSTA_KLASORU = mkdtempSync(require("node:path").join(require("node:os").tmpdir(), "epostalar-"))
 }
+// Geliştiricinin gerçek Resend ayarı (private/eposta-ayarlari.json) testlerde kullanılmaz: testler gerçek e-posta göndermez.
+if (!process.env.EPOSTA_AYAR_DOSYASI) {
+  process.env.EPOSTA_AYAR_DOSYASI = require("node:path").join(process.env.EPOSTA_KLASORU, "eposta-ayarlari.json")
+}

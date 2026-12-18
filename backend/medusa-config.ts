@@ -48,9 +48,9 @@ module.exports = defineConfig({
       },
     },
     {
-      // E-postalar (üyelik onayı, şifre yenileme, sipariş ve kargo). Yerelde gönderilmez, backend/private/giden-epostalar/
-      // klasörüne yazılır ve panelde görünür. Alan adı + e-posta sağlayıcısı gelince buraya gerçek gönderen
-      // sağlayıcı eklenir ve EPOSTA_SAGLAYICI değiştirilir (src/lib/eposta.ts değişmez).
+      // E-postalar (üyelik onayı, şifre yenileme, sipariş ve kargo). Her zaman backend/private/giden-epostalar/
+      // klasörüne yazılır ve panelde görünür. Panelden Resend API anahtarı girilince (src/lib/eposta-ayar.ts)
+      // ayrıca müşteriye gerçekten gönderilir.
       resolve: "@medusajs/medusa/notification",
       options: {
         providers: [
