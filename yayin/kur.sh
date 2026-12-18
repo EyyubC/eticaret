@@ -36,6 +36,8 @@ echo "== 2/7 Güvenlik duvarı (yalnız SSH, HTTP, HTTPS)"
 ufw allow OpenSSH && ufw allow 80/tcp && ufw allow 443/tcp && ufw --force enable
 
 echo "== 3/7 Kullanıcı ve veritabanı"
+# Depo magaza kullanıcısına ait olacak; root'un güncellemede git kullanabilmesi için.
+git config --global --get-all safe.directory | grep -qx "$KOK" || git config --global --add safe.directory "$KOK"
 id magaza >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/magaza --shell /usr/sbin/nologin magaza
 chown -R magaza:magaza "$KOK"
 SIRLAR=/etc/magaza/sirlar.env

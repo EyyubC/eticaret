@@ -4,6 +4,7 @@
 set -euo pipefail
 KOK=/opt/magaza
 cd "$KOK"
+git config --global --get-all safe.directory | grep -qx "$KOK" || git config --global --add safe.directory "$KOK"
 git fetch -q origin main
 ESKI=$(git rev-parse HEAD); YENI=$(git rev-parse origin/main)
 [ "$ESKI" = "$YENI" ] && exit 0
