@@ -165,7 +165,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
       <button className="under" onClick={syncSession}>Yeniden yükle</button>
     </div>}
     <main className="wrap" id="icerik">
-      {catalog === "ready" || pathname.startsWith("/hesap") || helpLinks.some(([url]) => url === pathname) ? children : <div role="status" className="empty">
+      {catalog === "ready" || pathname.startsWith("/hesap") || pathname.startsWith("/yasal") || helpLinks.some(([url]) => url === pathname) ? children : <div role="status" className="empty">
         <h2>{catalog === "loading" ? "Modeller yükleniyor" : "Mağaza sunucusuna ulaşılamadı"}</h2>
         {catalog === "error" && <>
           <p>{catalogError}</p>

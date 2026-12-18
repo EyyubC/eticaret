@@ -15,9 +15,10 @@ medusaIntegrationTestRunner({
     })
     const metin = (b: any) => b.bolumler.flatMap((x: any) => x.metin).join("\n")
 
-    it("5 yasal belge listelenir ve site haritasına girer", async () => {
+    it("7 yasal belge listelenir ve site haritasına girer", async () => {
       const { data } = await api.get("/store/yasal", o.h)
-      expect(data.belgeler.map((b: any) => b.kod)).toEqual(["on-bilgilendirme", "mesafeli-satis", "kvkk-aydinlatma", "iade-degisim", "cerez-politikasi"])
+      expect(data.belgeler.map((b: any) => b.kod)).toEqual(["on-bilgilendirme", "mesafeli-satis", "kvkk-aydinlatma", "iade-degisim", "cerez-politikasi", "gizlilik-politikasi", "uyelik-sozlesmesi"])
+      expect(data.satici.magaza_adi).toBeTruthy()
       const harita = (await api.get("/store/seo/site-haritasi", o.h)).data
       expect(harita.adresler.map((a: any) => a.adres)).toContain("http://127.0.0.1:3000/yasal/mesafeli-satis")
     })
@@ -37,6 +38,9 @@ medusaIntegrationTestRunner({
       expect(metin(b)).toContain("veri sorumlusu Deneme Ayakkabı Ltd. Şti.")
       expect(metin(b)).toContain("[KEP adresi]") // isteğe bağlı alan boş kaldı
       expect(b.eksik_bilgiler).toEqual(["KEP adresi"])
+      expect(metin(b)).toContain("Hetzner")
+      expect((await api.get("/store/yasal", o.h)).data.satici.unvan).toBe("Deneme Ayakkabı Ltd. Şti.")
+      expect(metin((await api.get("/store/yasal/gizlilik-politikasi", o.h)).data)).toContain("Deneme Ayakkabı Ltd. Şti.")
       // iade ayarı değişince metin de değişir
       await api.post("/admin/panel/iade-ayarlari", { sure_gun: 30 }, yonetici)
       expect(metin((await api.get("/store/yasal/iade-degisim", o.h)).data)).toContain("30 gün")

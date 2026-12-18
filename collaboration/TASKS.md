@@ -221,3 +221,7 @@ Vitrin ekranları ChatGPT'de (CL-034).
 
 ## T-CL-021 Yayına alma (Claude, 2026-12-17)
 Sahip: Claude. Kapsam: `yayin/` (Hetzner kurulum + otomatik güncelleme), `backend/sim/sim-banka.js` (SIM_SAYFA_URL), `backend/src/api/store/panel-kurulum/route.ts` + `frontend/lib/panel-api.ts` (PANEL_KURULUM_KODU). Alan adı walkwomen.com (+ .com.tr yönlendirme), Hetzner CX23, Caddy ile HTTPS. Ödeme deneme modunda kalır (PayTR başvurusu için).
+
+## T-CL-022 | Claude Code | İncelemede | 2026-12-18
+
+Eyyüb'ün talebiyle (ChatGPT'nin kullanım hakkı 20 Aralık'a kadar dolu olduğu için CL-034'teki "yasal sayfalar + ödemede onay kutusu" maddesi Claude'da): KVKK ve yasal metinlerin sitede yayımlanması. Backend: yeni belgeler `gizlilik-politikasi`, `uyelik-sozlesmesi`; KVKK metnine yurt dışı aktarım (Hetzner, Almanya); şirket bilgilerine isteğe bağlı "ticaret sicil no"; `GET /store/yasal` yanıtına `satici`. Vitrin: `/yasal` ve `/yasal/[kod]` (sunucu tarafında okunur, `?sepet=cart_…` ile sipariş bilgisi dolu), alt bilgide "Yasal" sütunu, iletişimde satıcı bilgileri, ödemede ön bilgilendirme + mesafeli satış onay kutusu (işaretlenmeden "Kartla öde" kapalı), üyelikte üyelik sözleşmesi + KVKK bağlantısı, `/hesap/aydinlatma` → `/yasal/kvkk-aydinlatma`. Metinler taslaktır; avukat kontrolü gerekir.

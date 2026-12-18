@@ -11,6 +11,6 @@ export default function Page() {
     <h2>Hangi numarayı seçmeliyim?</h2>
     <p>Ürün sayfasındaki “Numaramı nasıl seçerim?” bölümünden ölçüm adımlarına bakabilirsin. İki numara arasında kaldıysan mağazaya <Link href="/iletisim">ürün hakkında soru sor</Link>.</p>
     <h2>Sipariş sonrası</h2>
-    <p>İade süresi, kargo masrafı, değişim koşulları ve başvuru kanalı henüz yayımlanmadı. Ürün soruları üzerinden iade başvurusu alınmıyor.</p>
+    <p>İade süresi, kargo masrafı ve numara değişimi kuralları <Link href="/yasal/iade-degisim">İade ve Değişim Koşulları</Link> sayfasında. Cayma hakkının ayrıntıları <Link href="/yasal/mesafeli-satis">Mesafeli Satış Sözleşmesi</Link>’nde yer alır. Talebini <Link href="/takip">Sipariş takibi</Link> veya Hesabım → Siparişlerim üzerinden açabilirsin.</p>
   </SupportPage>;
 }

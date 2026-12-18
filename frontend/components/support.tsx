@@ -9,6 +9,15 @@ export const helpLinks = [
   ["/hakkimizda", "Hakkımızda"],
 ] as const;
 
+export const yasalLinks = [
+  ["/yasal/kvkk-aydinlatma", "KVKK aydınlatma metni"],
+  ["/yasal/gizlilik-politikasi", "Gizlilik politikası"],
+  ["/yasal/mesafeli-satis", "Mesafeli satış sözleşmesi"],
+  ["/yasal/iade-degisim", "İade koşulları"],
+  ["/yasal/cerez-politikasi", "Çerez politikası"],
+  ["/yasal", "Tüm yasal bilgiler"],
+] as const;
+
 export function ShopFooter() {
   return <footer className={styles.footer}>
     <div className={`wrap ${styles.columns}`}>
@@ -24,6 +33,10 @@ export function ShopFooter() {
       <div>
         <h3>Walk Women</h3>
         {helpLinks.slice(2).map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+      </div>
+      <div>
+        <h3>Yasal</h3>
+        {yasalLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       </div>
       <small>Yerel deneme · Ödemeler deneme bankasında yapılır.</small>
     </div>
