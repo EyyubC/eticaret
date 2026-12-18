@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Hetzner (Ubuntu 24.04) sunucusunda mağazayı ilk kez kurar. Sunucu oluşturulurken "Cloud config"
 # kutusuna yapıştırılan metin bu dosyayı çalıştırır; elle de çalışır: sudo bash yayin/kur.sh
-# Gerekenler (ortam değişkeni): ALAN_ADI (ör. walkwomen.com), PANEL_KODU (panel ilk kurulum kodu).
-# İsteğe bağlı: EK_ALAN_ADI (ör. walkwomen.com.tr, ana adrese yönlendirilir).
+# Ortam değişkenleri (hepsi isteğe bağlı): ALAN_ADI (varsayılan walkwomen.com), EK_ALAN_ADI (varsayılan
+# walkwomen.com.tr, ana adrese yönlendirilir), PANEL_KODU (panel ilk kurulum kodu; verilmezse üretilir ve
+# /etc/magaza/panel-kodu dosyasına yazılır, sonda ekrana basılır).
+# Konsoldan en kısa kullanım: bash /opt/magaza/yayin/kur.sh
 # Tekrar çalıştırmak zararsızdır: şifreler ve veriler korunur.
 set -euo pipefail
-: "${ALAN_ADI:?ALAN_ADI gerekli}" "${PANEL_KODU:?PANEL_KODU gerekli}"
-EK_ALAN_ADI="${EK_ALAN_ADI:-}"
+ALAN_ADI="${ALAN_ADI:-walkwomen.com}"
+EK_ALAN_ADI="${EK_ALAN_ADI-walkwomen.com.tr}"
+mkdir -p /etc/magaza && chmod 700 /etc/magaza
+if [ -z "${PANEL_KODU:-}" ]; then
+  [ -f /etc/magaza/panel-kodu ] || openssl rand -hex 6 > /etc/magaza/panel-kodu
+  PANEL_KODU=$(cat /etc/magaza/panel-kodu)
+fi
 KOK=/opt/magaza
 export DEBIAN_FRONTEND=noninteractive
 
@@ -32,7 +39,6 @@ echo "== 3/7 Kullanıcı ve veritabanı"
 id magaza >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/magaza --shell /usr/sbin/nologin magaza
 chown -R magaza:magaza "$KOK"
 SIRLAR=/etc/magaza/sirlar.env
-mkdir -p /etc/magaza && chmod 700 /etc/magaza
 if [ ! -f "$SIRLAR" ]; then
   r() { openssl rand -hex 24; }
   printf 'DB_SIFRE=%s\nJWT_SECRET=%s\nCOOKIE_SECRET=%s\nSIM_WEBHOOK_SECRET=%s\n' "$(r)" "$(r)" "$(r)" "$(r)" > "$SIRLAR"
@@ -150,4 +156,5 @@ $YONLENDIR {
 }
 CADDY
 systemctl reload caddy || systemctl restart caddy
-echo "Kurulum tamam: $V  (panel ilk kurulum: $V/panel?kod=...)"
+echo "Kurulum tamam: $V"
+echo "Panel ilk kurulum bağlantısı: $V/panel?kod=$PANEL_KODU"
