@@ -163,3 +163,4 @@
 .pn-cubuk i { display: block; height: 100%; background: var(--wine); border-radius: 6px; min-width: 2px; }
 .pn-rapor-urunler li { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: white; border: 1px solid var(--rule); }
 .pn-rapor-urunler li > div { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pn-eposta-ayar { border: 1px solid var(--rule); border-radius: 12px; padding: 16px; display: grid; gap: 12px; margin-bottom: 16px; background: white; }
