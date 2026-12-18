@@ -122,8 +122,8 @@ cat > /etc/systemd/system/magaza-guncelle.timer <<UNIT
 [Unit]
 Description=Walk Women: 10 dakikada bir güncelleme kontrolü
 [Timer]
-OnBootSec=5min
-OnUnitActiveSec=10min
+OnCalendar=*:0/10
+Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT

@@ -19,5 +19,11 @@ done
 as "$KOK/backend" "npx medusa db:migrate && npm run veri-guncelle"
 as "$KOK/frontend" "NEXT_TELEMETRY_DISABLED=1 npm run build"
 cp "$KOK/yayin/guncelle.sh" /usr/local/bin/magaza-guncelle
+# Eski kurulumlarda zamanlayıcı (OnUnitActiveSec) hiç tetiklenmiyordu; takvim tabanlıya çevir.
+T=/etc/systemd/system/magaza-guncelle.timer
+if grep -q OnUnitActiveSec "$T" 2>/dev/null; then
+  sed -i -e 's/^OnBootSec=.*/OnCalendar=*:0\/10/' -e 's/^OnUnitActiveSec=.*/Persistent=true/' "$T"
+  systemctl daemon-reload && systemctl restart magaza-guncelle.timer
+fi
 systemctl restart magaza-banka magaza-sunucu magaza-vitrin
 echo "Güncelleme tamam: $(git log -1 --format='%h %s')"
