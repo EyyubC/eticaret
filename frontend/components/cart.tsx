@@ -7,7 +7,7 @@ import { DeliveryError, ILLER, fields, validateDelivery, type Delivery } from ".
 import { districtsFor } from "../lib/districts";
 import { store } from "../lib/catalog";
 import { deliveryFrom, type Address } from "../lib/addresses";
-import { accountRequest, currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, sepetHazirla, type OdemeDurumu, type Sepet } from "../lib/backend";
+import { accountRequest, currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, odemeYontemi, sepetHazirla, type OdemeBaslangici, type OdemeDurumu, type OdemeYontemi, type Sepet } from "../lib/backend";
 import { checkoutItems, money, resolveCart, totals, type Line } from "../lib/shop";
 import { useShop } from "./context";
 import { Photo } from "./gallery";
@@ -108,7 +108,13 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
   const [server, setServer] = useState<Sepet | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [paymentPage, setPaymentPage] = useState<string | null>(null);
+  const [paymentPage, setPaymentPage] = useState<OdemeBaslangici | null>(null);
+  // PayTR formu sonuç sayfasına (/odeme-sonuc) gidince iframe içinden haber verir. Haber ödeme kanıtı sayılmaz:
+  // "tamam" yalnız formu gizler, sipariş durumu yine sunucudan izlenir. "hata": kart reddedildi, tekrar denenebilir.
+  const [formSonucu, setFormSonucu] = useState<"tamam" | "hata" | null>(null);
+  const [yontem, setYontem] = useState<OdemeYontemi | null>(null);
+  useEffect(() => { odemeYontemi().then(setYontem).catch(() => setYontem(null)); }, []);
+  const deneme = yontem?.saglayici !== "paytr";
   const [status, setStatus] = useState<OdemeDurumu | null>(null);
   const [step, setStep] = useState<"form" | "payment">("form");
   // Ön bilgilendirme formu ve mesafeli satış sözleşmesi onayı (6502 s. Kanun, Mesafeli Sözleşmeler Yönetmeliği).
@@ -167,6 +173,16 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     } finally { setBusy(false); }
   }
 
+  useEffect(() => {
+    if (step !== "payment" || paymentPage?.tur !== "paytr") return;
+    const dinle = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.data?.kaynak !== "walkwomen-odeme") return;
+      if (e.data.durum === "tamam" || e.data.durum === "hata") setFormSonucu(e.data.durum);
+    };
+    window.addEventListener("message", dinle);
+    return () => window.removeEventListener("message", dinle);
+  }, [step, paymentPage]);
+
   // Ödeme durumu sunucudan izlenir. Müşterinin dönüşü ödeme kanıtı sayılmaz.
   useEffect(() => {
     if (step !== "payment" || !server) return;
@@ -194,7 +210,8 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     setBusy(true); setError("");
     try {
       const r = await odemeBaslat(server.id);
-      setPaymentPage(r.odemeSayfasi);
+      setPaymentPage(r);
+      setFormSonucu(null);
       setStatus(null);
       setStep("payment");
     } catch (e) {
@@ -210,7 +227,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       <p className="eyebrow">Sipariş alındı</p>
       <h3>Teşekkürler{status?.siparis?.no ? ", sipariş no " + status.siparis.no : ""}</h3>
       <strong>{money(total)}</strong>
-      <p>Ödemen onaylandı. Bu yerel bir deneme siparişidir, kargoya verilmez.</p>
+      <p>Ödemen onaylandı.{paymentPage?.tur === "paytr" && !paymentPage.test ? " Siparişin hazırlanınca kargo bilgisi e-postana gelecek." : " Bu bir deneme siparişidir, kargoya verilmez."}</p>
       <Link href="/takip" className="outline" onClick={() => open(null)}>Siparişimi takip et</Link>
       <button className="primary" onClick={() => open(null)}>Alışverişe devam et</button>
     </div>;
@@ -221,12 +238,33 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       {durum === "hata" && <button className="primary" onClick={() => setStep("form")}>Ödeme yöntemine dön</button>}
       <button className="outline" onClick={() => open(null)}>Kapat</button>
     </div>;
+    if (paymentPage?.tur === "paytr") {
+      if (formSonucu === "hata") return <div className="status" role="status">
+        <p className="eyebrow">Ödeme</p>
+        <h3>Ödeme tamamlanmadı</h3>
+        <p>Kartından para çekilmedi ve sipariş oluşmadı. Sepetin korundu; başka bir kartla tekrar deneyebilirsin.</p>
+        <button className="primary" onClick={() => { setStep("form"); setPaymentPage(null); }}>Tekrar dene</button>
+        <button className="outline" onClick={() => open(null)}>Kapat</button>
+      </div>;
+      return <div className="status paytr" role="status">
+        <p className="eyebrow">{durum === "incelemede" ? "İnceleniyor" : formSonucu === "tamam" ? "Ödeme alındı" : "Güvenli ödeme"}</p>
+        <h3>{formSonucu === "tamam" ? "Siparişin onaylanıyor…" : "Kart bilgilerini gir"}</h3>
+        <strong>{money(total)}</strong>
+        {formSonucu !== "tamam" && <iframe className="paytr-form" src={paymentPage.odemeSayfasi} title="PayTR güvenli ödeme formu"
+          allow="payment" referrerPolicy="origin" style={{ width: "100%", minHeight: 620, border: 0 }} />}
+        {formSonucu === "tamam" && <p>Bu ekran birkaç saniye içinde kendiliğinden güncellenir. Sayfayı kapatma.</p>}
+        {durum === "incelemede" && <p className="notice">Ödeme incelemeye alındı. Sonuç burada görünecek.</p>}
+        {paymentPage.test && <p className="notice">Ödeme sistemi test modunda. Kartından gerçek para çekilmez.</p>}
+        <p className="hint">Kart bilgilerin PayTR&apos;nin güvenli sayfasında işlenir; mağazaya ulaşmaz.</p>
+        <button className="outline" onClick={() => open(null)}>Kapat</button>
+      </div>;
+    }
     return <div className="status" role="status">
       <p className="eyebrow">{durum === "incelemede" ? "İnceleniyor" : "Ödeme bekleniyor"}</p>
       <h3>Kart doğrulaması bekleniyor</h3>
       <strong>{money(total)}</strong>
       <p>Ödemeyi deneme bankasının sayfasında onayla. Onaylanınca bu ekran kendiliğinden güncellenir.</p>
-      {paymentPage && <a className="primary" href={paymentPage} target="_blank" rel="noopener">Ödeme sayfasını aç</a>}
+      {paymentPage && <a className="primary" href={paymentPage.odemeSayfasi} target="_blank" rel="noopener">Ödeme sayfasını aç</a>}
       {durum === "incelemede" && <p className="notice">Ödeme incelemeye alındı. Sonuç burada görünecek.</p>}
       <p className="notice">Ödeme sistemi deneme aşamasında. Gerçek ödeme alınmaz.</p>
       <button className="outline" onClick={() => open(null)}>Kapat</button>
@@ -239,7 +277,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     {lines.map(line => <CartLine key={line.variantId} line={line} problem={problems.get(line.variantId)} />)}
     {!server || !delivery ? <form noValidate onSubmit={prepare}>
       <h3 tabIndex={-1} ref={heading}>İletişim ve teslimat</h3>
-      <p className="notice">Deneme mağazasındasın. Yalnızca örnek bilgiler gir. Siparişini takip etmek için burada yazdığın e-postayı kullan.</p>
+      <p className="notice">{deneme ? "Deneme mağazasındasın. Yalnızca örnek bilgiler gir. " : ""}Siparişini takip etmek için burada yazdığın e-postayı kullan.</p>
       {failed && member === undefined ? <p role="alert">Hesap kontrol edilemedi. <button type="button" className="under" onClick={() => setMember(null)}>Misafir olarak devam et</button></p>
         : member === undefined ? <p role="status">Hesap kontrol ediliyor…</p>
         : member ? <p>Siparişin hesabına kaydedilecek.</p>
@@ -305,7 +343,8 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     <Summary lines={lines} server={server} />
     {error ? <p className="warning" role="alert">{error}</p>
       : !server.uygun ? <p className="warning">Sepetinde stok veya fiyat değişikliği var. Sepete dönüp düzelt.</p>
-      : <p className="hint">Örnek bilgilerle deniyorsun. Ödeme deneme bankasında yapılır.</p>}
+      : deneme ? <p className="hint">Örnek bilgilerle deniyorsun. Ödeme deneme bankasında yapılır.</p>
+      : <p className="hint">Kart bilgilerini bir sonraki adımda PayTR&apos;nin güvenli ödeme formuna gireceksin.</p>}
     <label className="consent">
       <input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)} />
       <span><a className="under" href={"/yasal/on-bilgilendirme?sepet=" + server.id} target="_blank" rel="noopener">Ön Bilgilendirme Formu</a>’nu

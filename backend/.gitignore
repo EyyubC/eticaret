@@ -30,5 +30,6 @@ build
 sim/durum.json
 /private/giden-epostalar
 /private/eposta-ayarlari.json*
+/private/paytr-ayarlari.json*
 # Panelden yüklenen ürün fotoğrafları (yerel dosya modülü, /static adresinden sunulur)
 /static

@@ -44,6 +44,8 @@ module.exports = defineConfig({
       options: {
         providers: [
           { resolve: "./src/modules/iyzico-sim", id: "iyzico-sim", options: sim },
+          // Gerçek ödeme: PayTR iFrame API. Mağaza bilgileri panelden girilince açılır (src/lib/paytr.ts).
+          { resolve: "./src/modules/paytr", id: "paytr" },
         ],
       },
     },
