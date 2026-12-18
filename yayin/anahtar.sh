@@ -9,7 +9,7 @@ KOK=/opt/magaza
 K=/root/.ssh/magaza_deploy
 mkdir -p /root/.ssh && chmod 700 /root/.ssh
 [ -f "$K" ] || ssh-keygen -q -t ed25519 -N "" -C walkwomen-sunucu -f "$K"
-git config --global --add safe.directory "$KOK"
+git config --global --get-all safe.directory | grep -qx "$KOK" || git config --global --add safe.directory "$KOK"
 git -C "$KOK" config core.sshCommand "ssh -i $K -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 git -C "$KOK" remote set-url origin git@github.com:EyyubC/eticaret.git
 mkdir -p /var/lib/magaza-anahtar
