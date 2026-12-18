@@ -38,7 +38,7 @@ export function ShopFooter() {
         <h3>Yasal</h3>
         {yasalLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       </div>
-      <small>Yerel deneme · Ödemeler deneme bankasında yapılır.</small>
+      <small>Ödeme sistemi deneme aşamasında.</small>
     </div>
   </footer>;
 }
