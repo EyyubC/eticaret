@@ -160,18 +160,27 @@ export async function sepetHazirla(items: CartItem[], delivery: Delivery, member
 }
 
 // Ödeme yalnız kartla (havale/EFT 2026-12-15 kararıyla kaldırıldı).
-const KART = "pp_iyzico-sim_iyzico-sim";
+// Sağlayıcıyı sunucu söyler: PayTR mağaza bilgileri panelden girilince "paytr", girilmeden "deneme" (benzetim bankası).
+export type OdemeYontemi = { saglayici: "paytr" | "deneme"; provider_id: string; test_modu: boolean };
+export function odemeYontemi() {
+  return istek<OdemeYontemi>("/store/odeme-yontemi");
+}
 
-export async function odemeBaslat(sepetId: string) {
+// paytr: PayTR ödeme formu sayfa içinde (iframe) açılır. deneme: benzetim bankası yeni sekmede açılır.
+export type OdemeBaslangici = { tur: "paytr" | "deneme"; odemeSayfasi: string; test: boolean };
+
+export async function odemeBaslat(sepetId: string): Promise<OdemeBaslangici> {
   const { uygun } = await istek<{ uygun: boolean }>(`/store/carts/${sepetId}/kontrol`, {});
   if (!uygun) throw new Error("Sepetteki bir üründe stok veya fiyat değişti. Sepete dönüp tekrar dene.");
+  const yontem = await odemeYontemi();
   const { payment_collection } = await istek<{ payment_collection: { id: string } }>("/store/payment-collections", { cart_id: sepetId });
-  const provider = KART;
+  const provider = yontem.provider_id;
   const r = await istek<{ payment_collection: { payment_sessions: { provider_id: string; data: Record<string, string> }[] } }>(
     `/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: provider });
   const oturum = r.payment_collection.payment_sessions.find(s => s.provider_id === provider);
   if (!oturum) throw new Error("Ödeme başlatılamadı");
-  return { odemeSayfasi: oturum.data.paymentPageUrl };
+  if (yontem.saglayici === "paytr") return { tur: "paytr", odemeSayfasi: oturum.data.iframe_url, test: yontem.test_modu };
+  return { tur: "deneme", odemeSayfasi: oturum.data.paymentPageUrl, test: true };
 }
 
 export type OdemeDurumu = {

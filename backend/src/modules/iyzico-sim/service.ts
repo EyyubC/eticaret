@@ -7,6 +7,7 @@ import type {
   RetrievePaymentOutput, UpdatePaymentInput, UpdatePaymentOutput, WebhookActionResult,
 } from "@medusajs/framework/types"
 import { simCall, toKurus, verifySignature } from "../sim-common/client"
+import { paytrAyarOku, paytrHazir } from "../../lib/paytr"
 
 type Options = { baseUrl: string; webhookSecret: string }
 
@@ -37,6 +38,8 @@ class IyzicoSimProvider extends AbstractPaymentProvider<Options> {
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
     const data = input.data as any
+    // PayTR açıldıktan sonra deneme bankasındaki "ödeme" sipariş kuramaz.
+    if (paytrHazir(await paytrAyarOku())) return { status: PaymentSessionStatus.ERROR, data: { ...data, review: "DENEME_KAPALI" } }
     const r = await simCall(this.options_.baseUrl, "/cf/retrieve", { token: data.token })
     if (r.status !== "success") return { status: PaymentSessionStatus.ERROR, data }
     if (r.paymentStatus === "INIT") return { status: PaymentSessionStatus.REQUIRES_MORE, data }

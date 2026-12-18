@@ -2,6 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { simCall } from "../../../../../modules/sim-common/client"
 import { ODEME_IZLEME } from "../../../../../modules/odeme-izleme"
+import { DENEME_SAGLAYICI, PAYTR_SAGLAYICI, durumSorgu, paytrAyarOku } from "../../../../../lib/paytr"
 
 // GET /store/carts/:id/odeme-durumu
 // Ödeme dönüş ve sipariş takip sayfası için tek kaynak. Müşterinin dönüşü veya adres çubuğundaki
@@ -52,9 +53,14 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   else if (siparis) durum = "bekliyor"
   else if (iadeEdildi || odemeler.some((p: any) => p.canceled_at || (p.refunds?.length ?? 0) > 0)) durum = "iade"
   else {
-    const sonuclar = await Promise.all(oturumlar.filter((x: any) => x.data?.token).map((x: any) => simCall(sim, "/cf/retrieve", { token: x.data.token })))
-    if (sonuclar.some((r) => r.cancelled || (r.refunds?.length ?? 0) > 0)) durum = "iade"
-    else if (sonuclar.length && sonuclar.every((r) => r.paymentStatus === "FAILURE")) durum = "hata"
+    const sonuclar = await Promise.all(oturumlar.filter((x: any) => x.data?.token && x.provider_id === DENEME_SAGLAYICI)
+      .map((x: any) => simCall(sim, "/cf/retrieve", { token: x.data.token })))
+    // PayTR: reddedilen kartı müşteri ödeme formunda görür ve yeniden dener; burada yalnız iade durumu sorulur.
+    const paytrAyar = await paytrAyarOku()
+    const paytr = await Promise.all(oturumlar.filter((x: any) => x.data?.merchant_oid && x.provider_id === PAYTR_SAGLAYICI)
+      .map((x: any) => durumSorgu(paytrAyar, x.data.merchant_oid).catch(() => null)))
+    if (sonuclar.some((r) => r.cancelled || (r.refunds?.length ?? 0) > 0) || paytr.some((r) => r?.odendi && r.iade_tl > 0)) durum = "iade"
+    else if (sonuclar.length && !paytr.length && sonuclar.every((r) => r.paymentStatus === "FAILURE")) durum = "hata"
     else durum = "bekliyor" // INIT veya ödendi ama sipariş henüz kurulmadı (bildirim/mutabakat bekleniyor)
   }
 

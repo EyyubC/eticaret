@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { yonetim } from "../../lib/panel-api";
+import { OdemeAyarlari } from "./odeme-ayarlari";
 
 // Şirket bilgileri (T-CL-019): yasal sayfalardaki (mesafeli satış sözleşmesi, ön bilgilendirme, KVKK…) satıcı bilgileri.
 // Boş bırakılan alan sitede [Şirket unvanı] gibi köşeli parantezle görünür.
@@ -24,6 +25,7 @@ export function SirketBilgileriEkrani({ oturumBitti }: { oturumBitti: (e: unknow
   if (!v) return <section className="pn-bolum">{hata ? <p className="pn-uyari">{hata}</p> : <p className="pn-soluk">Yükleniyor…</p>}</section>;
   return <section className="pn-bolum">
     <div className="pn-baslik"><h1>Şirket bilgileri</h1></div>
+    <OdemeAyarlari oturumBitti={oturumBitti} />
     <p className="pn-soluk">Bu bilgiler sitedeki yasal sayfalarda (mesafeli satış sözleşmesi, ön bilgilendirme formu, KVKK aydınlatma metni, iade koşulları) satıcı bilgisi olarak görünür. Şirket kurulunca doldur. Metinler taslaktır; yayından önce bir avukata kontrol ettir.</p>
     {v.eksik.length > 0 && <p className="pn-uyari">Eksik: {v.eksik.join(", ")}</p>}
     <form className="pn-form" onSubmit={e => {

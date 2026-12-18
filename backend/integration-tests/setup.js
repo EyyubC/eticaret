@@ -11,3 +11,7 @@ if (!process.env.EPOSTA_KLASORU) {
 if (!process.env.EPOSTA_AYAR_DOSYASI) {
   process.env.EPOSTA_AYAR_DOSYASI = require("node:path").join(process.env.EPOSTA_KLASORU, "eposta-ayarlari.json")
 }
+// Geliştiricinin gerçek PayTR ayarı (private/paytr-ayarlari.json) testlerde kullanılmaz: testler deneme ödemesiyle çalışır.
+if (!process.env.PAYTR_AYAR_DOSYASI) {
+  process.env.PAYTR_AYAR_DOSYASI = require("node:path").join(process.env.EPOSTA_KLASORU, "paytr-ayarlari.json")
+}

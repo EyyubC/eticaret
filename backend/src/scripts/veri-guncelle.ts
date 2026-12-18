@@ -24,7 +24,7 @@ export default async function veriGuncelle(args: ExecArgs) {
 
   // Havale/EFT kaldırıldı (Eyyüb, 2026-12-15): bölgede yalnız kart kalır.
   await updateRegionsWorkflow(container).run({ input: {
-    selector: { id: region_id }, update: { payment_providers: ["pp_system_default", "pp_iyzico-sim_iyzico-sim"] },
+    selector: { id: region_id }, update: { payment_providers: ["pp_system_default", "pp_iyzico-sim_iyzico-sim", "pp_paytr_paytr"] },
   } })
   const inventory = container.resolve(Modules.INVENTORY)
   const levels = await inventory.listInventoryLevels({ location_id }, { take: 100000 })

@@ -1,6 +1,7 @@
 import { authenticate, defineMiddlewares, type MedusaNextFunction, type MedusaRequest, type MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { ADRES_ALANLARI, MUSTERI_HATA_MESAJI, kayitliAdresDogrula, sepetMusteriDogrula } from "../lib/musteri-bilgisi"
+import { DENEME_SAGLAYICI, PAYTR_SAGLAYICI, istemciIp, musteriBilgisi, paytrAyarOku, paytrHazir } from "../lib/paytr"
 
 // Ödeme oturumu açılmadan (müşteri kart sayfasına gitmeden) sepetteki müşteri bilgisi denetlenir.
 // Böylece eksik bilgiyle para çekilip sonra sipariş reddedilmez. Hata biçimi /store/carts/:id/musteri ile aynı.
@@ -11,10 +12,30 @@ async function odemeOncesiMusteri(req: MedusaRequest, res: MedusaResponse, next:
   })
   const cartId = data[0]?.cart_id
   if (!cartId) return next()
-  const { data: [cart] } = await query.graph({ entity: "cart", fields: ["email", "shipping_address.*"], filters: { id: cartId } })
+  const { data: [cart] } = await query.graph({
+    entity: "cart",
+    fields: ["email", "shipping_address.*", "total", "shipping_total", "items.title", "items.product_title", "items.variant_title",
+      "items.quantity", "items.unit_price", "items.total"],
+    filters: { id: cartId },
+  })
   const sonuc = sepetMusteriDogrula(cart ?? {})
   if (!sonuc.gecerli) {
     return res.status(400).json({ type: "invalid_data", kod: "musteri_bilgisi", message: MUSTERI_HATA_MESAJI, alanlar: sonuc.alanlar })
+  }
+
+  // PayTR mağaza bilgileri girildiyse yalnız PayTR, girilmediyse yalnız deneme ödemesi açılabilir:
+  // gerçek ödeme açıkken kimse deneme bankasıyla "ödeyip" sipariş kuramaz.
+  const g: any = (req as any).validatedBody ?? req.body ?? {}
+  const paytr = paytrHazir(await paytrAyarOku())
+  if ((paytr && g.provider_id === DENEME_SAGLAYICI) || (!paytr && g.provider_id === PAYTR_SAGLAYICI)) {
+    return res.status(400).json({ type: "invalid_data", kod: "odeme_yontemi", message: "Ödeme yöntemi değişti. Sayfayı yenileyip tekrar dene." })
+  }
+  if (g.provider_id === PAYTR_SAGLAYICI) {
+    // PayTR'nin istediği müşteri bilgisi vitrinden alınmaz, sunucuda sepetten hazırlanır.
+    const data = { paytr_musteri: musteriBilgisi(cart, istemciIp(req.headers as any, req.ip ?? req.socket?.remoteAddress)) }
+    const yeni = { ...g, data }
+    req.body = yeni
+    if ((req as any).validatedBody) (req as any).validatedBody = yeni
   }
   next()
 }
