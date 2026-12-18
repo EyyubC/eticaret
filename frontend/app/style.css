@@ -612,3 +612,7 @@ dialog[data-panel=chat] .drawer { height: 100%; padding-bottom: max(16px, env(sa
 /* Numaraya özel kampanya (T-CL-011) */
 .card-info p.card-campaign-sizes { color: var(--wine); font-weight: 700; font-size: 12px; }
 .size-price { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; font-size: 14px; }
+
+/* Ödeme adımında sözleşme onayı (T-CL-022) */
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; margin: 14px 0 6px; }
+.consent input { width: 20px; height: 20px; min-height: 20px; flex: none; margin-top: 1px; accent-color: var(--wine); }

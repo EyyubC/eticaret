@@ -20,6 +20,7 @@ export const SIRKET_ALANLARI = [
   { kod: "mersis_no", ad: "MERSİS numarası", zorunlu: false },
   { kod: "vergi", ad: "Vergi dairesi ve numarası", zorunlu: true },
   { kod: "kep", ad: "KEP adresi", zorunlu: false },
+  { kod: "ticaret_sicil", ad: "Ticaret sicil no / oda kaydı", zorunlu: false },
 ] as const
 export type SirketAlani = (typeof SIRKET_ALANLARI)[number]["kod"]
 export type SirketBilgileri = Record<SirketAlani, string | null>
@@ -62,6 +63,7 @@ const SATICI = [
   "E-posta: {{eposta}}",
   "KEP adresi: {{kep}}",
   "MERSİS no: {{mersis_no}}",
+  "Ticaret sicil no / oda kaydı: {{ticaret_sicil}}",
   "Vergi dairesi ve no: {{vergi}}",
   "İnternet sitesi: {{site}}",
 ]
@@ -148,7 +150,7 @@ export const BELGELER: Belge[] = [
       ] },
       { baslik: "Aktarım", metin: [
         "Veriler yalnız yukarıdaki amaçlar için gerekli olduğu kadar şu alıcılara aktarılır: kargo şirketi ({{kargo_firmasi}}), ödeme kuruluşu, e-fatura ve muhasebe hizmeti sağlayıcıları, e-posta gönderim ve barındırma (sunucu) hizmeti sağlayıcıları, kanunen yetkili kamu kurum ve kuruluşları.",
-        "Hizmet sağlayıcılardan biri yurt dışında bulunursa aktarım KVKK md. 9'daki şartlara uygun yapılır: [yurt dışı aktarım bilgisi yayından önce eklenecek].",
+        "Yurt dışına aktarım: Sitemizin sunucusu Almanya'da bulunan Hetzner Online GmbH veri merkezinde barındırılır. Sipariş ve üyelik bilgileriniz bu sunucuda saklanır. Bu aktarım KVKK md. 9/4 uyarınca Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşme imzalanarak ve Kuruma bildirilerek yapılır. E-posta gönderim hizmeti için yurt dışında bulunan bir sağlayıcı kullanılırsa aynı güvencelerle aktarım yapılır ve bu metin güncellenir.",
       ] },
       { baslik: "Toplama yöntemi", metin: ["Veriler internet sitesindeki formlar, üyelik ve sipariş adımları, iletişim kanalları ve çerezler aracılığıyla elektronik ortamda toplanır."] },
       { baslik: "Saklama süreleri", metin: [
@@ -198,7 +200,83 @@ export const BELGELER: Belge[] = [
       { baslik: "İletişim", metin: ["Sorularınız için: {{eposta}}"] },
     ],
   },
+  {
+    kod: "gizlilik-politikasi",
+    baslik: "Gizlilik ve Güvenlik Politikası",
+    ozet: "Bilgilerinizin nasıl korunduğu, kart güvenliği ve iletişim tercihleri.",
+    bolumler: [
+      { baslik: "Genel", metin: [
+        "{{unvan}} ({{magaza_adi}}) olarak {{site}} adresindeki sitemizi kullanan ziyaretçi ve müşterilerimizin gizliliğine önem veriyoruz. Bu politika, hangi bilgileri neden topladığımızı ve onları nasıl koruduğumuzu sade bir dille anlatır.",
+        "Kişisel verilerin işlenmesine ilişkin ayrıntılı bilgi KVKK Aydınlatma Metnindedir; bu politika onun yerine geçmez.",
+      ] },
+      { baslik: "Topladığımız bilgiler", metin: [
+        "Sipariş verirken: ad, soyad, e-posta, telefon ve teslimat adresi.",
+        "Üye olursanız ayrıca: şifreniz (yalnız geri çözülemeyen şifrelenmiş hali saklanır), favorileriniz, kayıtlı adresleriniz ve sipariş geçmişiniz.",
+        "Ürün sorusu veya değerlendirme yazarsanız: yazdığınız metin ve görünmesini seçtiğiniz ad.",
+        "Teknik kayıtlar: IP adresi, tarayıcı bilgisi, işlem zamanı (güvenlik ve yasal yükümlülükler için).",
+      ] },
+      { baslik: "Kart ve ödeme güvenliği", metin: [
+        "Kart bilgileriniz sitemize yazılmaz ve tarafımızca hiçbir şekilde saklanmaz. Ödeme, lisanslı ödeme kuruluşunun 3D Secure destekli güvenli sayfasında işlenir.",
+        "Sitemizle aranızdaki tüm bağlantılar SSL/TLS (https) ile şifrelenir. Tarayıcınızın adres çubuğunda kilit simgesini görebilirsiniz.",
+      ] },
+      { baslik: "Bilgilerinizi nasıl koruyoruz?", metin: [
+        "Sunucularımız güvenlik duvarı arkasındadır ve yalnız yetkili kişiler erişebilir. Yönetim paneline şifre ile girilir.",
+        "Bilgileriniz satılmaz, kiralanmaz. Yalnız siparişin teslimi, ödeme, fatura ve yasal yükümlülükler için gerekli hizmet sağlayıcılarla (kargo şirketi {{kargo_firmasi}}, ödeme kuruluşu, barındırma ve e-posta sağlayıcısı, muhasebe) gerektiği kadar paylaşılır.",
+        "Bir güvenlik ihlali fark edilirse ilgili kişiler ve Kişisel Verileri Koruma Kurulu mevzuatta öngörülen sürede bilgilendirilir.",
+      ] },
+      { baslik: "E-posta ve ticari iletiler", metin: [
+        "Sipariş onayı, kargo bilgisi, iade ve üyelik doğrulama e-postaları işlemin gereği olarak gönderilir.",
+        "Kampanya ve tanıtım e-postası veya SMS'i yalnız ayrıca onay verirseniz gönderilir (6563 sayılı Kanun). Onayınızı her iletideki bağlantıdan veya {{eposta}} adresine yazarak geri alabilirsiniz.",
+      ] },
+      { baslik: "Çerezler", metin: ["Sitede yalnız sepet, oturum ve favoriler için zorunlu çerezler ve tarayıcı kayıtları kullanılır. Ayrıntılar Çerez Politikasındadır."] },
+      { baslik: "18 yaş altı", metin: ["Sitemizden alışveriş ve üyelik 18 yaşını doldurmuş kişilere yöneliktir."] },
+      { baslik: "Başka sitelere bağlantılar", metin: ["Sitemizden bağlantı verilen başka sitelerin (ör. kargo takip sayfası) gizlilik uygulamalarından o siteler sorumludur."] },
+      { baslik: "Değişiklikler ve iletişim", metin: [
+        "Bu politika gerektiğinde güncellenir; güncel hali her zaman bu sayfadadır.",
+        "Sorularınız için: {{eposta}} · {{telefon}} · {{adres}}",
+      ] },
+    ],
+  },
+  {
+    kod: "uyelik-sozlesmesi",
+    baslik: "Üyelik Sözleşmesi",
+    ozet: "Siteye üye olurken kabul edilen kullanım koşulları.",
+    bolumler: [
+      { baslik: "Madde 1 – Taraflar", metin: [
+        "Bu sözleşme, {{site}} sitesinin sahibi {{unvan}} ({{adres}}, {{eposta}}) ile siteye üye olan kişi (Üye) arasında, üyelik formunun onaylanmasıyla elektronik ortamda kurulur.",
+      ] },
+      { baslik: "Madde 2 – Konu", metin: ["Sözleşmenin konusu, Üyenin siteden yararlanma koşullarını ve tarafların hak ve yükümlülüklerini belirlemektir. Satın alınan ürünler için ayrıca her siparişte Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi geçerlidir."] },
+      { baslik: "Madde 3 – Üyelik", metin: [
+        "Üyelik ücretsizdir. 18 yaşını doldurmuş, ayırt etme gücüne sahip gerçek kişiler üye olabilir.",
+        "Üye, formdaki bilgilerin doğru ve güncel olduğunu kabul eder. Yanlış bilgiden doğan sorumluluk Üyeye aittir.",
+        "Üyelik, e-posta adresinin doğrulanmasıyla tamamlanır.",
+      ] },
+      { baslik: "Madde 4 – Hesap güvenliği", metin: [
+        "Şifrenin gizli tutulmasından Üye sorumludur. Hesabın izinsiz kullanıldığını fark eden Üye, şifresini hemen değiştirmeli ve {{eposta}} adresine bildirmelidir.",
+        "Hesap kişiseldir, başkasına devredilemez.",
+      ] },
+      { baslik: "Madde 5 – Kullanım kuralları", metin: [
+        "Üye, siteyi yasalara, genel ahlaka ve bu sözleşmeye uygun kullanır.",
+        "Ürün soruları ve değerlendirmelerde hakaret, kişisel bilgi (telefon, adres vb.), reklam, yanıltıcı veya başkasının haklarını ihlal eden içerik paylaşılamaz. Mağaza, bu kurallara aykırı içerikleri yayımlamama veya kaldırma hakkına sahiptir.",
+        "Sitenin çalışmasını bozacak, güvenliğini tehdit edecek veya otomatik araçlarla veri toplayacak girişimlerde bulunulamaz.",
+      ] },
+      { baslik: "Madde 6 – Fikri mülkiyet", metin: ["Sitedeki marka, logo, ürün fotoğrafları, metin ve tasarımların hakları {{unvan}}'a aittir; izinsiz kopyalanamaz ve ticari amaçla kullanılamaz."] },
+      { baslik: "Madde 7 – Kişisel veriler", metin: ["Üyenin kişisel verileri KVKK Aydınlatma Metni ve Gizlilik Politikası kapsamında işlenir. Kampanya iletileri yalnız Üyenin ayrıca vereceği onayla gönderilir."] },
+      { baslik: "Madde 8 – Değişiklik ve sona erme", metin: [
+        "Mağaza bu sözleşmeyi gerektiğinde güncelleyebilir; değişiklikler sitede yayımlandığı tarihte yürürlüğe girer ve önemli değişiklikler Üyeye e-posta ile bildirilir.",
+        "Üye, {{eposta}} adresine yazarak üyeliğini dilediği zaman sonlandırabilir. Sözleşmeye aykırı davranan Üyenin üyeliği askıya alınabilir veya sonlandırılabilir. Üyeliğin bitmesi, verilmiş siparişlerden doğan hakları etkilemez.",
+      ] },
+      { baslik: "Madde 9 – Uyuşmazlık", metin: ["Bu sözleşmeden doğan uyuşmazlıklarda Türk hukuku uygulanır. Tüketici işlemlerinde Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir."] },
+      { baslik: "Madde 10 – Yürürlük", metin: ["Üye, üyelik formundaki onay kutusunu işaretleyerek bu sözleşmenin tamamını okuduğunu ve kabul ettiğini beyan eder."] },
+    ],
+  },
 ]
+
+// Sitede iletişim ve alt bilgide gösterilen satıcı bilgileri (yasal metinlerde zaten herkese açıktır).
+export async function saticiBilgileri(container: any) {
+  const b = await sirketOku(container)
+  return { magaza_adi: MAGAZA_ADI, ...b }
+}
 
 export const YASAL_SAYFA_YOLU = (kod: string) => `/yasal/${kod}`
 

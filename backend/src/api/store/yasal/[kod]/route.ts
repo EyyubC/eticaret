@@ -3,7 +3,7 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
 import { belgeOlustur, sepetDegerleri } from "../../../../lib/yasal"
 
 // GET /store/yasal/:kod[?cart_id=…]
-// kod: on-bilgilendirme | mesafeli-satis | kvkk-aydinlatma | iade-degisim | cerez-politikasi
+// kod: on-bilgilendirme | mesafeli-satis | kvkk-aydinlatma | iade-degisim | cerez-politikasi | gizlilik-politikasi | uyelik-sozlesmesi
 // { kod, baslik, ozet, surum, taslak, avukat_notu, eksik_bilgiler, bolumler: [{ baslik, metin: string[] }] }
 // Ödeme adımında cart_id verilirse ön bilgilendirme ve sözleşmede alıcı, ürünler ve toplam tutar doldurulur.
 // Doldurulmamış şirket bilgileri metinde [Şirket unvanı] gibi görünür ve eksik_bilgiler'de listelenir.

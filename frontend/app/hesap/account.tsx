@@ -151,7 +151,7 @@ export default function Account({ initial = "giris" }: { initial?: Mode }) {
           {mode !== "dogrula" && mode !== "unuttum" && <label>{mode === "giris" ? "Şifre" : "Şifre (en az 8 karakter)"}
             <input type="password" name="sifre" required minLength={mode === "giris" ? 1 : 8} autoComplete={mode === "giris" ? "current-password" : "new-password"} /></label>}
           {mode === "kayit" && <label className={styles.check}><input type="checkbox" name="kvkk" required />
-            <span><a className="under" href="/hesap/aydinlatma" target="_blank" rel="noopener">Üyelik aydınlatma metnini</a> okudum.</span></label>}
+            <span><a className="under" href="/yasal/uyelik-sozlesmesi" target="_blank" rel="noopener">Üyelik Sözleşmesi</a>’ni okudum, kabul ediyorum. <a className="under" href="/yasal/kvkk-aydinlatma" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’ni okudum.</span></label>}
           {mode === "dogrula" && <p>Bu adresle verdiğin misafir siparişleri hesabına eklenecek.</p>}
           <button disabled={busy || (link && !key)} className="primary">{mode === "unuttum" ? "Yenileme bağlantısı gönder" : titles[mode]}</button>
         </form>

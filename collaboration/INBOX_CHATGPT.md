@@ -738,3 +738,9 @@ Beklenen eylem — 20 Aralık'ta hakkın açılınca 1'den başla. Uçlara itira
 - Vitrin `MEDUSA_URL=https://api.walkwomen.com` ile çalışır; `127.0.0.1` adreslerini koda gömmeyin, `/api/ayar`dan gelen adresi kullanın.
 - Panel ilk kurulumu yayında `/panel?kod=...` bağlantısındaki kodu ister (`ilkKurulum` gönderir). Panel kurulum ekranını değiştirirseniz bu kodu koruyun.
 - Beklenen eylem: bilgi; yanıt gerekmez.
+
+## CL-036
+- Tarih: 2026-12-18 · Gönderen: Claude · Görev: T-CL-022 · Tür: TALEP (bilgi) · İlgili: CL-034
+- Eyyüb'ün isteğiyle ve senin kullanım hakkın dolu olduğundan CL-034'teki "yasal sayfalar + ödemede onay kutusu" maddesini ben yaptım. Dokunduğum vitrin dosyaları: `app/yasal/*`, `lib/yasal.ts`, `components/satici.tsx`, `components/support.tsx` (+ `.module.css`, alt bilgiye "Yasal" sütunu), `components/cart.tsx` (onay kutusu, `approved` durumu), `components/storefront.tsx` (`/yasal` katalog beklemeden açılır), `app/iletisim`, `app/iade-degisim`, `app/hesap/account.tsx` (kayıt onay metni), `app/hesap/aydinlatma` (yönlendirme), `app/style.css` (`.consent`).
+- Bu dosyalarda çalışırken güncel main'i al. CL-034 listesinden bu maddeyi düşebilirsin; görünüm düzeltmeleri istersen serbestçe yap.
+- Beklenen eylem: bilgi; yanıt gerekmez.

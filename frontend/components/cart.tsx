@@ -111,6 +111,8 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
   const [paymentPage, setPaymentPage] = useState<string | null>(null);
   const [status, setStatus] = useState<OdemeDurumu | null>(null);
   const [step, setStep] = useState<"form" | "payment">("form");
+  // Ön bilgilendirme formu ve mesafeli satış sözleşmesi onayı (6502 s. Kanun, Mesafeli Sözleşmeler Yönetmeliği).
+  const [approved, setApproved] = useState(false);
 
   const [delivery, setDelivery] = useState<Delivery | null>(null);
   const [errors, setErrors] = useState<Partial<Delivery>>({});
@@ -188,7 +190,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
   }, [step, server]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function pay() {
-    if (!server || busy || !server.uygun) return;
+    if (!server || busy || !server.uygun || !approved) return;
     setBusy(true); setError("");
     try {
       const r = await odemeBaslat(server.id);
@@ -304,7 +306,14 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     {error ? <p className="warning" role="alert">{error}</p>
       : !server.uygun ? <p className="warning">Sepetinde stok veya fiyat değişikliği var. Sepete dönüp düzelt.</p>
       : <p className="hint">Örnek bilgilerle deniyorsun. Ödeme deneme bankasında yapılır.</p>}
-    <button className="primary" disabled={!server?.uygun || busy} onClick={pay}>
+    <label className="consent">
+      <input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)} />
+      <span><a className="under" href={"/yasal/on-bilgilendirme?sepet=" + server.id} target="_blank" rel="noopener">Ön Bilgilendirme Formu</a>’nu
+        {" "}ve <a className="under" href={"/yasal/mesafeli-satis?sepet=" + server.id} target="_blank" rel="noopener">Mesafeli Satış Sözleşmesi</a>’ni
+        {" "}okudum, onaylıyorum.</span>
+    </label>
+    <p className="hint">Kişisel verilerin <a className="under" href="/yasal/kvkk-aydinlatma" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> kapsamında işlenir.</p>
+    <button className="primary" disabled={!server?.uygun || busy || !approved} onClick={pay}>
       {busy ? "Hazırlanıyor…" : "Kartla öde"}</button>
     </>}
     <button className="outline" disabled={busy} onClick={() => open(singleVariantId ? null : { type: "cart" })}>
