@@ -1,13 +1,16 @@
 import { filterProducts, type Filters, type Product } from "./shop.ts";
 
+export function showcaseCampaign(product: Product, now: number) {
+  const offer = product.campaign;
+  if (offer && Date.parse(offer.endsAt) > now &&
+    product.variants.some(v => v.stock > 0 && (!offer.sizes?.length || offer.sizes.includes(v.size)))) return offer;
+  return null;
+}
+
 export function showcaseSlides(products: Product[], now: number) {
   const available = products.filter(p => p.handle !== "tasli-suet-siyah" &&
     p.photos.length && p.variants.some(v => v.stock > 0));
-  const campaign = available.find(p => {
-    const offer = p.campaign;
-    return offer && Date.parse(offer.endsAt) > now &&
-      p.variants.some(v => v.stock > 0 && (!offer.sizes?.length || offer.sizes.includes(v.size)));
-  });
+  const campaign = available.find(p => showcaseCampaign(p, now));
   const cover = campaign ?? available.find(p => p.handle === "simli-sivri-gumus-takim");
   const picks = new Map(available.map(p => [p.category, p]));
   const ordered = [...(cover ? [cover] : []), ...picks.values(), ...available];

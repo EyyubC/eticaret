@@ -3,7 +3,7 @@
 import { ShopFooter, helpLinks } from "./support";
 import { useTabIndicator } from "./use-tab-indicator";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Chat } from "./chat";
 import { UserRound, MessageCircle, Heart, Menu, Truck, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
@@ -32,6 +32,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [ratings, setRatings] = useState<Record<string, ReviewSummary>>({});
   const [products, setProducts] = useState<Product[]>([]);
+  const catalogRequest = useRef(0);
   const [catalog, setCatalog] = useState<"loading" | "ready" | "error">("loading");
   const [catalogError, setCatalogError] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -39,17 +40,27 @@ export function Storefront({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   // Ürünler, fiyatlar ve stoklar yerel backend'den gelir.
-  function reload() {
+  const reload = useCallback(() => {
+    const request = ++catalogRequest.current;
     katalogGetir().then(list => {
+      if (request !== catalogRequest.current) return;
       setProducts(list);
       setCatalog("ready");
       setCatalogError("");
     }).catch((e: Error) => {
+      if (request !== catalogRequest.current) return;
       setCatalogError(e.message);
       setCatalog(c => c === "ready" ? c : "error");
     });
-  }
-  useEffect(reload, []);
+  }, []);
+  useEffect(() => {
+    reload();
+    window.addEventListener("focus", reload);
+    return () => {
+      window.removeEventListener("focus", reload);
+      catalogRequest.current++;
+    };
+  }, [reload]);
   useEffect(() => {
     let current = true;
     if (catalog === "ready") reviewSummaries()
