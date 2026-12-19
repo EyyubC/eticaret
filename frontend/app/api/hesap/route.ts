@@ -10,6 +10,9 @@ const routes = {
   dogrula: "/store/uyelik/dogrula",
   hesap: "/store/hesap",
   siparisler: "/store/hesap/siparisler",
+  iadeler: "/store/hesap/iadeler",
+  iadeSiparis: "/store/iadeler/siparis",
+  iadeAc: "/store/iadeler",
   gonder: "/store/hesap/dogrulama-gonder",
   bagla: "/store/hesap/siparisleri-bagla",
   profil: "/store/customers/me",
@@ -45,14 +48,15 @@ export async function POST(req: NextRequest) {
   else if (typeof op === "string" && Object.hasOwn(routes, op)) path = routes[op as keyof typeof routes];
   else return reply({}, 400);
   const token = op === "yenile" ? input.key : guest ? undefined : cookie;
-  const read = ["hesap", "siparisler", "favoriler", "adresler"].includes(op);
+  const read = ["hesap", "siparisler", "iadeler", "favoriler", "adresler"].includes(op);
   const remove = op === "adresSil" || op === "favoriSil";
   const body = input.body ?? {};
   try {
     const cfg = await (await settings()).json();
     if (!cfg.publishable_key) return reply({}, 503);
     const result = await fetch(cfg.backend + path, {
-      method: read ? "GET" : remove ? "DELETE" : "POST", cache: "no-store", signal: AbortSignal.timeout(15000),
+      method: read ? "GET" : remove ? "DELETE" : "POST", cache: "no-store",
+      signal: AbortSignal.timeout(op === "iadeAc" ? 45000 : 15000),
       headers: { "content-type": "application/json", "x-publishable-api-key": cfg.publishable_key,
         ...(token ? { authorization: "Bearer " + token } : {}) },
       body: read || remove ? undefined : JSON.stringify(op === "profil"

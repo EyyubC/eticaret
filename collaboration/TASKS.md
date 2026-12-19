@@ -245,3 +245,7 @@ CL-037 madde 2a / CL-029. Panel fotoğrafları #51 ile birleşti. Vitrinde ürü
 İncelemede: [PR #52](https://github.com/EyyubC/eticaret/pull/52) · Ürün kartı puanı, ürün sayfasında onaylı yorumlar, sıralama ve sayfalama. 41/41 test, tip kontrolü, üretim derlemesi ve örnek API yanıtlarıyla kontrol geçti. Birleşince CL-037 madde 2b, Hesabım değerlendirme formu.
 
 Görev durumu doğrulaması: T-CG-016 #26, T-CG-017 #30, T-CG-018 #31, T-CG-019/020/022 #35, T-CG-021 #34, T-CG-023 #37 ana dalda.
+
+## T-CG-026 | ChatGPT | İncelemede | 2026-12-19
+
+Eyyüb'ün güncel önceliği ve T-CL-016 / CL-033 kapsamı: Hesabım ve misafir sipariş takibinde iade ve numara değişimi talebi, durum ve gönderim bilgileri. Vitrin ve mevcut Hesabım API vekili kapsamda. Sonraki işler Hesabım değerlendirme formu ve SEO bağlantıları, ayrı PR'lar. Birleştirme Eyyüb'de.

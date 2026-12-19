@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { accountRequest, BackendHatasi, currentMember, type Member } from "../../lib/backend";
 import type { Takip } from "../../lib/musteri";
-import { OrderDetails } from "../../components/takip";
+import { MemberOrders } from "./order-returns";
 import styles from "./account.module.css";
 
 const titles = {
@@ -167,10 +167,7 @@ export default function Account({ initial = "giris" }: { initial?: Mode }) {
       <h2>Siparişlerim</h2>
       {orders?.length === 0 && <><p>Hesabına bağlı sipariş bulunmuyor.</p><Link className="outline" href="/">Modelleri keşfet</Link></>}
       {!orders && !busy && <button className="under" onClick={() => run(() => refresh())}>Siparişleri yeniden yükle</button>}
-      {orders?.map(order => <article key={order.no}>
-        <p className="hint">{new Date(order.tarih).toLocaleDateString("tr-TR")}</p>
-        <OrderDetails sonuc={order} />
-      </article>)}
+      {orders && <MemberOrders key={member.eposta} orders={orders} />}
     </section>}
   </div>;
 }
