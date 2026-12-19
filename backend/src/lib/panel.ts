@@ -82,6 +82,10 @@ export function siparisDetayi(o: any) {
       teslim: panel.teslim_tarihi ?? null, iptal: panel.iptal_tarihi ?? null,
     },
     takip_linki: panel.takip_no ? dhlTakipLinki(panel.takip_no) : null,
+    // Müşterinin ödeme adımında onayladığı sözleşmeler (T-CL-026). Bu kayıttan önceki siparişlerde null.
+    sozlesme_onayi: o.metadata?.sozlesme_onayi
+      ? { surum: o.metadata.sozlesme_onayi.surum, zaman: o.metadata.sozlesme_onayi.zaman, belgeler: o.metadata.sozlesme_onayi.belgeler ?? [] }
+      : null,
   }
 }
 

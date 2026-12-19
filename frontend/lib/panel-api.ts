@@ -59,6 +59,7 @@ export type SiparisDetayi = SiparisOzeti & {
   eposta: string; ara_toplam: number; kargo: number; takip_linki: string | null;
   adres: { ad: string; telefon: string | null; satir: string; ilce: string | null; il: string | null; posta_kodu: string | null };
   gecmis: { onay: string | null; kargo: string | null; teslim: string | null; iptal: string | null };
+  sozlesme_onayi?: { surum: string; zaman: string; belgeler: string[] } | null;
 };
 export type Ozet = {
   sayilar: { yeni: number; hazirlaniyor: number; kargoda: number; bekleyen_soru: number; bekleyen_yorum?: number; bekleyen_iade?: number };

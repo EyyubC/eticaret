@@ -49,9 +49,14 @@ export async function ekle(api: any, o: Ortam, cartId: string, variantId: string
 }
 
 // Kargo seç, test ödeme sağlayıcısıyla ödeme oturumu aç ve tamamla.
+// Ödeme adımındaki onay kutusu (T-CL-026): ödeme oturumu bu kayıt olmadan açılmaz.
+export const sozlesmeOnayla = (api: any, o: Ortam, cartId: string) =>
+  api.post(`/store/carts/${cartId}/sozlesme-onayi`, { belgeler: ["on-bilgilendirme", "mesafeli-satis"] }, o.h)
+
 export async function tamamla(api: any, o: Ortam, cartId: string) {
   const { data: { shipping_options } } = await api.get(`/store/shipping-options?cart_id=${cartId}`, o.h)
   await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: shipping_options[0].id }, o.h)
+  await sozlesmeOnayla(api, o, cartId)
   const { data: { payment_collection } } = await api.post(`/store/payment-collections`, { cart_id: cartId }, o.h)
   await api.post(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: "pp_system_default" }, o.h)
   return (await api.post(`/store/carts/${cartId}/complete`, {}, o.h)).data
@@ -67,6 +72,7 @@ export const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export async function odemeyeHazirla(api: any, o: Ortam, cartId: string, provider: string) {
   const { data: { shipping_options } } = await api.get(`/store/shipping-options?cart_id=${cartId}`, o.h)
   await api.post(`/store/carts/${cartId}/shipping-methods`, { option_id: shipping_options[0].id }, o.h)
+  await sozlesmeOnayla(api, o, cartId)
   const { data: { payment_collection } } = await api.post(`/store/payment-collections`, { cart_id: cartId }, o.h)
   const { data } = await api.post(`/store/payment-collections/${payment_collection.id}/payment-sessions`, { provider_id: provider }, o.h)
   return data.payment_collection.payment_sessions.find((s: any) => s.provider_id === provider)

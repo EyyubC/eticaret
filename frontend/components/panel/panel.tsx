@@ -219,6 +219,9 @@ function SiparisEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: ()
       <p className="pn-soluk">{s.eposta}</p>
     </div>
     <div className="pn-bilgi"><h2>Ödeme</h2><p>Kartla ödendi · {tarih(s.tarih)}</p>
+      <p className="pn-soluk">{s.sozlesme_onayi
+        ? `Ön bilgilendirme ve mesafeli satış sözleşmesi onaylandı · ${tarih(s.sozlesme_onayi.zaman)} · metin sürümü ${s.sozlesme_onayi.surum}`
+        : "Sözleşme onayı kaydı yok (bu kayıt 19 Aralık 2026'dan önceki siparişlerde tutulmuyordu)."}</p>
       {s.asama !== "iptal" && s.asama !== "teslim" && s.asama !== "kargoda" && <p className="pn-soluk">
         En geç {new Date(s.son_kargo_tarihi).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })} kargoya verilmeli.</p>}
     </div>

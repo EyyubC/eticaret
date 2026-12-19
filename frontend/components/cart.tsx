@@ -7,7 +7,7 @@ import { DeliveryError, ILLER, fields, validateDelivery, type Delivery } from ".
 import { districtsFor } from "../lib/districts";
 import { store } from "../lib/catalog";
 import { deliveryFrom, type Address } from "../lib/addresses";
-import { accountRequest, currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, odemeYontemi, sepetHazirla, type OdemeBaslangici, type OdemeDurumu, type OdemeYontemi, type Sepet } from "../lib/backend";
+import { accountRequest, currentMember, BackendHatasi, type Member, odemeBaslat, odemeDurumu, sozlesmeOnayla, odemeYontemi, sepetHazirla, type OdemeBaslangici, type OdemeDurumu, type OdemeYontemi, type Sepet } from "../lib/backend";
 import { checkoutItems, money, resolveCart, totals, type Line } from "../lib/shop";
 import { useShop } from "./context";
 import { Photo } from "./gallery";
@@ -209,6 +209,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     if (!server || busy || !server.uygun || !approved) return;
     setBusy(true); setError("");
     try {
+      await sozlesmeOnayla(server.id);
       const r = await odemeBaslat(server.id);
       setPaymentPage(r);
       setFormSonucu(null);
