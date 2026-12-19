@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ILLER, validateDelivery } from "../lib/delivery.ts";
 import { districtsFor } from "../lib/districts.ts";
 import { all } from "../lib/shop.ts";
-import { facetCounts, recentHandles, similar } from "../lib/discovery.ts";
+import { facetCounts, recentHandles, showcaseSlides, similar } from "../lib/discovery.ts";
 
 test("81 ilde 973 ilçe var, geçersiz il ve yanlış eşleşme reddedilir", () => {
   assert.equal(ILLER.length, 81);
@@ -24,6 +24,26 @@ const model = { handle: "a", name: "Model", category: "Klasik", color: "Siyah", 
   heelCm: 5, occasions: ["Ofis"], variants: [{ size: 37, stock: 2 }, { size: 38, stock: 0 }] };
 const other = { ...model, handle: "b", family: "b", color: "Bej", variants: [{ size: 38, stock: 1 }] };
 const empty = { ...model, handle: "c", variants: [{ size: 38, stock: 0 }] };
+
+const bannerPhoto = [{ src: "/urunler/ornek/1.webp", alt: "Model" }];
+const previousCover = { ...model, handle: "tasli-suet-siyah", photos: bannerPhoto };
+const newCover = { ...model, handle: "simli-sivri-gumus-takim", photos: bannerPhoto };
+
+test("Banner normal seçkide taşlı model yerine gümüş takımı açar", () => {
+  const slides = showcaseSlides([previousCover, { ...other, photos: bannerPhoto }, newCover], 0);
+  assert.deepEqual(slides.map(p => p.handle), ["simli-sivri-gumus-takim", "b"]);
+  assert.deepEqual(showcaseSlides([previousCover, { ...empty, photos: bannerPhoto }], 0), []);
+});
+
+test("Banner yalnız stokta kampanyalı numarası bulunan ve süresi dolmamış ürüne öncelik verir", () => {
+  const now = Date.parse("2026-12-19T18:00:00Z");
+  const campaign = { endsAt: "2026-12-20T18:00:00Z" };
+  const expired = { ...model, photos: bannerPhoto, campaign: { endsAt: new Date(now).toISOString() } };
+  const soldOutSize = { ...model, handle: "d", photos: bannerPhoto, campaign: { ...campaign, sizes: [38] } };
+  const active = { ...other, photos: bannerPhoto, campaign: { ...campaign, sizes: [38] } };
+  assert.equal(showcaseSlides([expired, soldOutSize, newCover, active], now)[0], active);
+  assert.equal(showcaseSlides([expired, soldOutSize, newCover, active], Date.parse(campaign.endsAt))[0], newCover);
+});
 
 test("Sayım kendi filtresini kaldırır, diğer filtreler, stok ve favoriler korunur", () => {
   const products = [model, other, empty];
