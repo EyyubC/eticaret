@@ -1,0 +1,18 @@
+.section { display: grid; gap: 12px; padding-block: 6px 16px; }
+.section h2 { font-size: 1.25rem; }
+.section article { margin: 0; }
+.stars { border: 0; padding: 0; margin: 0; min-width: 0; }
+.stars legend { margin-bottom: 8px; font-weight: 650; }
+.stars > div { display: flex; gap: 6px; flex-wrap: wrap; }
+.stars label { position: relative; }
+.stars input, .srOnly {
+  position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.stars label > span {
+  display: flex; justify-content: center; align-items: center; gap: 3px;
+  min-width: 44px; min-height: 44px; padding: 4px;
+  border: 1px solid var(--rule); border-radius: 5px; cursor: pointer;
+}
+.stars input:checked + span { background: var(--wine); color: white; border-color: var(--wine); }
+.stars input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
