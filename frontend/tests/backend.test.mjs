@@ -8,6 +8,28 @@ import { kurus, urunlereCevir } from "../lib/backend.ts";
 const yanit = JSON.parse(readFileSync(new URL("../../backend/ornekler/katalog-tam.json", import.meta.url)));
 const urunler = urunlereCevir(yanit.urunler);
 
+test("panel fotoğrafları yeni ve mevcut ürünlerde kapak sırasıyla kullanılır", () => {
+  const source = yanit.urunler.find(p => p.handle === "blok-siyah");
+  const gorseller = [
+    "https://api.example.test/static/kapak.webp",
+    "https://api.example.test/static/yan.webp",
+  ];
+  const expected = [
+    { src: gorseller[0], alt: `${source.renk.ad} · ${source.ad} · 1. fotoğraf`, fit: "cover" },
+    { src: gorseller[1], alt: `${source.renk.ad} · ${source.ad} · 2. fotoğraf`, fit: "cover" },
+  ];
+
+  const [existing, added] = urunlereCevir([
+    { ...source, gorseller },
+    { ...source, handle: "panelden-eklenen-urun", gorseller },
+  ]);
+  assert.deepEqual(existing.photos, expected);
+  assert.deepEqual(added.photos, expected);
+
+  const [fallback] = urunlereCevir([{ ...source, gorseller: [] }]);
+  assert.deepEqual(fallback.photos, urunler.find(p => p.handle === source.handle).photos);
+});
+
 test("TL tutarlar tek noktada kuruşa çevrilir", () => {
   assert.equal(kurus(1799), 179900);
   assert.equal(kurus(1499.9), 149990);
