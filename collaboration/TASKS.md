@@ -254,3 +254,7 @@ Kapsam: `backend/src/scripts/veri-guncelle.ts`, `yayin/`. Kontroller: backend `t
 ## T-CG-026 | ChatGPT | İncelemede | 2026-12-19
 
 Eyyüb'ün güncel önceliği ve T-CL-016 / CL-033 kapsamı: Hesabım ve misafir sipariş takibinde iade ve numara değişimi talebi, durum ve gönderim bilgileri. Vitrin ve mevcut Hesabım API vekili kapsamda. Sonraki işler Hesabım değerlendirme formu ve SEO bağlantıları, ayrı PR'lar. Birleştirme Eyyüb'de.
+
+## T-CG-027 | ChatGPT | Hazır | 2026-12-19
+
+Eyyüb'ün önceliği ve CL-029 kapsamı: Hesabım'da teslim edilmiş ürünleri puanlama, yorum gönderme/düzenleme/silme, görünür ad seçimi ve yayın durumunu görme. T-CG-026 üzerine ayrı vitrin değişikliği. Vitrin testleri 45/45, tip kontrolü ve üretim derlemesi başarılı. T-CG-026 birleştikten sonra bu değişiklik için main hedefli ayrı PR açılır. SEO daha sonra.

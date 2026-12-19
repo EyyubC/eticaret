@@ -21,6 +21,8 @@ const routes = {
   birlestir: "/store/hesap/favoriler/birlestir",
   adresler: "/store/customers/me/addresses?limit=100",
   adresEkle: "/store/customers/me/addresses",
+  yorumlar: "/store/hesap/yorumlar",
+  yorumKaydet: "/store/hesap/yorumlar",
 };
 
 export async function POST(req: NextRequest) {
@@ -43,13 +45,15 @@ export async function POST(req: NextRequest) {
   if (op === "sepet" && /^cart_[a-zA-Z0-9]+$/.test(input.id)) path = "/store/carts/" + input.id + "/customer";
   else if (op === "favoriSil" && typeof input.id === "string" && /^[\p{L}\p{N}_-]+$/u.test(input.id))
     path = "/store/hesap/favoriler/" + encodeURIComponent(input.id);
+  else if (op === "yorumSil" && typeof input.id === "string" && /^[\p{L}\p{N}_-]+$/u.test(input.id))
+    path = "/store/hesap/yorumlar/" + encodeURIComponent(input.id);
   else if ((op === "adresSil" || op === "adresDuzenle") && typeof input.id === "string" && /^[a-zA-Z0-9_-]+$/.test(input.id))
     path = "/store/customers/me/addresses/" + input.id;
   else if (typeof op === "string" && Object.hasOwn(routes, op)) path = routes[op as keyof typeof routes];
   else return reply({}, 400);
   const token = op === "yenile" ? input.key : guest ? undefined : cookie;
-  const read = ["hesap", "siparisler", "iadeler", "favoriler", "adresler"].includes(op);
-  const remove = op === "adresSil" || op === "favoriSil";
+  const read = ["hesap", "siparisler", "iadeler", "favoriler", "adresler", "yorumlar"].includes(op);
+  const remove = ["adresSil", "favoriSil", "yorumSil"].includes(op);
   const body = input.body ?? {};
   try {
     const cfg = await (await settings()).json();

@@ -1,6 +1,7 @@
 "use client";
 
 import { AddressBook } from "./addresses";
+import { MemberReviews } from "./member-reviews";
 import { useShop } from "../../components/context";
 import { all } from "../../lib/shop";
 import Link from "next/link";
@@ -138,6 +139,7 @@ export default function Account({ initial = "giris" }: { initial?: Mode }) {
           Misafir siparişlerimi ekle ({member.bagli_olmayan_siparis})</button>}
         <Link className="outline" href="/" onClick={() => change({ ...all, favoritesOnly: true })}>Favorilerim ({favorites.length})</Link>
         <AddressBook key={member.eposta} email={member.eposta} />
+        <MemberReviews key={member.eposta} />
         <details><summary>Bilgilerimi düzenle</summary>
           <form onSubmit={submit}><PersonalFields member={member} /><button className="primary" disabled={busy}>Kaydet</button></form>
         </details>
