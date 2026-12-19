@@ -71,8 +71,9 @@ export function OrderReturns({ access, includeHistory = false, onCreated }: {
           setCreated(result);
           onCreated?.();
         }} />
-      : <p>{lookup.siparis.neden === "teslim_edilmedi" ? "Sipariş teslim edildikten sonra talep açabilirsin."
+      : <p>{lookup.siparis.neden === "teslim_edilmedi" ? "Sipariş durumun Teslim edildi olarak güncellendiğinde buradan talep açabilirsin."
         : lookup.siparis.neden === "sure_doldu" ? "Bu siparişin iade ve değişim süresi doldu."
+          : !lookup.siparis.son_gun ? <>Siparişin teslim tarihi bulunamadı. <a className="under" href="/iletisim">Mağazadan yardım al</a>.</>
           : "Bu siparişte talep açılabilecek ürün kalmadı."}</p>)}
     {includeHistory && <ReturnHistory requests={created ? [created, ...requests.filter(r => r.id !== created.id)] : requests} />}
   </section>;
