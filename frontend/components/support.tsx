@@ -38,6 +38,8 @@ export function ShopFooter() {
         <h3>Yasal</h3>
         {yasalLinks.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
       </div>
+      <img className={styles.payments} src="/odeme/iyzico-logo-band.svg" width={429} height={32}
+        alt="iyzico ile Öde, Mastercard, Visa, American Express ve Troy" />
       <small>Ödeme sistemi deneme aşamasında.</small>
     </div>
   </footer>;

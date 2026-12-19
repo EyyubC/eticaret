@@ -15,6 +15,7 @@
 .columns a:hover, .more a:hover { color: var(--wine); text-decoration: underline; }
 .columns p, .columns small { color: var(--muted); font-size: 13px; }
 .columns small { grid-column: 1 / -1; padding-top: 18px; border-top: 1px solid var(--rule); }
+.payments { grid-column: 1 / -1; width: 100%; max-width: 429px; height: auto; }
 .page { max-width: 720px; margin: 40px auto; line-height: 1.8; font-size: 16px; }
 .page h1 { margin: 32px 0 20px; color: var(--wine); }
 .page h2 { font-size: 28px; margin: 32px 0 10px; }
