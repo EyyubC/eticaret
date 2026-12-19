@@ -11,6 +11,7 @@ export type KatalogUrun = {
   handle: string; ad: string; model: string; kategori: string;
   renk: { ad: string; slug: string }; seckiler: string[]; topuk_tipi: string | null;
   fiyat: { en_az: number | null; indirimsiz?: number | null }; varyantlar: KatalogVaryant[];
+  gorseller?: string[];
   kampanya?: { ad: string; adres: string; bitis: string; oran: number; rozet: boolean; numaralar?: string[] | null } | null;
   topuk_cm?: number | null; aciklama?: string | null; kalip?: string | null; malzeme?: string | null;
   kargoya_verilis_is_gunu?: number;
@@ -40,7 +41,9 @@ export function urunlereCevir(urunler: KatalogUrun[]): Product[] {
       variants: u.varyantlar
         .map(v => ({ id: v.id, size: Number(v.numara), stock: v.fiyat == null ? 0 : Math.max(0, v.stok), ...varyantFiyati(v, u) }))
         .sort((a, b) => a.size - b.size),
-      photos: photosFor(u.handle, family, u.ad, color),
+      photos: u.gorseller?.length
+        ? u.gorseller.map((src, i) => ({ src, alt: [color, u.ad, `${i + 1}. fotoğraf`].join(" · "), fit: "cover" }))
+        : photosFor(u.handle, family, u.ad, color),
       shipDays: u.kargoya_verilis_is_gunu,
       ...(u.fiyat.indirimsiz != null && u.fiyat.indirimsiz > u.fiyat.en_az ? { compareAt: kurus(u.fiyat.indirimsiz) } : {}),
       ...(u.kampanya ? { campaign: kampanyaCevir(u.kampanya) } : {}),
