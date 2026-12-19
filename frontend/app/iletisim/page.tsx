@@ -2,10 +2,13 @@ import Link from "next/link";
 import { SupportPage } from "../../components/support";
 import { SaticiBilgileri } from "../../components/satici";
 import { yasalListe } from "../../lib/yasal";
+import { sayfaSeo } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "İletişim" };
+export function generateMetadata() {
+  return sayfaSeo("/iletisim", { title: "İletişim" });
+}
 
 export default async function Page() {
   const l = await yasalListe();

@@ -15,6 +15,7 @@ import type { Product } from "../lib/shop";
 import { all, categories, changeCartSize, resolveCart, restore, setQuantity, type CartItem, type Filters } from "../lib/shop";
 import { ShopContext, useShop, type Panel } from "./context";
 import { FilterPanel } from "./catalog";
+import { CatalogStatus } from "./catalog-status";
 import { ProductOptions } from "./product";
 import { CartPanel, CheckoutPanel } from "./cart";
 
@@ -185,14 +186,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
       <button className="under" onClick={syncSession}>Yeniden yükle</button>
     </div>}
     <main className="wrap" id="icerik">
-      {catalog === "ready" || pathname.startsWith("/hesap") || pathname.startsWith("/yasal") || helpLinks.some(([url]) => url === pathname) ? children : <div role="status" className="empty">
-        <h2>{catalog === "loading" ? "Modeller yükleniyor" : "Mağaza sunucusuna ulaşılamadı"}</h2>
-        {catalog === "error" && <>
-          <p>{catalogError}</p>
-          <p>Mağaza.cmd penceresinin açık olduğundan emin olup yeniden dene.</p>
-          <button className="primary" onClick={reload}>Yeniden dene</button>
-        </>}
-      </div>}
+      {catalog === "ready" || pathname.startsWith("/hesap") || pathname.startsWith("/yasal") || pathname.startsWith("/urun/") || helpLinks.some(([url]) => url === pathname) ? children : <CatalogStatus />}
     </main>
     <ShopFooter />
     <button className="chat-launch" aria-haspopup="dialog" onClick={() => open({ type: "chat" })}>

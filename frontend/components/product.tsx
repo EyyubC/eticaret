@@ -11,6 +11,7 @@ import { cm, materialGroup, money, priceOf, type Product } from "../lib/shop";
 import { recentHandles, similar } from "../lib/discovery";
 import discovery from "./discovery.module.css";
 import { useShop } from "./context";
+import { CatalogStatus } from "./catalog-status";
 import { sizeRows, heelLabel } from "../lib/measurements";
 import styles from "./measurements.module.css";
 import { Gallery, Photo } from "./gallery";
@@ -156,12 +157,13 @@ export function ProductOptions({ product: p, quick = false, onSize }: Props & { 
 }
 
 // Ürün adresi: ürün backend'den yüklendikten sonra handle ile bulunur.
-export function ProductRoute({ handle }: { handle: string }) {
-  const { products } = useShop();
+export function ProductRoute({ handle, hasSeo }: { handle: string; hasSeo: boolean }) {
+  const { products, catalog } = useShop();
   const product = products.find(p => p.handle === handle);
   useEffect(() => {
-    if (product) document.title = product.name + " · " + product.color + " · " + store.brand;
-  }, [product]);
+    if (product && !hasSeo) document.title = product.name + " · " + product.color + " · " + store.brand;
+  }, [product, hasSeo]);
+  if (catalog !== "ready") return <CatalogStatus />;
   if (!product) return <div role="status" className="empty">
     <h2>Bu model bulunamadı</h2>
     <Link className="primary" href="/">Modellere dön</Link>
