@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { SupportPage } from "../../components/support";
+import { sayfaSeo } from "../../lib/seo";
 
-export const metadata = { title: "Hakkımızda" };
+export function generateMetadata() {
+  return sayfaSeo("/hakkimizda", { title: "Hakkımızda" });
+}
 
 export default function Page() {
   return <SupportPage path="/hakkimizda">

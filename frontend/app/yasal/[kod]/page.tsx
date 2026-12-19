@@ -2,14 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import styles from "../../../components/support.module.css";
 import { yasalBelge, yasalListe } from "../../../lib/yasal";
+import { noindex, sayfaSeo } from "../../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ kod: string }>; searchParams: Promise<{ sepet?: string }> };
 
-export async function generateMetadata({ params }: Props) {
-  const b = await yasalBelge((await params).kod);
-  return { title: b?.baslik ?? "Yasal bilgiler" };
+export async function generateMetadata({ params, searchParams }: Props) {
+  const { kod } = await params;
+  const b = await yasalBelge(kod);
+  const title = b?.baslik ?? "Yasal bilgiler";
+  if (!b || (await searchParams).sepet) return { title, robots: noindex };
+  return sayfaSeo("/yasal/" + encodeURIComponent(kod), { title });
 }
 
 // Ödeme adımından ?sepet=cart_… ile açılırsa ön bilgilendirme ve sözleşmede alıcı, ürünler ve tutar dolu gelir.
