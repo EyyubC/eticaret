@@ -138,6 +138,7 @@ export default function Account({ initial = "giris" }: { initial?: Mode }) {
           onClick={() => run(async () => { await accountRequest("bagla"); await refresh(); })}>
           Misafir siparişlerimi ekle ({member.bagli_olmayan_siparis})</button>}
         <Link className="outline" href="/" onClick={() => change({ ...all, favoritesOnly: true })}>Favorilerim ({favorites.length})</Link>
+        {orders && <a className="outline" href="#iadelerim">İadelerim ve değişim taleplerim</a>}
         <AddressBook key={member.eposta} email={member.eposta} />
         <MemberReviews key={member.eposta} />
         <details><summary>Bilgilerimi düzenle</summary>
