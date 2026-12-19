@@ -131,7 +131,8 @@ function OzetEkrani({ ac, git, soruya, yoruma, iadeye, oturumBitti }: Ortak & { 
       <button className="pn-sayi" onClick={() => git("hazirlaniyor")}><b>{o.sayilar.hazirlaniyor}</b>Kargoya verilecek</button>
       <div className="pn-satis">
         <div><span>Bugünkü satış</span><b>{tl(o.satis.bugun)}</b><span className="pn-soluk">{o.satis.bugun_adet} sipariş</span></div>
-        <div className="pn-sag"><span>Bu hafta {tl(o.satis.hafta)}</span><span>Bu ay {tl(o.satis.ay)}</span></div>
+        <div className="pn-sag"><span>Bu hafta {tl(o.satis.hafta)}</span><span>Bu ay {tl(o.satis.ay)}</span>
+          {!!o.satis.deneme_ay && <span className="pn-soluk">Bu ay {o.satis.deneme_ay} deneme siparişi sayılmadı</span>}</div>
       </div>
       <button className="pn-sayi" onClick={() => git("kargoda")}><b>{o.sayilar.kargoda}</b>Kargoda</button>
       <button className="pn-sayi" onClick={soruya}><b>{o.sayilar.bekleyen_soru}</b>Cevap bekleyen soru</button>
@@ -218,7 +219,8 @@ function SiparisEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: ()
         {[s.adres.ilce, s.adres.il, s.adres.posta_kodu].filter(Boolean).join(" / ")}</p>
       <p className="pn-soluk">{s.eposta}</p>
     </div>
-    <div className="pn-bilgi"><h2>Ödeme</h2><p>Kartla ödendi · {tarih(s.tarih)}</p>
+    <div className="pn-bilgi"><h2>Ödeme</h2><p>{s.deneme ? "Deneme ödemesi (karttan para alınmadı)" : "Kartla ödendi"} · {tarih(s.tarih)}</p>
+      {!!s.iade_tutari && <p>İade edilen: {tl(s.iade_tutari)}</p>}
       <p className="pn-soluk">{s.sozlesme_onayi
         ? `Ön bilgilendirme ve mesafeli satış sözleşmesi onaylandı · ${tarih(s.sozlesme_onayi.zaman)} · metin sürümü ${s.sozlesme_onayi.surum}`
         : "Sözleşme onayı kaydı yok (bu kayıt 19 Aralık 2026'dan önceki siparişlerde tutulmuyordu)."}</p>

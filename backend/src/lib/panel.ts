@@ -1,5 +1,6 @@
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { KARGOYA_VERILIS_IS_GUNU } from "./katalog-verisi"
+import { PAYTR_SAGLAYICI } from "./paytr"
 
 // Mağaza panelinin sipariş görünümü. Sipariş aşaması Medusa siparişinin metadata alanında tutulur:
 //   metadata.panel = { asama, onay_tarihi, kargo_tarihi, teslim_tarihi, takip_no }
@@ -21,7 +22,19 @@ export const SIPARIS_ALANLARI = [
   "shipping_address.address_1", "shipping_address.address_2", "shipping_address.city",
   "shipping_address.province", "shipping_address.postal_code",
   "payment_collections.payments.id", "payment_collections.payments.captured_at", "payment_collections.payments.canceled_at",
+  "payment_collections.payments.provider_id", "payment_collections.payments.data", "payment_collections.payments.refunds.amount",
 ]
+
+// Deneme siparişi (T-CL-026): gerçek para alınmamış sipariş. Yalnız test modu kapalı PayTR ile ödenmiş sipariş
+// gerçektir; deneme bankası, sistem sağlayıcısı ve PayTR test modu denemedir. Raporlar ve panel satış toplamları
+// varsayılan olarak denemeleri saymaz.
+const odemeler = (o: any) => (o.payment_collections ?? []).flatMap((c: any) => c?.payments ?? []).filter(Boolean)
+export function denemeSiparisi(o: any): boolean {
+  return !odemeler(o).some((p: any) => p.captured_at && !p.canceled_at && p.provider_id === PAYTR_SAGLAYICI && p.data?.test_modu === false)
+}
+// Siparişe yapılmış iadelerin toplamı (TL): panelden kısmi/tam iade ve iptal iadeleri.
+export const iadeTutari = (o: any) =>
+  Math.round(odemeler(o).flatMap((p: any) => p.refunds ?? []).reduce((t: number, r: any) => t + Number(r?.amount ?? 0), 0) * 100) / 100
 
 export function asama(o: any): Asama {
   if (o.status === "canceled") return "iptal"
@@ -55,6 +68,7 @@ export function siparisOzeti(o: any, simdi = new Date()) {
     musteri: [adres.first_name, adres.last_name].filter(Boolean).join(" ") || o.email,
     sehir: adres.province || adres.city || null,
     toplam: Number(o.total),
+    iade_tutari: iadeTutari(o), deneme: denemeSiparisi(o),
     urunler: (o.items ?? []).map((i: any) => ({
       ad: i.product_title ?? i.title, secenek: i.variant_title, sku: i.variant_sku, adet: Number(i.quantity),
       birim_fiyat: Number(i.unit_price), handle: i.product_handle ?? null, gorsel: i.thumbnail ?? null,
