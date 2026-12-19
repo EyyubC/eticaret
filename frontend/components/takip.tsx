@@ -26,7 +26,10 @@ export function SiparisTakip() {
     if (mesgul) return;
     const email = eposta.trim();
     setHata(""); setMesgul(true); setFound(undefined); setReturnsOpen(false);
-    try { setFound({ order: await siparisTakip(no, email), email }); }
+    try {
+      setFound({ order: await siparisTakip(no, email), email });
+      setReturnsOpen(new URLSearchParams(window.location.search).get("iade") === "1");
+    }
     catch (x) { setHata((x as Error).message); }
     finally { setMesgul(false); }
   }
@@ -41,12 +44,10 @@ export function SiparisTakip() {
     <p className="hint">Sipariş numaranı bulamıyor musun? <Link className="under" href="/iletisim">Yardım al</Link></p>
     {found && <>
       <OrderDetails sonuc={found.order} />
-      {found.order.asama === "teslim" && <>
-        <button className="outline" type="button" aria-expanded={returnsOpen} onClick={() => setReturnsOpen(!returnsOpen)}>
-          {returnsOpen ? "İade ve değişim ekranını kapat" : "İade / değişim işlemleri"}
-        </button>
-        {returnsOpen && <OrderReturns access={{ no: found.order.no, eposta: found.email }} includeHistory />}
-      </>}
+      <button className="outline" type="button" aria-expanded={returnsOpen} onClick={() => setReturnsOpen(!returnsOpen)}>
+        {returnsOpen ? "İade ve değişim ekranını kapat" : "İade / değişim işlemleri"}
+      </button>
+      {returnsOpen && <OrderReturns access={{ no: found.order.no, eposta: found.email }} includeHistory />}
     </>}
   </div>;
 }
