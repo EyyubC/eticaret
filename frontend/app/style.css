@@ -534,8 +534,11 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 .slide-frame { flex: 0 0 100%; min-width: 0; }
 .showcase .photo { height: 100%; aspect-ratio: auto; border-radius: 0; }
 .showcase .photo img { object-fit: cover; object-position: center; }
-.slide-controls { position: absolute; bottom: 14px; left: 4%; display: flex; }
-.slide-controls button { width: 44px; height: 44px; color: #ead2d9; }
+.slide-controls { position: absolute; bottom: 14px; left: 4%; display: flex; align-items: center; }
+.slide-controls button { width: 44px; height: 44px; display: grid; place-items: center; color: #ead2d9; }
+.slide-controls output { min-width: 50px; text-align: center; font-variant-numeric: tabular-nums; }
+.slide-controls .slide-rotation { margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .slide-controls .slide-rotation { display: none; } }
 .slide-controls button[aria-pressed=true] { color: white; }
 .slide-controls[data-indicator]::after { background: white; bottom: 0; height: 2px; }
 @media (max-width: 980px) {

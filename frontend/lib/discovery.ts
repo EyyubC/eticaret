@@ -10,8 +10,26 @@ export function showcaseCampaign(product: Product, now: number) {
 export function showcaseSlides(products: Product[], now: number) {
   const available = products.filter(p => p.handle !== "tasli-suet-siyah" &&
     p.photos.length && p.variants.some(v => v.stock > 0));
-  const campaign = available.find(p => showcaseCampaign(p, now));
-  const cover = campaign ?? available.find(p => p.handle === "simli-sivri-gumus-takim");
+  const byCampaign = new Map<string, Product[]>();
+  for (const product of available) {
+    const campaign = showcaseCampaign(product, now);
+    if (!campaign) continue;
+    const group = byCampaign.get(campaign.slug) ?? [];
+    group.push(product);
+    byCampaign.set(campaign.slug, group);
+  }
+  if (byCampaign.size) {
+    const groups = [...byCampaign.values()];
+    const count = Math.max(...groups.map(group => group.length));
+    const slides: Product[] = [];
+    for (let index = 0; index < count; index++) {
+      for (const group of groups) {
+        if (group[index]) slides.push(group[index]);
+      }
+    }
+    return slides;
+  }
+  const cover = available.find(p => p.handle === "simli-sivri-gumus-takim");
   const picks = new Map(available.map(p => [p.category, p]));
   const ordered = [...(cover ? [cover] : []), ...picks.values(), ...available];
   return Array.from(new Set(ordered)).slice(0, 5);

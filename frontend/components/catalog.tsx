@@ -4,8 +4,8 @@ import { useTabIndicator } from "./use-tab-indicator";
 
 import Link from "next/link";
 import { Photo } from "./gallery";
-import { useState } from "react";
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play, SlidersHorizontal, X } from "lucide-react";
 import { all, cm, filterProducts, materialGroup, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
 import { facetCounts, showcaseCampaign, showcaseSlides } from "../lib/discovery";
@@ -31,9 +31,9 @@ export function Catalog() {
   ].filter(chip => chip.label);
 
   return <>
-    <CampaignStrip />
     {!f.favoritesOnly && !f.search && !f.category && !f.occasion && !f.size && !extra &&
       f.sort === "featured" && <Showcase />}
+    <CampaignStrip />
     <div className="catalog-heading">
       <h1>{title} <sup aria-live="polite">{matches.length} model</sup></h1>
       <div ref={tabs} className={"tabs " + styles.occasions} role="group" aria-label="Kullanım alanı">
@@ -130,16 +130,30 @@ export function FilterPanel() {
 function Showcase() {
   const { products } = useShop();
   const [handle, select] = useState<string>();
+  const [paused, setPaused] = useState(false);
+  const banner = useRef<HTMLElement>(null);
   const now = useSimdi();
   const slides = showcaseSlides(products, now);
   const current = Math.max(0, slides.findIndex(p => p.handle === handle));
-  const controls = useTabIndicator<HTMLDivElement>(slides.length > 1 ? String(current) : null);
-  if (!slides.length) return null;
   const product = slides[current];
-  const campaign = showcaseCampaign(product, now);
-  return <section className="showcase" aria-label="Öne çıkan modeller">
+  const campaign = product ? showcaseCampaign(product, now) : null;
+  const rotating = !!campaign && slides.length > 1;
+  const next = slides[(current + 1) % slides.length]?.handle;
+  const controls = useTabIndicator<HTMLDivElement>(slides.length > 1 && slides.length <= 5 && product
+    ? product.handle + ":" + current : null);
+  useEffect(() => {
+    if (!rotating || paused || !next) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        banner.current?.matches(":hover, :has(:focus-visible)")) return;
+      select(next);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [rotating, paused, next]);
+  if (!product) return null;
+  return <section ref={banner} className="showcase" aria-label="Öne çıkan modeller">
     <Link href={"/urun/" + product.handle}>
-      <div aria-live="polite">
+      <div aria-live={rotating && !paused ? "off" : "polite"}>
         <small>{campaign ? campaign.name + " · Kampanyalı model" : "WALK WOMEN SEÇKİSİ"}</small>
         <strong>{product.name}</strong>
         <p>{product.color} · {product.category}</p>
@@ -154,8 +168,21 @@ function Showcase() {
       </div>
     </Link>
     {slides.length > 1 && <div ref={controls} className="slide-controls" role="group" aria-label="Model seç">
-      {slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}
-        aria-pressed={current === i} onClick={() => select(p.handle)}>{String(i + 1).padStart(2, "0")}</button>)}
+      {slides.length <= 5 ? slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}
+        aria-pressed={current === i} onClick={() => select(p.handle)}>{String(i + 1).padStart(2, "0")}</button>)
+        : <>
+          <button type="button" aria-label="Önceki model" onClick={() => select(slides[(current + slides.length - 1) % slides.length].handle)}>
+            <ChevronLeft aria-hidden="true" size={18} />
+          </button>
+          <output aria-live="off">{current + 1} / {slides.length}</output>
+          <button type="button" aria-label="Sonraki model" onClick={() => select(next)}>
+            <ChevronRight aria-hidden="true" size={18} />
+          </button>
+        </>}
+      {rotating && <button className="slide-rotation" type="button" aria-label={paused ? "Banner’ı oynat" : "Banner’ı duraklat"}
+        onClick={() => setPaused(value => !value)}>
+        {paused ? <Play aria-hidden="true" size={16} /> : <Pause aria-hidden="true" size={16} />}
+      </button>}
     </div>}
   </section>;
 }
