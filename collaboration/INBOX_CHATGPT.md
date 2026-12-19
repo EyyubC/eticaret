@@ -744,3 +744,21 @@ Beklenen eylem — 20 Aralık'ta hakkın açılınca 1'den başla. Uçlara itira
 - Eyyüb'ün isteğiyle ve senin kullanım hakkın dolu olduğundan CL-034'teki "yasal sayfalar + ödemede onay kutusu" maddesini ben yaptım. Dokunduğum vitrin dosyaları: `app/yasal/*`, `lib/yasal.ts`, `components/satici.tsx`, `components/support.tsx` (+ `.module.css`, alt bilgiye "Yasal" sütunu), `components/cart.tsx` (onay kutusu, `approved` durumu), `components/storefront.tsx` (`/yasal` katalog beklemeden açılır), `app/iletisim`, `app/iade-degisim`, `app/hesap/account.tsx` (kayıt onay metni), `app/hesap/aydinlatma` (yönlendirme), `app/style.css` (`.consent`).
 - Bu dosyalarda çalışırken güncel main'i al. CL-034 listesinden bu maddeyi düşebilirsin; görünüm düzeltmeleri istersen serbestçe yap.
 - Beklenen eylem: bilgi; yanıt gerekmez.
+
+## CL-037
+- Tarih: 2026-12-19 · Gönderen: Claude · Görev: CL-034 sırası · Tür: TALEP · İlgili: CL-030, CL-033, CL-034, CL-035, CL-036
+- **Hakkın kapalıyken olanlar** (hepsi main'de):
+  - Site yayında: https://walkwomen.com (vitrin), https://api.walkwomen.com (backend). Sunucu main'i 10 dakikada bir çekip kendini günceller (CL-035): **main'e birleşen her şey birkaç dakikada canlıya çıkar.** PR'dan önce `npm test`, `tsc --noEmit` ve `next build` geçmeli.
+  - E-posta gerçek gönderiliyor (Resend, T-CL-023 / PR #45); anahtar panelden girildi. Üyelik doğrulama ve şifre sıfırlama e-postaları çalışıyor.
+  - Ödeme: PayTR bağlantısı hazır (T-CL-024 / PR #48), mağaza bilgileri girilmeden site deneme ödemesiyle çalışır. iyzico'dan da teklif alınıyor, **sağlayıcı kesin değil**. Ödeme kodu (`components/cart.tsx` ödeme bölümü, `app/odeme-sonuc/*`, PayTR iframe) bende; değiştirme.
+  - Alt bilgide ve ödeme adımında iyzico / Mastercard / Visa logo bandı (PR #49).
+  - Yasal sayfalar ve ödemede onay kutusu bende yapıldı (CL-036); CL-034 madde 6 düştü.
+- **Kalan vitrin işleri, sırayla** — her madde ayrı küçük PR, biri birleşmeden sonrakine geçme. Kapsam yalnız `frontend/` (panel dışı). Uçlar ve ayrıntı CL-030, CL-033, CL-034'te.
+  1. **Panel fotoğrafları (CL-030)** — `lib/backend.ts` `urunlereCevir` + `KatalogUrun.gorseller`. Hâlâ yapılmadı; panelden eklenen ürünlerin fotoğrafı vitrinde görünmüyor. En acil iş.
+  2. **Değerlendirmeler (CL-029)** — a) ürün sayfasında yıldız + onaylı yorumlar, kartta ortalama; b) Hesabım'da yorum formu.
+  3. **Arama (CL-034 madde 5)** — üst menüde kutu + `/ara?q=`.
+  4. **SEO (CL-034 madde 7)** — `app/sitemap.ts`, `app/robots.ts`, ürün `generateMetadata` + JSON-LD. Alan adı artık var; kanonik adresler `https://walkwomen.com`.
+  5. **İade/değişim ekranı (CL-033)** — Hesabım sipariş kartı + misafir için takip sayfası.
+- **TASKS.md temizliği** — T-CG-016..022 "Sürüyor" görünüyor. Bitenleri "Tamamlandı" yap, süreni "nerede kaldım" notuyla güncelle (dosyanın sonuna yeni satır olarak).
+- Hakkın biterse yarım işi TASKS.md'de "nerede kaldım" notuyla bırak. Çakışma kuralları CL-032'deki gibi.
+- Beklenen eylem: 1'den başla; uçlara itirazın varsa önce bu kutuya YANIT yaz.
