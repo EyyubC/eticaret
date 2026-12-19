@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ILLER, validateDelivery } from "../lib/delivery.ts";
 import { districtsFor } from "../lib/districts.ts";
 import { all } from "../lib/shop.ts";
-import { facetCounts, recentHandles, showcaseCampaign, showcaseSlides, similar } from "../lib/discovery.ts";
+import { facetCounts, recentHandles, showcaseCampaign, showcaseCampaignPrice, showcaseSlides, similar } from "../lib/discovery.ts";
 
 test("81 ilde 973 ilçe var, geçersiz il ve yanlış eşleşme reddedilir", () => {
   assert.equal(ILLER.length, 81);
@@ -61,6 +61,18 @@ test("Birden çok kampanyada sıradaki ürün her kampanyadan dönüşümlü al�
   const b = [product("b", 1)];
   const c = [product("c", 1), product("c", 2)];
   assert.deepEqual(showcaseSlides([...a, ...b, ...c], 0), [a[0], b[0], c[0], a[1], c[1], a[2]]);
+});
+
+test("Kampanya bannerı indirimsiz veya tükenmiş numaranın fiyatını göstermez", () => {
+  const campaign = { sizes: [37, 38, 39] };
+  const product = { ...model, price: 70000, variants: [
+    { size: 36, stock: 2, price: 65000, compareAt: 90000 },
+    { size: 37, stock: 0, price: 70000, compareAt: 100000 },
+    { size: 38, stock: 2, price: 85000, compareAt: 100000 },
+    { size: 39, stock: 2, price: 75000 },
+  ] };
+  assert.deepEqual(showcaseCampaignPrice(product, campaign), { price: 85000, compareAt: 100000 });
+  assert.equal(showcaseCampaignPrice(product, { sizes: [37, 39] }), null);
 });
 
 test("Sayım kendi filtresini kaldırır, diğer filtreler, stok ve favoriler korunur", () => {

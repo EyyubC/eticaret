@@ -6,12 +6,12 @@ import Link from "next/link";
 import { Photo } from "./gallery";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play, SlidersHorizontal, X } from "lucide-react";
-import { all, cm, filterProducts, materialGroup, occasions, sizes, type Filters } from "../lib/shop";
+import { all, cm, filterProducts, materialGroup, money, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
-import { facetCounts, showcaseCampaign, showcaseSlides } from "../lib/discovery";
+import { facetCounts, showcaseCampaign, showcaseCampaignPrice, showcaseSlides } from "../lib/discovery";
 import styles from "./discovery.module.css";
 import { RecentProducts, ProductCard } from "./product";
-import { CampaignStrip, useSimdi } from "./kampanya";
+import { campaignSizes, CampaignStrip, useSimdi } from "./kampanya";
 
 export function Catalog() {
   const { filters: f, favorites, change, open, products } = useShop();
@@ -151,22 +151,40 @@ function Showcase() {
     return () => window.clearInterval(timer);
   }, [rotating, paused, next]);
   if (!product) return null;
+  const productUrl = "/urun/" + product.handle;
+  const promoPrice = campaign ? showcaseCampaignPrice(product, campaign) : null;
+  const rate = promoPrice ? Math.round(100 * (promoPrice.compareAt - promoPrice.price) / promoPrice.compareAt) : campaign?.rate;
   return <section ref={banner} className="showcase" aria-label="Öne çıkan modeller">
-    <Link href={"/urun/" + product.handle}>
-      <div aria-live={rotating && !paused ? "off" : "polite"}>
-        <small>{campaign ? campaign.name + " · Kampanyalı model" : "WALK WOMEN SEÇKİSİ"}</small>
-        <strong>{product.name}</strong>
-        <p>{product.color} · {product.category}</p>
-        <span>Modeli incele →</span>
+    <div className="showcase-main">
+      <div className={campaign ? "showcase-copy showcase-copy-promo" : "showcase-copy"} aria-live={rotating && !paused ? "off" : "polite"}>
+        {campaign ? <>
+          <p className="showcase-campaign-name">{campaign.name}</p>
+          <p className="showcase-offer">{rate && rate > 0 ? `%${rate} indirim` : "Kampanyalı fiyat"}</p>
+          <p className="showcase-campaign-product">{product.name}</p>
+          {promoPrice && <div className="showcase-prices">
+            <s aria-label={"Normal fiyat " + money(promoPrice.compareAt)}>{money(promoPrice.compareAt)}</s>
+            <b aria-label={"Kampanya fiyatı " + money(promoPrice.price)}>{money(promoPrice.price)}</b>
+          </div>}
+          {campaignSizes(product) && <p className="showcase-campaign-sizes">{campaignSizes(product)}</p>}
+          <div className="showcase-actions">
+            <Link className="showcase-campaign-link" href={"/kampanya/" + campaign.slug}>Kampanyadaki ürünler <ChevronRight size={17} aria-hidden="true" /></Link>
+            <Link className="showcase-product-link" href={productUrl}>Modeli incele</Link>
+          </div>
+        </> : <>
+          <small>WALK WOMEN SEÇKİSİ</small>
+          <strong>{product.name}</strong>
+          <p>{product.color} · {product.category}</p>
+          <Link className="showcase-product-link" href={productUrl}>Modeli incele →</Link>
+        </>}
       </div>
-      <div className="slide-window">
+      <Link className="slide-window" href={productUrl} aria-label={product.name + " modelini incele"}>
         <div className="slide-track" style={{ transform: "translateX(-" + current * 100 + "%)" }}>
           {slides.map((p, i) => <div className="slide-frame" key={p.handle} aria-hidden={i !== current}>
             <Photo product={p} />
           </div>)}
         </div>
-      </div>
-    </Link>
+      </Link>
+    </div>
     {slides.length > 1 && <div ref={controls} className="slide-controls" role="group" aria-label="Model seç">
       {slides.length <= 5 ? slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}
         aria-pressed={current === i} onClick={() => select(p.handle)}>{String(i + 1).padStart(2, "0")}</button>)

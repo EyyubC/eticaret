@@ -1,10 +1,19 @@
-import { filterProducts, type Filters, type Product } from "./shop.ts";
+import { filterProducts, priceOf, type Campaign, type Filters, type Product } from "./shop.ts";
 
 export function showcaseCampaign(product: Product, now: number) {
   const offer = product.campaign;
   if (offer && Date.parse(offer.endsAt) > now &&
     product.variants.some(v => v.stock > 0 && (!offer.sizes?.length || offer.sizes.includes(v.size)))) return offer;
   return null;
+}
+
+export function showcaseCampaignPrice(product: Product, campaign: Campaign) {
+  const discounted = product.variants.flatMap(variant => {
+    if (variant.stock <= 0 || (campaign.sizes?.length && !campaign.sizes.includes(variant.size))) return [];
+    const { price, compareAt } = priceOf(product, variant);
+    return compareAt != null && compareAt > price ? [{ price, compareAt }] : [];
+  });
+  return discounted.sort((a, b) => a.price - b.price)[0] ?? null;
 }
 
 export function showcaseSlides(products: Product[], now: number) {
