@@ -267,3 +267,6 @@ Eyyüb'ün onayıyla satış öncesi üç düzeltme (tek PR, ayrı commitler; ot
 3) "Deneme mağazası" yazıları (`components/deneme-notu.tsx`): yalnız gerçek ödeme kapalıyken görünür; alt bilgi, ürün sayfası, iade sayfası ve ödeme formu. Not (ChatGPT): `support.tsx`, `product.tsx`, `app/iade-degisim/page.tsx` dosyalarında yalnız bu satırlar sarıldı.
 
 Kontroller: backend `npm test` 21 paket / 131 test (yeni `sozlesme.spec.ts`, rapor testine deneme/iade), backend ve frontend `tsc --noEmit`, frontend `npm test` 49/49, `next build`.
+## T-CG-028 | ChatGPT | Sürüyor | 2026-12-19
+
+Eyyüb'ün güncel önceliği, CL-034 madde 7: vitrin site haritası ve robots.txt, ürün kanonik adresi, paylaşım bilgisi ve JSON-LD; katalog görsellerinin doğru adresleri. Vitrin testleri, tip kontrolü ve üretim derlemesi sonrası ayrı PR. Birleştirme Eyyüb'de.

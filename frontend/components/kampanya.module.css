@@ -4,16 +4,25 @@
 .now { color: #a3242f; }
 .rate { background: #a3242f; color: white; border-radius: 4px; font-size: 11px; font-weight: 700; padding: 2px 6px; line-height: 1.4; }
 
-.strip { display: block; background: var(--wine); color: white; text-align: center; padding: 10px 16px; font-size: 14px;
-  text-decoration: none; border-radius: 6px; margin-block: 12px 18px; animation: strip-pulse 3s ease-in-out infinite; }
-.strip strong { color: #ffd6e0; }
-.strip:hover, .strip:focus-visible { animation-play-state: paused; }
+.strip {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 16px;
+  background: var(--wine); color: white; padding: 12px 16px; text-align: center;
+  text-decoration: none; border-radius: 6px; margin-block: 12px 18px;
+}
+.stripTitle { font-size: clamp(17px, 2vw, 22px); }
+.stripDiscount {
+  color: var(--wine); background-color: #fff0d9; border: 1px solid #fff0d9;
+  border-radius: 4px; padding: 4px 10px; font-size: clamp(16px, 2vw, 21px); font-weight: 750;
+  animation: strip-pulse 2.6s steps(1, end) infinite;
+}
+.stripTime { font-size: 14px; }
+.stripLink { display: inline-flex; align-items: center; gap: 2px; text-decoration: underline; text-underline-offset: 3px; }
 @keyframes strip-pulse {
-  0%, 100% { background-color: var(--wine); }
-  50% { background-color: color-mix(in srgb, var(--wine) 75%, var(--ink)); }
+  0%, 100% { background-color: #fff0d9; color: var(--wine); }
+  64% { background-color: var(--wine); color: #fff0d9; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .strip { animation: none; }
+  .stripDiscount { animation: none; }
 }
 
 .link { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--wine); color: white;
