@@ -8,10 +8,10 @@ import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { all, cm, filterProducts, materialGroup, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
-import { facetCounts } from "../lib/discovery";
+import { facetCounts, showcaseSlides } from "../lib/discovery";
 import styles from "./discovery.module.css";
 import { RecentProducts, ProductCard } from "./product";
-import { CampaignStrip } from "./kampanya";
+import { CampaignStrip, useSimdi } from "./kampanya";
 
 export function Catalog() {
   const { filters: f, favorites, change, open, products } = useShop();
@@ -129,11 +129,9 @@ export function FilterPanel() {
 
 function Showcase() {
   const { products } = useShop();
-  const [index, select] = useState(0);
-  const available = products.filter(p => p.photos.length && p.variants.some(v => v.stock > 0));
-  const picks = Array.from(new Map(available.map(p => [p.category, p])).values());
-  const slides = [...picks, ...available.filter(p => !picks.includes(p))].slice(0, 5);
-  const current = index % (slides.length || 1);
+  const [handle, select] = useState<string>();
+  const slides = showcaseSlides(products, useSimdi());
+  const current = Math.max(0, slides.findIndex(p => p.handle === handle));
   const controls = useTabIndicator<HTMLDivElement>(slides.length > 1 ? String(current) : null);
   if (!slides.length) return null;
   const product = slides[current];
@@ -155,7 +153,7 @@ function Showcase() {
     </Link>
     {slides.length > 1 && <div ref={controls} className="slide-controls" role="group" aria-label="Model seç">
       {slides.map((p, i) => <button key={p.handle} aria-label={p.name + " " + p.color}
-        aria-pressed={current === i} onClick={() => select(i)}>{String(i + 1).padStart(2, "0")}</button>)}
+        aria-pressed={current === i} onClick={() => select(p.handle)}>{String(i + 1).padStart(2, "0")}</button>)}
     </div>}
   </section>;
 }

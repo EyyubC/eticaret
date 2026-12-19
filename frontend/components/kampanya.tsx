@@ -33,7 +33,7 @@ function kalan(bitis: string, simdi: number) {
 }
 
 // Saniyede bir yenilenir; hareket azaltma açıksa dakikada bir.
-function useSimdi() {
+export function useSimdi() {
   const [simdi, setSimdi] = useState(() => Date.now());
   useEffect(() => {
     const az = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
