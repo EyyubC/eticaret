@@ -3,6 +3,8 @@
 import { createContext, useContext } from "react";
 import type { CartItem, Filters, Line, Product } from "../lib/shop";
 
+import type { ReviewSummary } from "../lib/reviews";
+
 export type Panel =
   | { type: "chat" }
   | { type: "menu" }
@@ -14,6 +16,7 @@ export type Panel =
 
 type StoreState = {
   products: Product[];
+  reviewSummaries: Record<string, ReviewSummary>;
   catalog: "loading" | "ready" | "error";
   catalogError: string;
   reload: () => void;

@@ -9,6 +9,7 @@ import { UserRound, MessageCircle, Heart, Menu, Truck, Search, ShoppingBag, X } 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { store } from "../lib/catalog";
+import { reviewSummaries, type ReviewSummary } from "../lib/reviews";
 import { accountRequest, BackendHatasi, katalogGetir } from "../lib/backend";
 import type { Product } from "../lib/shop";
 import { all, categories, changeCartSize, resolveCart, restore, setQuantity, type CartItem, type Filters } from "../lib/shop";
@@ -29,6 +30,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
   const generation = useRef(0);
   const queue = useRef(Promise.resolve());
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [ratings, setRatings] = useState<Record<string, ReviewSummary>>({});
   const [products, setProducts] = useState<Product[]>([]);
   const [catalog, setCatalog] = useState<"loading" | "ready" | "error">("loading");
   const [catalogError, setCatalogError] = useState("");
@@ -48,6 +50,13 @@ export function Storefront({ children }: { children: React.ReactNode }) {
     });
   }
   useEffect(reload, []);
+  useEffect(() => {
+    let current = true;
+    if (catalog === "ready") reviewSummaries()
+      .then(summaries => { if (current) setRatings(summaries); })
+      .catch(() => { /* Katalog, değerlendirme özeti olmadan da kullanılabilir. */ });
+    return () => { current = false; };
+  }, [catalog]);
 
   useEffect(() => {
     if (catalog !== "ready" || loaded) return;
@@ -157,7 +166,7 @@ export function Storefront({ children }: { children: React.ReactNode }) {
   return <ShopContext.Provider value={{
     filters, change, favorites, toggle, cart, lines: resolveCart(products, cart), update, open,
     resize: (product, from, to) => setCart(previous => changeCartSize(previous, product, from, to)),
-    products, catalog, catalogError, reload, clearCart: () => setCart([]),
+    products, reviewSummaries: ratings, catalog, catalogError, reload, clearCart: () => setCart([]),
   }}>
     <a className="skip" href="#icerik">İçeriğe geç</a>
     <Header />
