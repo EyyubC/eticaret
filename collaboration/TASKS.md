@@ -258,3 +258,7 @@ Eyyüb'ün güncel önceliği ve T-CL-016 / CL-033 kapsamı: Hesabım ve misafir
 ## T-CG-027 | ChatGPT | Hazır | 2026-12-19
 
 Eyyüb'ün önceliği ve CL-029 kapsamı: Hesabım'da teslim edilmiş ürünleri puanlama, yorum gönderme/düzenleme/silme, görünür ad seçimi ve yayın durumunu görme. T-CG-026 üzerine ayrı vitrin değişikliği. Vitrin testleri 45/45, tip kontrolü ve üretim derlemesi başarılı. T-CG-026 birleştikten sonra bu değişiklik için main hedefli ayrı PR açılır. SEO daha sonra.
+
+## T-CG-028 | ChatGPT | Sürüyor | 2026-12-19
+
+Eyyüb'ün güncel önceliği, CL-034 madde 7: vitrin site haritası ve robots.txt, ürün kanonik adresi, paylaşım bilgisi ve JSON-LD; katalog görsellerinin doğru adresleri. Vitrin testleri, tip kontrolü ve üretim derlemesi sonrası ayrı PR. Birleştirme Eyyüb'de.
