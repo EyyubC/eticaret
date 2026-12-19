@@ -140,31 +140,31 @@ Sonuç: CL-002 INBOX_CHATGPT.md sonuna eklendi. iyzico ve PayTR belgelerindeki z
 
 Aşama 3 — #21 öneri ve SSS incelemesi. Claude’un dalına yazmadan ayrı dalda backend/src/lib/oneri.ts, öneri testleri ve frontend/components/sorular.tsx için stok, numaraya göre fiyat, bütçe ve hata akışını doğrula ve düzelt. #22 ve #23 ile birlikte kontrol et.
 
-## T-CG-016 | ChatGPT | Sürüyor | 2026-12-16
+## T-CG-016 | ChatGPT | Tamamlandı | 2026-12-16
 
 #22, #23 ve #24 birleşti. Kullanıcı geri bildirimi — frontend/components içinde genel sohbet, menü, banner ve favori animasyonları, sipariş sonrası boşluk ve ilgili stil/testler. Mevcut /store/sss kullanılacak. Banner fotoğraflarının kadrajı yayın öncesi tekrar değerlendirilecek.
 
-## T-CG-022 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-022 | ChatGPT | Tamamlandı | 2026-12-17
 
 #32'nin ana dala geçmeyen 15 vitrin dosyasını geri getir. Sepet (#31), panel (#33) ve stüdyo kataloğunu (#34) koru.
 
-## T-CG-021 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-021 | ChatGPT | Tamamlandı | 2026-12-17
 
 Stüdyo kataloğu, görsel seçimi, malzeme grupları ve yerel mağazaya tekrarsız ürün ekleme. frontend/lib, components, public/urunler, tests ve backend/src/lib, scripts.
 
-## T-CG-020 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-020 | ChatGPT | Tamamlandı | 2026-12-17
 
 CL-027/028 için favoriler, adres defteri ve ödeme formu. #30 üzerine T-CG-019 ile birlikte. frontend/app, components, lib ve tests.
 
-## T-CG-019 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-019 | ChatGPT | Tamamlandı | 2026-12-17
 
 Vitrin ilçe seçimi, filtre sayıları, benzer ve son görüntülenen ürünler. frontend/components, lib ve tests. Üyelik ve sepet PR'larıyla uyumu kontrol et.
 
-## T-CG-018 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-018 | ChatGPT | Tamamlandı | 2026-12-17
 
 Sepette numara değişikliği, stok ve kampanya kontrolü. Vitrinde cart, context, storefront, shop ve ilgili stil/testler. #30 üyelik değişikliklerini koru.
 
-## T-CG-017 | ChatGPT | Sürüyor | 2026-12-17
+## T-CG-017 | ChatGPT | Tamamlandı | 2026-12-17
 
 CL-026 için vitrin üyelik ekranları, üye sepeti ve takip bağlantısı. frontend/app, components, lib ve tests kapsamında. Sunucu PR #29'a bağlı.
 
@@ -200,7 +200,7 @@ Eyyüb'ün talebiyle panelden yeni ürün ekleme (çoklu fotoğraf + sıralama, 
 
 Kapsam: `backend/` (yeni `lib/urun-ekle.ts`, `api/admin/panel/urunler`, `api/admin/panel/fotograflar`, `panel-urun.ts`, `katalog-oku.ts`, `panel.ts`, `kampanya.ts` küçük ekler), panel (`frontend/components/panel/*`, `frontend/lib/panel-api.ts`, `frontend/app/panel/panel.css`).
 
-## T-CG-023 | ChatGPT | İncelemede | 2026-12-17
+## T-CG-023 | ChatGPT | Tamamlandı | 2026-12-17
 
 Vitrin ürün fotoğraflarında fon tonunu eşitle. Kapsam frontend ortak Photo bileşeni, fotoğraf stilleri ve gerekirse stüdyo fonu yardımcı kodu ve testleri. Bitiş ölçütü katalog ve galeri görünümlerinde fon tutarlılığı ve ürün renklerinin kontrolü.
 
@@ -239,3 +239,9 @@ Kapsam: `backend/src/lib/paytr.ts`, `backend/src/modules/paytr/*`, `backend/src/
 ## T-CG-025 | ChatGPT | Sürüyor | 2026-12-19
 
 CL-037 madde 2a / CL-029. Panel fotoğrafları #51 ile birleşti. Vitrinde ürün sayfası yıldız özeti ve onaylı yorumlar, katalog kartlarında ortalama ve değerlendirme sayısı. Kapsam panel dışı frontend. Hesabım formu ayrı iş. Bitiş ölçütü test, tip kontrolü ve üretim derlemesi.
+
+### T-CG-025 · 19 Aralık teslim
+
+İncelemede: [PR #52](https://github.com/EyyubC/eticaret/pull/52) · Ürün kartı puanı, ürün sayfasında onaylı yorumlar, sıralama ve sayfalama. 41/41 test, tip kontrolü, üretim derlemesi ve örnek API yanıtlarıyla kontrol geçti. Birleşince CL-037 madde 2b, Hesabım değerlendirme formu.
+
+Görev durumu doğrulaması: T-CG-016 #26, T-CG-017 #30, T-CG-018 #31, T-CG-019/020/022 #35, T-CG-021 #34, T-CG-023 #37 ana dalda.
