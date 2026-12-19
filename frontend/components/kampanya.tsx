@@ -62,7 +62,21 @@ export function CampaignLink({ product: p }: { product: Product }) {
 export function CampaignStrip() {
   const { products } = useShop();
   const [liste, setListe] = useState<CampaignInfo[]>([]);
-  useEffect(() => { kampanyalarGetir().then(setListe).catch(() => setListe([])); }, []);
+  useEffect(() => {
+    let request = 0;
+    function refresh() {
+      const current = ++request;
+      kampanyalarGetir().then(campaigns => {
+        if (current === request) setListe(campaigns);
+      }).catch(() => { /* Geçici bağlantı hatasında mevcut kampanya süresi kullanılabilir. */ });
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      request++;
+    };
+  }, []);
   const simdi = useSimdi();
   const k = liste.find(x => x.strip && new Date(x.endsAt).getTime() > simdi);
   if (!k) return null;

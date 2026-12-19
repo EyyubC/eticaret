@@ -4,10 +4,17 @@
 .now { color: #a3242f; }
 .rate { background: #a3242f; color: white; border-radius: 4px; font-size: 11px; font-weight: 700; padding: 2px 6px; line-height: 1.4; }
 
-.strip { display: block; background: var(--ink); color: white; text-align: center; padding: 10px 16px; font-size: 14px;
-  text-decoration: none; border-radius: 6px; margin-bottom: 18px; }
+.strip { display: block; background: var(--wine); color: white; text-align: center; padding: 10px 16px; font-size: 14px;
+  text-decoration: none; border-radius: 6px; margin-bottom: 18px; animation: strip-pulse 3s ease-in-out infinite; }
 .strip strong { color: #ffd6e0; }
-.strip:hover { background: var(--wine); }
+.strip:hover, .strip:focus-visible { animation-play-state: paused; }
+@keyframes strip-pulse {
+  0%, 100% { background-color: var(--wine); }
+  50% { background-color: color-mix(in srgb, var(--wine) 75%, var(--ink)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip { animation: none; }
+}
 
 .link { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--wine); color: white;
   border-radius: 8px; padding: 12px 14px; text-decoration: none; margin: 4px 0 12px; }

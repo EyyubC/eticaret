@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ILLER, validateDelivery } from "../lib/delivery.ts";
 import { districtsFor } from "../lib/districts.ts";
 import { all } from "../lib/shop.ts";
-import { facetCounts, recentHandles, showcaseSlides, similar } from "../lib/discovery.ts";
+import { facetCounts, recentHandles, showcaseCampaign, showcaseSlides, similar } from "../lib/discovery.ts";
 
 test("81 ilde 973 ilçe var, geçersiz il ve yanlış eşleşme reddedilir", () => {
   assert.equal(ILLER.length, 81);
@@ -42,7 +42,10 @@ test("Banner yalnız stokta kampanyalı numarası bulunan ve süresi dolmamış 
   const soldOutSize = { ...model, handle: "d", photos: bannerPhoto, campaign: { ...campaign, sizes: [38] } };
   const active = { ...other, photos: bannerPhoto, campaign: { ...campaign, sizes: [38] } };
   assert.equal(showcaseSlides([expired, soldOutSize, newCover, active], now)[0], active);
+  assert.equal(showcaseCampaign(active, now), active.campaign);
+  assert.equal(showcaseCampaign(soldOutSize, now), null);
   assert.equal(showcaseSlides([expired, soldOutSize, newCover, active], Date.parse(campaign.endsAt))[0], newCover);
+  assert.equal(showcaseCampaign(active, Date.parse(campaign.endsAt)), null);
 });
 
 test("Sayım kendi filtresini kaldırır, diğer filtreler, stok ve favoriler korunur", () => {

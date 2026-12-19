@@ -8,7 +8,7 @@ import { useState } from "react";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { all, cm, filterProducts, materialGroup, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
-import { facetCounts, showcaseSlides } from "../lib/discovery";
+import { facetCounts, showcaseCampaign, showcaseSlides } from "../lib/discovery";
 import styles from "./discovery.module.css";
 import { RecentProducts, ProductCard } from "./product";
 import { CampaignStrip, useSimdi } from "./kampanya";
@@ -130,15 +130,17 @@ export function FilterPanel() {
 function Showcase() {
   const { products } = useShop();
   const [handle, select] = useState<string>();
-  const slides = showcaseSlides(products, useSimdi());
+  const now = useSimdi();
+  const slides = showcaseSlides(products, now);
   const current = Math.max(0, slides.findIndex(p => p.handle === handle));
   const controls = useTabIndicator<HTMLDivElement>(slides.length > 1 ? String(current) : null);
   if (!slides.length) return null;
   const product = slides[current];
+  const campaign = showcaseCampaign(product, now);
   return <section className="showcase" aria-label="Öne çıkan modeller">
     <Link href={"/urun/" + product.handle}>
       <div aria-live="polite">
-        <small>WALK WOMEN SEÇKİSİ</small>
+        <small>{campaign ? campaign.name + " · Kampanyalı model" : "WALK WOMEN SEÇKİSİ"}</small>
         <strong>{product.name}</strong>
         <p>{product.color} · {product.category}</p>
         <span>Modeli incele →</span>
