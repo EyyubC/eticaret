@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ProductReviews, Rating } from "./reviews";
+import reviewStyles from "./reviews.module.css";
 import { UrunSorulari } from "./sorular";
 import { ArrowLeft, Heart, Plus, ShoppingBag, Truck } from "lucide-react";
 import { store } from "../lib/catalog";
@@ -36,13 +38,14 @@ function Favorite({ product }: Props) {
 }
 
 export function ProductCard({ product: p }: Props) {
-  const { open, filters } = useShop();
+  const { open, filters, reviewSummaries } = useShop();
   return <article className="card" data-handle={p.handle}>
     <Link href={"/urun/" + p.handle}>
       <Photo product={p} />
       <div className="card-info">
         <h3>{p.name}</h3>
         <Price product={p} />
+        {!!reviewSummaries[p.handle]?.adet && <div className={reviewStyles.cardRating}><Rating summary={reviewSummaries[p.handle]} /></div>}
         {campaignSizes(p) && <p className="card-campaign-sizes">İndirim {campaignSizes(p)}</p>}
         <p>{p.color}{materialGroup(p) && " · " + materialGroup(p)} <span>·</span> {p.shape}{p.heelCm != null && " · " + cm(p.heelCm)}</p>
       </div>
@@ -196,6 +199,7 @@ export function ProductPage({ product: p }: Props) {
         </details>
       </section>
     </div>
+    <ProductReviews key={p.handle} handle={p.handle} />
     <UrunSorulari handle={p.handle} />
     {!!related.length && <section className="related">
       <h2>{size ? size + " numarada benzer modeller" : "Benzer modeller"}</h2>
