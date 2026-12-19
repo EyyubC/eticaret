@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ILLER, validateDelivery } from "../lib/delivery.ts";
 import { districtsFor } from "../lib/districts.ts";
 import { all } from "../lib/shop.ts";
-import { facetCounts, recentHandles, showcaseCampaign, showcaseCampaignPrice, showcaseSlides, similar } from "../lib/discovery.ts";
+import { facetCounts, recentHandles, showcaseCampaign, showcaseCampaignPrice, showcaseSlides, showcaseSwipeStep, similar } from "../lib/discovery.ts";
 
 test("81 ilde 973 ilçe var, geçersiz il ve yanlış eşleşme reddedilir", () => {
   assert.equal(ILLER.length, 81);
@@ -26,6 +26,12 @@ const other = { ...model, handle: "b", family: "b", color: "Bej", variants: [{ s
 const empty = { ...model, handle: "c", variants: [{ size: 38, stock: 0 }] };
 
 const bannerPhoto = [{ src: "/urunler/ornek/1.webp", alt: "Model" }];
+test("Banner yatay hareketi algılar, dikey kaydırma ve kısa dokunuşu atlar", () => {
+  assert.equal(showcaseSwipeStep(-80, 12), 1);
+  assert.equal(showcaseSwipeStep(80, -12), -1);
+  assert.equal(showcaseSwipeStep(20, 2), 0);
+  assert.equal(showcaseSwipeStep(-50, 90), 0);
+});
 const previousCover = { ...model, handle: "tasli-suet-siyah", photos: bannerPhoto };
 const newCover = { ...model, handle: "simli-sivri-gumus-takim", photos: bannerPhoto };
 

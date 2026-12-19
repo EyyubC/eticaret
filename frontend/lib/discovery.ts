@@ -1,5 +1,11 @@
 import { filterProducts, priceOf, type Campaign, type Filters, type Product } from "./shop.ts";
 
+export function showcaseSwipeStep(dx: number, dy: number) {
+  const distance = Math.abs(dx);
+  if (distance < 42 || distance < Math.abs(dy) * 1.35) return 0;
+  return dx < 0 ? 1 : -1;
+}
+
 export function showcaseCampaign(product: Product, now: number) {
   const offer = product.campaign;
   if (offer && Date.parse(offer.endsAt) > now &&

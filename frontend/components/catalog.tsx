@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play, SlidersHorizontal, X } from "lucide-react";
 import { all, cm, filterProducts, materialGroup, money, occasions, sizes, type Filters } from "../lib/shop";
 import { useShop } from "./context";
-import { facetCounts, showcaseCampaign, showcaseCampaignPrice, showcaseSlides } from "../lib/discovery";
+import { facetCounts, showcaseCampaign, showcaseCampaignPrice, showcaseSlides, showcaseSwipeStep } from "../lib/discovery";
 import styles from "./discovery.module.css";
 import { RecentProducts, ProductCard } from "./product";
 import { campaignSizes, CampaignStrip, useSimdi } from "./kampanya";
@@ -132,6 +132,8 @@ function Showcase() {
   const [handle, select] = useState<string>();
   const [paused, setPaused] = useState(false);
   const banner = useRef<HTMLElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickUntil = useRef(0);
   const now = useSimdi();
   const slides = showcaseSlides(products, now);
   const current = Math.max(0, slides.findIndex(p => p.handle === handle));
@@ -144,8 +146,9 @@ function Showcase() {
   useEffect(() => {
     if (!rotating || paused || !next) return;
     const timer = window.setInterval(() => {
-      if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        banner.current?.matches(":hover, :has(:focus-visible)")) return;
+      if (document.hidden || touchStart.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        (window.matchMedia("(hover: hover)").matches && banner.current?.matches(":hover")) ||
+        banner.current?.matches(":has(:focus-visible)")) return;
       select(next);
     }, 6000);
     return () => window.clearInterval(timer);
@@ -155,7 +158,30 @@ function Showcase() {
   const promoPrice = campaign ? showcaseCampaignPrice(product, campaign) : null;
   const rate = promoPrice ? Math.round(100 * (promoPrice.compareAt - promoPrice.price) / promoPrice.compareAt) : campaign?.rate;
   return <section ref={banner} className="showcase" aria-label="Öne çıkan modeller">
-    <div className="showcase-main">
+    <div className="showcase-main"
+      onTouchStart={event => {
+        suppressClickUntil.current = 0;
+        const first = event.touches[0];
+        touchStart.current = slides.length > 1 && event.touches.length === 1 ? { x: first.clientX, y: first.clientY } : null;
+      }}
+      onTouchCancel={() => { touchStart.current = null; }}
+      onTouchEnd={event => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        const end = event.changedTouches[0];
+        if (!start || !end || event.touches.length || slides.length < 2) return;
+        const step = showcaseSwipeStep(end.clientX - start.x, end.clientY - start.y);
+        if (!step) return;
+        suppressClickUntil.current = performance.now() + 450;
+        select(slides[(current + step + slides.length) % slides.length].handle);
+      }}
+      onClickCapture={event => {
+        // Bir kaydırma, ürün ya da kampanya bağlantısını yanlışlıkla açmamalı.
+        if (event.detail > 0 && performance.now() < suppressClickUntil.current) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}>
       <div className={campaign ? "showcase-copy showcase-copy-promo" : "showcase-copy"} aria-live={rotating && !paused ? "off" : "polite"}>
         {campaign ? <>
           <p className="showcase-campaign-name">{campaign.name}</p>
@@ -167,7 +193,7 @@ function Showcase() {
           </div>}
           {campaignSizes(product) && <p className="showcase-campaign-sizes">{campaignSizes(product)}</p>}
           <div className="showcase-actions">
-            <Link className="showcase-campaign-link" href={"/kampanya/" + campaign.slug}>Kampanyadaki ürünler <ChevronRight size={17} aria-hidden="true" /></Link>
+            <Link className="showcase-campaign-link" href={"/kampanya/" + campaign.slug}>Kampanyayı gör <ChevronRight size={17} aria-hidden="true" /></Link>
             <Link className="showcase-product-link" href={productUrl}>Modeli incele</Link>
           </div>
         </> : <>
