@@ -115,6 +115,8 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
   const [yontem, setYontem] = useState<OdemeYontemi | null>(null);
   useEffect(() => { odemeYontemi().then(setYontem).catch(() => setYontem(null)); }, []);
   const deneme = yontem?.saglayici !== "paytr";
+  // Gerçek ödeme: PayTR açık ve test modu kapalı. "Deneme mağazası" uyarısı yalnız bu kapalıyken görünür (T-CL-026).
+  const gercekOdeme = yontem?.saglayici === "paytr" && !yontem.test_modu;
   const [status, setStatus] = useState<OdemeDurumu | null>(null);
   const [step, setStep] = useState<"form" | "payment">("form");
   // Ön bilgilendirme formu ve mesafeli satış sözleşmesi onayı (6502 s. Kanun, Mesafeli Sözleşmeler Yönetmeliği).
@@ -278,7 +280,7 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
     {lines.map(line => <CartLine key={line.variantId} line={line} problem={problems.get(line.variantId)} />)}
     {!server || !delivery ? <form noValidate onSubmit={prepare}>
       <h3 tabIndex={-1} ref={heading}>İletişim ve teslimat</h3>
-      <p className="notice">{deneme ? "Deneme mağazasındasın. Yalnızca örnek bilgiler gir. " : ""}Siparişini takip etmek için burada yazdığın e-postayı kullan.</p>
+      <p className="notice">{yontem && !gercekOdeme ? "Deneme mağazasındasın. Yalnızca örnek bilgiler gir. " : ""}Siparişini takip etmek için burada yazdığın e-postayı kullan.</p>
       {failed && member === undefined ? <p role="alert">Hesap kontrol edilemedi. <button type="button" className="under" onClick={() => setMember(null)}>Misafir olarak devam et</button></p>
         : member === undefined ? <p role="status">Hesap kontrol ediliyor…</p>
         : member ? <p>Siparişin hesabına kaydedilecek.</p>

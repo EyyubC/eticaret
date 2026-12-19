@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { store } from "../lib/catalog";
+import { DenemeNotu } from "./deneme-notu";
 import styles from "./support.module.css";
 
 export const helpLinks = [
@@ -40,7 +41,7 @@ export function ShopFooter() {
       </div>
       <img className={styles.payments} src="/odeme/iyzico-logo-band.svg" width={429} height={32}
         alt="iyzico ile Öde, Mastercard, Visa, American Express ve Troy" />
-      <small>Ödeme sistemi deneme aşamasında.</small>
+      <DenemeNotu><small>Ödeme sistemi deneme aşamasında.</small></DenemeNotu>
     </div>
   </footer>;
 }
