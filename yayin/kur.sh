@@ -127,6 +127,7 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 UNIT
+bash "$KOK/yayin/yedek.sh" kur
 systemctl daemon-reload
 systemctl enable --now magaza-banka magaza-sunucu magaza-vitrin magaza-guncelle.timer
 systemctl restart magaza-banka magaza-sunucu magaza-vitrin
