@@ -374,6 +374,7 @@ dialog::backdrop { background: rgb(28 24 25 / 34%); }
 }
 .methods input { accent-color: var(--wine); width: 17px; height: 17px; margin: 0; }
 .methods label:has(:checked) { border-color: var(--wine); background: var(--wash); }
+.methods .payment-logos { display: block; width: 100%; max-width: 429px; height: auto; margin: 4px 0 8px; }
 .status h3 { margin: 12px 0; font: 430 30px/1.1 var(--serif); }
 .status p { margin: 18px 0; }
 

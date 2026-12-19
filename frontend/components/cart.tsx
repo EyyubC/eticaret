@@ -339,6 +339,9 @@ export function CheckoutPanel({ singleVariantId }: { singleVariantId?: string })
       <legend>Ödeme yöntemi</legend>
       <label><input type="radio" name="method" checked readOnly />
         <CreditCard /> Kredi / Banka kartı</label>
+      {/* iyzico logo bandı; PayTR açıkken karışıklık olmasın diye gösterilmez. */}
+      {deneme && <img className="payment-logos" src="/odeme/iyzico-logo-band.svg" width={429} height={32}
+        alt="iyzico ile Öde, Mastercard, Visa, American Express ve Troy" />}
     </fieldset>
     <Summary lines={lines} server={server} />
     {error ? <p className="warning" role="alert">{error}</p>
