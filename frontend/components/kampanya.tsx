@@ -84,8 +84,10 @@ export function CampaignStrip() {
   const enCok = oranlar.length ? Math.max(...oranlar) : 0;
   const ayni = oranlar.every(r => r === enCok);
   return <Link className={s.strip} href={"/kampanya/" + k.slug}>
-    {k.name}{enCok > 0 && <> · <strong>%{enCok}{ayni ? "" : "'ye varan"} indirim</strong></>}
-    {k.countdown && <> · {kalanYazi(k.endsAt, simdi)} kaldı</>} · Ürünleri gör
+    <strong className={s.stripTitle}>{k.name}</strong>
+    {enCok > 0 && <span className={s.stripDiscount}>%{enCok}{ayni ? "" : "'ye varan"} indirim</span>}
+    {k.countdown && <span className={s.stripTime}>{kalanYazi(k.endsAt, simdi)} kaldı</span>}
+    <span className={s.stripLink}>Ürünleri gör <ChevronRight size={16} aria-hidden="true" /></span>
   </Link>;
 }
 
