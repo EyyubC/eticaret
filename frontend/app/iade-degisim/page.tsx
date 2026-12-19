@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { DenemeNotu } from "../../components/deneme-notu";
 import { SupportPage } from "../../components/support";
 
 export const metadata = { title: "İade ve değişim" };
 
 export default function Page() {
   return <SupportPage path="/iade-degisim">
-    <p>Şu an deneme mağazasındasın. Buradaki siparişler için gerçek gönderim, ücret iadesi veya numara değişimi yapılmıyor.</p>
+    <DenemeNotu><p>Şu an deneme mağazasındasın. Buradaki siparişler için gerçek gönderim, ücret iadesi veya numara değişimi yapılmıyor.</p></DenemeNotu>
     <h2>Sepetteki numarayı değiştirmek istiyorum</h2>
     <p>Sepetteki ürünü açıp istediğin numarayı seç ve sepete ekle. Ardından eski numarayı sepetten çıkar. Devam etmeden önce numarayı ve çift sayısını kontrol et.</p>
     <h2>Hangi numarayı seçmeliyim?</h2>

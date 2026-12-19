@@ -54,15 +54,17 @@ export type SiparisOzeti = {
   id: string; no: number; asama: Asama; tarih: string; musteri: string; sehir: string | null; toplam: number;
   urunler: { ad: string; secenek: string; sku: string; adet: number; birim_fiyat: number; handle: string | null; gorsel?: string | null }[];
   takip_no: string | null; son_kargo_tarihi: string; gecikiyor: boolean;
+  deneme?: boolean; iade_tutari?: number;
 };
 export type SiparisDetayi = SiparisOzeti & {
   eposta: string; ara_toplam: number; kargo: number; takip_linki: string | null;
   adres: { ad: string; telefon: string | null; satir: string; ilce: string | null; il: string | null; posta_kodu: string | null };
   gecmis: { onay: string | null; kargo: string | null; teslim: string | null; iptal: string | null };
+  sozlesme_onayi?: { surum: string; zaman: string; belgeler: string[] } | null;
 };
 export type Ozet = {
   sayilar: { yeni: number; hazirlaniyor: number; kargoda: number; bekleyen_soru: number; bekleyen_yorum?: number; bekleyen_iade?: number };
-  satis: { bugun: number; hafta: number; ay: number; bugun_adet: number };
+  satis: { bugun: number; hafta: number; ay: number; bugun_adet: number; deneme_ay?: number };
   dikkat: { id: string; no: number; son_kargo_tarihi: string; musteri: string }[];
 };
 export type UrunDurumu = "satista" | "taslak" | "arsiv";

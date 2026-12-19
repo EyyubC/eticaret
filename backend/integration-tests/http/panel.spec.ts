@@ -55,7 +55,10 @@ medusaIntegrationTestRunner({
       const no = l.siparisler[0].no
       let oz = (await api.get("/admin/panel/ozet", yonetici)).data
       expect(oz.sayilar.yeni).toBe(1)
-      expect(oz.satis.bugun).toBe(l.siparisler[0].toplam)
+      // Test siparişi deneme ödemesiyle alındı: satış toplamına girmez, ayrıca sayılır (T-CL-026).
+      expect(oz.satis.bugun).toBe(0)
+      expect(oz.satis.deneme_ay).toBe(1)
+      expect(l.siparisler[0].deneme).toBe(true)
 
       const takip = async () => (await api.post("/store/siparis-takip", { no, eposta: "MUSTERI@ornek.test" }, o.h)).data
       expect((await takip()).asama).toBe("yeni")
@@ -73,7 +76,7 @@ medusaIntegrationTestRunner({
       l = (await api.get("/admin/panel/siparisler?sekme=teslim", yonetici)).data
       expect(l.sayilar).toMatchObject({ yeni: 0, hazirlaniyor: 0, kargoda: 0, teslim: 1 })
       oz = (await api.get("/admin/panel/ozet", yonetici)).data
-      expect(oz.satis.bugun).toBeGreaterThan(0)
+      expect(oz.satis.deneme_ay).toBe(1)
     })
 
     it("hazırlanan sipariş iptal edilince stok geri gelir, satışa sayılmaz, kargolanamaz", async () => {
@@ -84,7 +87,7 @@ medusaIntegrationTestRunner({
       expect(await stok(c, "KLP-KRM-37")).toEqual({ stok: 3, rezerve: 0 })
       const l = (await api.get("/admin/panel/siparisler?sekme=iptal", yonetici)).data
       expect(l.siparisler.map((s: any) => s.id)).toEqual([id])
-      expect((await api.get("/admin/panel/ozet", yonetici)).data.satis.bugun).toBe(0)
+      expect((await api.get("/admin/panel/ozet", yonetici)).data.satis).toMatchObject({ bugun: 0, deneme_ay: 0 })
       expect((await hata(api.post(`/admin/panel/siparisler/${id}`, { islem: "kargola", takip_no: "1234567890" }, yonetici)))?.status).toBe(400)
     })
 

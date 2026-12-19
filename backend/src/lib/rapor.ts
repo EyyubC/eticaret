@@ -1,5 +1,7 @@
 // Panel raporları (T-CL-020): günlük/aylık satış, en çok satan ürünler ve numaralar.
 // Satış = iptal edilmemiş ve ödemesi alınmış siparişler. Tutarlar TL, KDV ve kargo dahil (ciro); ürün cirosu kargo hariç.
+// Ciro iadeler düşülmüş (net) tutardır; brüt ve iade toplamı ayrıca verilir. Ürün cirosu satış anındaki (brüt) tutardır.
+// Deneme siparişleri (deneme bankası, PayTR test modu) varsayılan olarak sayılmaz; denemeDahil ile eklenir (T-CL-026).
 // Günler ve aylar Türkiye saatine (UTC+3) göre ayrılır.
 
 type Ozet = ReturnType<typeof import("./panel").siparisOzeti>
@@ -12,8 +14,11 @@ const yuvarla = (n: number) => Math.round(n * 100) / 100
 export const numaraBul = (u: { sku?: string | null; secenek?: string | null }) =>
   (u.sku ?? "").match(/(?:^|-)(\d{2})$/)?.[1] ?? (u.secenek ?? "").match(/\b(3\d|4\d)\b/)?.[1] ?? null
 
-export function raporOlustur(ozetler: Ozet[], gun: number, simdi = new Date()) {
-  const satis = ozetler.filter((o) => o.asama !== "iptal" && o.asama !== "odeme_bekliyor")
+const net = (o: Ozet) => Math.max(0, yuvarla(o.toplam - (o.iade_tutari ?? 0)))
+
+export function raporOlustur(ozetler: Ozet[], gun: number, simdi = new Date(), denemeDahil = false) {
+  const tumSatis = ozetler.filter((o) => o.asama !== "iptal" && o.asama !== "odeme_bekliyor")
+  const satis = denemeDahil ? tumSatis : tumSatis.filter((o) => !o.deneme)
   const bugun = gunAnahtari(simdi)
   const basGun = gunAnahtari(new Date(+simdi - (gun - 1) * 86400_000))
   const donemde = satis.filter((o) => gunAnahtari(o.tarih) >= basGun)
@@ -36,7 +41,7 @@ export function raporOlustur(ozetler: Ozet[], gun: number, simdi = new Date()) {
     const adet = o.urunler.reduce((t, u) => t + u.adet, 0)
     for (const kova of [gunler.get(gunAnahtari(o.tarih)), aylar.get(ayAnahtari(o.tarih))]) {
       if (!kova) continue
-      kova.siparis++; kova.adet += adet; kova.ciro = yuvarla(kova.ciro + o.toplam)
+      kova.siparis++; kova.adet += adet; kova.ciro = yuvarla(kova.ciro + net(o))
     }
   }
 
@@ -57,14 +62,19 @@ export function raporOlustur(ozetler: Ozet[], gun: number, simdi = new Date()) {
       }
     }
   }
-  const ciro = yuvarla(donemde.reduce((t, o) => t + o.toplam, 0))
+  const ciro = yuvarla(donemde.reduce((t, o) => t + net(o), 0))
+  const brut = yuvarla(donemde.reduce((t, o) => t + o.toplam, 0))
   const adet = donemde.reduce((t, o) => t + o.urunler.reduce((s, u) => s + u.adet, 0), 0)
   const toplamNumara = [...numaralar.values()].reduce((t, n) => t + n.adet, 0)
 
   return {
     donem: { gun, baslangic: basGun, bitis: bugun },
-    toplam: { siparis: donemde.length, adet, ciro, ortalama_sepet: donemde.length ? yuvarla(ciro / donemde.length) : 0,
-      iptal: ozetler.filter((o) => o.asama === "iptal" && gunAnahtari(o.tarih) >= basGun).length },
+    toplam: { siparis: donemde.length, adet, ciro, brut_ciro: brut, iade: yuvarla(brut - ciro),
+      ortalama_sepet: donemde.length ? yuvarla(ciro / donemde.length) : 0,
+      iptal: ozetler.filter((o) => o.asama === "iptal" && (denemeDahil || !o.deneme) && gunAnahtari(o.tarih) >= basGun).length,
+      // Sayılmayan deneme siparişleri (bu dönemde); denemeDahil iken 0.
+      deneme_haric: denemeDahil ? 0 : tumSatis.filter((o) => o.deneme && gunAnahtari(o.tarih) >= basGun).length },
+    deneme_dahil: denemeDahil,
     gunluk: [...gunler.values()],
     aylik: [...aylar.values()],
     en_cok_satan: [...urunler.entries()].map(([k, u]) => ({

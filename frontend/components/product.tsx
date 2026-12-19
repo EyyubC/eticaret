@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DenemeNotu } from "./deneme-notu";
 import Link from "next/link";
 import { ProductReviews, Rating } from "./reviews";
 import reviewStyles from "./reviews.module.css";
@@ -194,7 +195,7 @@ export function ProductPage({ product: p }: Props) {
         <ProductOptions product={p} onSize={setSize} />
         <details className="size-guide">
           <summary>İade ve değişim</summary>
-          <p>Bu deneme mağazasında gerçek iade ve değişim işlemi yapılmıyor.</p>
+          <DenemeNotu><p>Bu deneme mağazasında gerçek iade ve değişim işlemi yapılmıyor.</p></DenemeNotu>
           <Link className="under" href="/iade-degisim">İade ve değişim bilgileri</Link>
         </details>
       </section>

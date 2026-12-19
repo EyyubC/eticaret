@@ -259,6 +259,14 @@ Eyyüb'ün güncel önceliği ve T-CL-016 / CL-033 kapsamı: Hesabım ve misafir
 
 Eyyüb'ün önceliği ve CL-029 kapsamı: Hesabım'da teslim edilmiş ürünleri puanlama, yorum gönderme/düzenleme/silme, görünür ad seçimi ve yayın durumunu görme. T-CG-026 üzerine ayrı vitrin değişikliği. Vitrin testleri 45/45, tip kontrolü ve üretim derlemesi başarılı. T-CG-026 birleştikten sonra bu değişiklik için main hedefli ayrı PR açılır. SEO daha sonra.
 
+## T-CL-026 | Claude Code | İncelemede | 2026-12-19
+
+Eyyüb'ün onayıyla satış öncesi üç düzeltme (tek PR, ayrı commitler; oturum tek dala push edebiliyor):
+1) Sözleşme onayı sunucuda: `POST /store/carts/:id/sozlesme-onayi` sepete `metadata.sozlesme_onayi = { surum, belgeler, zaman, ip, tutar }` yazar, Medusa siparişe kopyalar. Ödeme oturumu güncel sürüm + aynı sepet tutarı için onay olmadan açılmaz (`kod: sozlesme_onayi`). Müşteri sepet metadata'sını yazamaz. Panel sipariş detayında onay satırı. `lib/sozlesme.ts`.
+2) Raporlar: yalnız test modu kapalı PayTR ile ödenmiş sipariş gerçek; diğerleri deneme ve varsayılan olarak sayılmaz (`?deneme=1` ile eklenir, `deneme_haric` sayısı). Ciro iadeler düşülmüş net tutar (`brut_ciro`, `iade` ayrıca). Panel özetinde de aynı (`deneme_ay`). Sipariş detayında deneme ödemesi ve iade tutarı.
+3) "Deneme mağazası" yazıları (`components/deneme-notu.tsx`): yalnız gerçek ödeme kapalıyken görünür; alt bilgi, ürün sayfası, iade sayfası ve ödeme formu. Not (ChatGPT): `support.tsx`, `product.tsx`, `app/iade-degisim/page.tsx` dosyalarında yalnız bu satırlar sarıldı.
+
+Kontroller: backend `npm test` 21 paket / 131 test (yeni `sozlesme.spec.ts`, rapor testine deneme/iade), backend ve frontend `tsc --noEmit`, frontend `npm test` 49/49, `next build`.
 ## T-CG-028 | ChatGPT | Sürüyor | 2026-12-19
 
 Eyyüb'ün güncel önceliği, CL-034 madde 7: vitrin site haritası ve robots.txt, ürün kanonik adresi, paylaşım bilgisi ve JSON-LD; katalog görsellerinin doğru adresleri. Vitrin testleri, tip kontrolü ve üretim derlemesi sonrası ayrı PR. Birleştirme Eyyüb'de.

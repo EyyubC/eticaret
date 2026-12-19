@@ -177,6 +177,11 @@ export function odemeYontemi() {
 // paytr: PayTR ödeme formu sayfa içinde (iframe) açılır. deneme: benzetim bankası yeni sekmede açılır.
 export type OdemeBaslangici = { tur: "paytr" | "deneme"; odemeSayfasi: string; test: boolean };
 
+// Ödeme adımındaki onay kutusu (T-CL-026): onay sunucuda sepete (ve siparişe) sürüm, saat ve tutarla kaydedilir.
+// Sunucu bu kayıt olmadan ödeme oturumu açmaz.
+export const sozlesmeOnayla = (sepetId: string) =>
+  istek(`/store/carts/${sepetId}/sozlesme-onayi`, { belgeler: ["on-bilgilendirme", "mesafeli-satis"] });
+
 export async function odemeBaslat(sepetId: string): Promise<OdemeBaslangici> {
   const { uygun } = await istek<{ uygun: boolean }>(`/store/carts/${sepetId}/kontrol`, {});
   if (!uygun) throw new Error("Sepetteki bir üründe stok veya fiyat değişti. Sepete dönüp tekrar dene.");
