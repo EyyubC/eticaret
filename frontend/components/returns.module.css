@@ -1,0 +1,18 @@
+.section, .content, .form, .status { display: grid; gap: 12px; min-width: 0; }
+.section { padding: 16px 0; }
+.section > button { justify-self: start; }
+.form fieldset { display: grid; gap: 10px; border: 1px solid var(--rule); border-radius: 6px; padding: 12px; min-width: 0; }
+.form legend { padding-inline: 4px; font-weight: 650; }
+.form .check { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.check input { accent-color: var(--wine); min-height: 0; width: 18px; height: 18px; flex: none; }
+.form select, .form textarea, .form input[type="number"] {
+  width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--rule);
+  border-radius: 5px; background: white; color: inherit; font: inherit; font-size: 16px;
+}
+.form textarea { resize: vertical; }
+.form input[type="file"] { max-width: 100%; }
+.status { padding: 14px; background: var(--wash); border-radius: 6px; overflow-wrap: anywhere; }
+.head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.head h3 { margin: 0; }
+.evidence { display: flex; flex-wrap: wrap; gap: 12px; }
+.evidence img { width: 76px; height: 76px; object-fit: cover; border-radius: 4px; }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { siparisTakip, type Takip } from "../lib/musteri";
 import { money } from "../lib/shop";
+import { OrderReturns } from "./returns";
 
 const ADIMLAR = [["yeni", "Sipariş alındı"], ["hazirlaniyor", "Hazırlanıyor"], ["kargoda", "Kargoda"], ["teslim", "Teslim edildi"]] as const;
 const gun = (t: string) => new Date(t).toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
@@ -16,13 +17,17 @@ export function SiparisTakip() {
     if (number && /^\d{1,16}$/.test(number)) setNo(number);
   }, []);
   const [eposta, setEposta] = useState("");
-  const [sonuc, setSonuc] = useState<Takip | null>(null);
+  const [found, setFound] = useState<{ order: Takip; email: string }>();
+  const [returnsOpen, setReturnsOpen] = useState(false);
   const [hata, setHata] = useState("");
   const [mesgul, setMesgul] = useState(false);
   async function sor(e: React.FormEvent) {
-    e.preventDefault(); setHata(""); setMesgul(true);
-    try { setSonuc(await siparisTakip(no, eposta)); }
-    catch (x) { setSonuc(null); setHata((x as Error).message); }
+    e.preventDefault();
+    if (mesgul) return;
+    const email = eposta.trim();
+    setHata(""); setMesgul(true); setFound(undefined); setReturnsOpen(false);
+    try { setFound({ order: await siparisTakip(no, email), email }); }
+    catch (x) { setHata((x as Error).message); }
     finally { setMesgul(false); }
   }
   return <div className="takip">
@@ -34,7 +39,15 @@ export function SiparisTakip() {
       <button className="primary" disabled={mesgul}>{mesgul ? "Sorgulanıyor…" : "Siparişimi bul"}</button>
     </form>
     <p className="hint">Sipariş numaranı bulamıyor musun? <Link className="under" href="/iletisim">Yardım al</Link></p>
-    {sonuc && <OrderDetails sonuc={sonuc} />}
+    {found && <>
+      <OrderDetails sonuc={found.order} />
+      {found.order.asama === "teslim" && <>
+        <button className="outline" type="button" aria-expanded={returnsOpen} onClick={() => setReturnsOpen(!returnsOpen)}>
+          {returnsOpen ? "İade ve değişim ekranını kapat" : "İade / değişim işlemleri"}
+        </button>
+        {returnsOpen && <OrderReturns access={{ no: found.order.no, eposta: found.email }} includeHistory />}
+      </>}
+    </>}
   </div>;
 }
 

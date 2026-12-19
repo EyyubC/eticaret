@@ -66,7 +66,12 @@ export function ayar() {
 
 export class BackendHatasi extends Error {
   durum: number;
-  constructor(message: string, durum: number) { super(message); this.durum = durum; }
+  alanlar?: Record<string, string>;
+  constructor(message: string, durum: number, alanlar?: Record<string, string>) {
+    super(message);
+    this.durum = durum;
+    this.alanlar = alanlar;
+  }
 }
 
 export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
@@ -78,7 +83,7 @@ export async function istek<T>(yol: string, govde?: unknown): Promise<T> {
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok && j?.kod === "musteri_bilgisi" && j.alanlar) throw new DeliveryError(j.alanlar);
-  if (!r.ok) throw new BackendHatasi(j.message ?? "Mağaza sunucusu yanıt vermedi", r.status);
+  if (!r.ok) throw new BackendHatasi(j.message ?? "Mağaza sunucusu yanıt vermedi", r.status, j.alanlar);
   return j as T;
 }
 
@@ -215,7 +220,7 @@ export async function accountRequest<T = unknown>(op: string, body = {}, key?: s
       : fields?.handle === "sinir" ? "En fazla 200 favori ekleyebilirsin."
       : fields?.phone || fields?.telefon ? "Telefon numaranı alan koduyla birlikte kontrol et."
       : "Bilgilerini kontrol edip tekrar dene.";
-    throw new BackendHatasi(message, r.status);
+    throw new BackendHatasi(message, r.status, fields);
   }
   if (typeof window !== "undefined" && ["giris", "cikis", "yenile"].includes(op)) {
     window.dispatchEvent(new Event("ww-session"));
