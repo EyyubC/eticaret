@@ -41,11 +41,26 @@ test("Banner yalnız stokta kampanyalı numarası bulunan ve süresi dolmamış 
   const expired = { ...model, photos: bannerPhoto, campaign: { endsAt: new Date(now).toISOString() } };
   const soldOutSize = { ...model, handle: "d", photos: bannerPhoto, campaign: { ...campaign, sizes: [38] } };
   const active = { ...other, photos: bannerPhoto, campaign: { ...campaign, sizes: [38] } };
-  assert.equal(showcaseSlides([expired, soldOutSize, newCover, active], now)[0], active);
+  assert.deepEqual(showcaseSlides([expired, soldOutSize, newCover, active], now), [active]);
   assert.equal(showcaseCampaign(active, now), active.campaign);
   assert.equal(showcaseCampaign(soldOutSize, now), null);
   assert.equal(showcaseSlides([expired, soldOutSize, newCover, active], Date.parse(campaign.endsAt))[0], newCover);
   assert.equal(showcaseCampaign(active, Date.parse(campaign.endsAt)), null);
+});
+
+test("Tek kampanyadaki tüm ürünler katalog sırasıyla banner'a alınır", () => {
+  const campaign = { slug: "hafta", endsAt: "2026-12-20T18:00:00Z" };
+  const products = Array.from({ length: 7 }, (_, i) => ({ ...model, handle: String(i), photos: bannerPhoto, campaign }));
+  assert.deepEqual(showcaseSlides([newCover, ...products], 0), products);
+});
+
+test("Birden çok kampanyada sıradaki ürün her kampanyadan dönüşümlü alınır", () => {
+  const offer = slug => ({ slug, endsAt: "2026-12-20T18:00:00Z" });
+  const product = (slug, i) => ({ ...model, handle: slug + i, photos: bannerPhoto, campaign: offer(slug) });
+  const a = [product("a", 1), product("a", 2), product("a", 3)];
+  const b = [product("b", 1)];
+  const c = [product("c", 1), product("c", 2)];
+  assert.deepEqual(showcaseSlides([...a, ...b, ...c], 0), [a[0], b[0], c[0], a[1], c[1], a[2]]);
 });
 
 test("Sayım kendi filtresini kaldırır, diğer filtreler, stok ve favoriler korunur", () => {

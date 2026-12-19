@@ -5,7 +5,7 @@
 .rate { background: #a3242f; color: white; border-radius: 4px; font-size: 11px; font-weight: 700; padding: 2px 6px; line-height: 1.4; }
 
 .strip { display: block; background: var(--wine); color: white; text-align: center; padding: 10px 16px; font-size: 14px;
-  text-decoration: none; border-radius: 6px; margin-bottom: 18px; animation: strip-pulse 3s ease-in-out infinite; }
+  text-decoration: none; border-radius: 6px; margin-block: 12px 18px; animation: strip-pulse 3s ease-in-out infinite; }
 .strip strong { color: #ffd6e0; }
 .strip:hover, .strip:focus-visible { animation-play-state: paused; }
 @keyframes strip-pulse {
