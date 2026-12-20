@@ -12,7 +12,7 @@ type Durum = "bekliyor" | "onaylandi" | "ulasti" | "tamamlandi" | "reddedildi";
 type Kalem = { ad: string; handle: string | null; gorsel: string | null; numara: string | null; adet: number; yeni_numara: string | null; birim_tutar: number; yeni_numara_stokta?: boolean | null };
 type IadeOzeti = {
   id: string; no: string; siparis_no: number; tur: "iade" | "degisim"; durum: Durum; ad: string | null; eposta: string;
-  tarih: string; sebep: string; sebep_adi: string; kalemler: Kalem[]; toplam: number;
+  tarih: string; sebep: string | null; sebep_adi: string | null; kalemler: Kalem[]; toplam: number;
 };
 type IadeDetayi = IadeOzeti & {
   aciklama: string | null; musteri_fotograflari: string[]; magaza_fotograflari: string[];
@@ -20,6 +20,8 @@ type IadeDetayi = IadeOzeti & {
   red_asamasi: "talep" | "urun" | null; red_sebebi: string | null; takip_no: string | null; takip_linki: string | null;
   onay_tarihi: string | null; ulasti_tarihi: string | null; sonuc_tarihi: string | null;
   siparis: { no: number; teslim_tarihi: string | null; son_gun: string | null } | null;
+  teslimden_once: boolean;
+  caymada_iptal: boolean;
   kargo_ucreti: "magaza" | "musteri";
   odeme: { odenen: number; iade_edilen: number; iade_edilebilir: number; onerilen: number };
 };
@@ -136,11 +138,12 @@ function IadeEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: () =>
           <span>Aldığı: {k.numara}{k.yeni_numara ? ` · İstediği: ${k.yeni_numara}${k.yeni_numara_stokta === false ? " (stokta yok)" : k.yeni_numara_stokta ? " (stokta)" : ""}` : ""} · {k.adet} adet · {tl(k.birim_tutar)}</span></div>
       </div>)}
     </div>
-    <div className="pn-bilgi"><h2>Sebep: {t.sebep_adi}</h2>
+    <div className="pn-bilgi"><h2>Sebep: {t.sebep_adi ?? "Belirtilmedi"}</h2>
       {t.aciklama ? <p>“{t.aciklama}”</p> : <p className="pn-soluk">Açıklama yazmadı.</p>}
       <p className="pn-soluk">Sipariş #{t.siparis_no} · teslim {gun(t.siparis?.teslim_tarihi ?? null)} · son gün {gun(t.siparis?.son_gun ?? null)}<br />
         {t.ad ?? "Müşteri"} · {t.eposta} · talep {tarih(t.tarih)}<br />
         Geri gönderim kargo ücreti: {t.kargo_ucreti === "magaza" ? "mağaza öder" : "müşteri öder"}</p>
+      {t.teslimden_once && t.tur === "iade" && <p>Bu cayma bildirimi teslimattan önce geldi. Geri ödeme için 14 günlük süre bildirim tarihinde başlar.</p>}
     </div>
     <Fotograflar adresler={t.musteri_fotograflari} baslik="Müşterinin fotoğrafları" />
     <Fotograflar adresler={t.magaza_fotograflari} baslik="Ürün gelince çektiğin fotoğraflar" />
@@ -155,7 +158,11 @@ function IadeEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: () =>
 
     {hata && <p className="pn-uyari" role="alert">{hata}</p>}
 
-    {t.durum === "bekliyor" && (ret
+    {t.caymada_iptal && (t.durum === "bekliyor" || t.durum === "onaylandi") &&
+      <button className="pn-tehlike" disabled={mesgul} onClick={() => {
+        if (window.confirm("Siparişi iptal edip geri ödemeyi başlatmak istiyor musun?")) yap({ islem: "caymada_iptal" });
+      }}>Siparişi iptal et ve iadeyi işle</button>}
+    {t.durum === "bekliyor" && !t.caymada_iptal && (ret
       ? <form className="pn-form" onSubmit={e => { e.preventDefault(); yap({ islem: "reddet", sebep }); }}>
         <label>Red sebebi (müşteriye e-postayla gider)<textarea rows={3} value={sebep} onChange={e => setSebep(e.target.value)} /></label>
         <div className="pn-satir"><button className="pn-tehlike" disabled={mesgul || sebep.trim().length < 5}>Talebi reddet</button>
@@ -167,7 +174,7 @@ function IadeEkrani({ id, geri, oturumBitti }: Ortak & { id: string; geri: () =>
         <button className="pn-tehlike-cizgi" onClick={() => setRet(true)}>Reddet (sebep yaz)</button>
       </>)}
 
-    {t.durum === "onaylandi" && <form className="pn-form" onSubmit={e => { e.preventDefault(); yap({ islem: "ulasti", urun_durumu: urunDurumu, fotograflar: fotolar }); }}>
+    {t.durum === "onaylandi" && !t.caymada_iptal && <form className="pn-form" onSubmit={e => { e.preventDefault(); yap({ islem: "ulasti", urun_durumu: urunDurumu, fotograflar: fotolar }); }}>
       <h2>Ürün sana ulaştı mı?</h2>
       <span className="pn-soluk">Tabanın ve kutunun fotoğrafını çek. Tartışma olursa kanıt olur.</span>
       <FotografSec adresler={fotolar} setAdresler={setFotolar} oturumBitti={oturumBitti} />
@@ -226,8 +233,8 @@ function AyarlarEkrani({ geri, oturumBitti }: Ortak & { geri: () => void }) {
     calistir(async () => { const v = await yonetim<{ ayarlar: Ayarlar; yasal_en_az_gun: number }>("/iade-ayarlari"); setA(v.ayarlar); setEnAz(v.yasal_en_az_gun); });
   }, [calistir]);
   if (!a) return <section className="pn-bolum">{hata ? <p className="pn-uyari">{hata}</p> : <p className="pn-soluk">Yükleniyor…</p>}</section>;
-  const kargo = (alan: "degisim_kargo" | "iade_kargo", ad: string) => <label>{ad}
-    <select value={a[alan]} onChange={e => setA({ ...a, [alan]: e.target.value as Ayarlar[typeof alan] })}>
+  const kargo = <label>Değişimde geri kargo ücreti
+    <select value={a.degisim_kargo} onChange={e => setA({ ...a, degisim_kargo: e.target.value as Ayarlar["degisim_kargo"] })}>
       <option value="magaza">Mağaza öder</option><option value="musteri">Müşteri öder</option></select></label>;
   return <section className="pn-bolum">
     <button className="pn-geri" onClick={geri}><ChevronLeft /> İadeler</button>
@@ -238,8 +245,7 @@ function AyarlarEkrani({ geri, oturumBitti }: Ortak & { geri: () => void }) {
       <label>İade / değişim süresi (gün, teslimden itibaren)
         <input type="number" min={enAz} max={365} value={a.sure_gun} onChange={e => setA({ ...a, sure_gun: e.target.value as unknown as number })} /></label>
       <span className="pn-soluk">Yasal alt sınır {enAz} gün. Daha uzun verebilirsin, daha kısa olamaz.</span>
-      {kargo("degisim_kargo", "Değişimde geri kargo ücreti")}
-      {kargo("iade_kargo", "İadede geri kargo ücreti")}
+      {kargo}
       <span className="pn-soluk">Müşteri ürünü senin belirttiğin kargoyla (DHL) gönderirse yönetmelik gereği iade kargo ücreti müşteriden alınamaz. Kusurlu ya da yanlış ürün gelmişse ücreti her zaman mağaza öder.</span>
       <label>Geri gönderim adresi<textarea rows={3} value={a.adres ?? ""} onChange={e => setA({ ...a, adres: e.target.value })} /></label>
       <label>DHL gönderim notu (anlaşmalı iade kodu varsa)<textarea rows={2} value={a.gonderim_notu ?? ""} onChange={e => setA({ ...a, gonderim_notu: e.target.value })} /></label>

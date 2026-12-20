@@ -1,4 +1,5 @@
 import { Modules } from "@medusajs/framework/utils"
+import type { SozlesmeKopyasi } from "./sozlesme"
 
 // Mağazanın gönderdiği bütün e-postalar burada üretilir (konu, düz metin ve HTML).
 // Gönderimi Medusa'nın bildirim (notification) modülü yapar; yerelde "eposta-dosya" sağlayıcısı
@@ -15,7 +16,10 @@ type Urun = { ad: string; secenek?: string | null; adet: number }
 export type SablonVerisi = {
   "uyelik-dogrula": { ad?: string | null; link: string }
   "sifre-sifirla": { link: string }
-  "siparis-alindi": { ad?: string | null; no: number; urunler: Urun[]; toplam: number; tahmini_kargo_tarihi: string; link: string }
+  "siparis-alindi": {
+    ad?: string | null; no: number; urunler: Urun[]; toplam: number; tahmini_kargo_tarihi: string; link: string
+    belgeler?: { surum: string; alici: string[]; kopyalar: SozlesmeKopyasi[] }
+  }
   "kargoya-verildi": { ad?: string | null; no: number; takip_no: string; takip_link: string; link: string }
   "teslim-edildi": { ad?: string | null; no: number; uye: boolean; link: string }
   "iade-alindi": IadeVerisi
@@ -42,11 +46,16 @@ const gun = (t: string) => new Date(t).toLocaleDateString("tr-TR", { day: "numer
 const selam = (ad?: string | null) => (ad ? `Merhaba ${ad},` : "Merhaba,")
 
 // Her e-posta: selam + paragraflar + (isteğe bağlı) düğme + kapanış. Metin ve HTML aynı içerikten üretilir.
-function kur(konu: string, ad: string | null | undefined, paragraflar: string[], dugme?: { yazi: string; link: string }, liste?: string[]): Eposta {
+function kur(konu: string, ad: string | null | undefined, paragraflar: string[], dugme?: { yazi: string; link: string }, liste?: string[],
+  belgeler?: SablonVerisi["siparis-alindi"]["belgeler"]): Eposta {
+  const belgeMetni = belgeler ? [
+    `Sipariş belgeleri · Sürüm ${belgeler.surum}`, "", ...belgeler.alici, "",
+    ...belgeler.kopyalar.flatMap((belge) => [belge.baslik, ...belge.bolumler.flatMap((b) => [b.baslik, ...b.metin, ""])]),
+  ] : []
   const metin = [selam(ad), "", ...paragraflar.flatMap((p) => [p, ""]),
     ...(liste?.length ? [...liste.map((s) => `- ${s}`), ""] : []),
     ...(dugme ? [`${dugme.yazi}: ${dugme.link}`, ""] : []),
-    MAGAZA_ADI].join("\n")
+    ...belgeMetni, MAGAZA_ADI].join("\n")
   const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${kacir(konu)}</title></head>
 <body style="margin:0;background:#f6f3f0;font-family:Arial,Helvetica,sans-serif;color:#222">
 <div style="max-width:520px;margin:0 auto;padding:24px">
@@ -57,6 +66,7 @@ ${paragraflar.map((p) => `<p style="line-height:1.5">${kacir(p)}</p>`).join("\n"
 ${liste?.length ? `<ul>${liste.map((s) => `<li>${kacir(s)}</li>`).join("")}</ul>` : ""}
 ${dugme ? `<p style="margin:24px 0"><a href="${kacir(dugme.link)}" style="background:#222;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block">${kacir(dugme.yazi)}</a></p>
 <p style="font-size:12px;color:#777;word-break:break-all">Düğme çalışmazsa bu adresi tarayıcına yapıştır: ${kacir(dugme.link)}</p>` : ""}
+${belgeMetni.length ? `<div style="white-space:pre-wrap;line-height:1.5">${kacir(belgeMetni.join("\n"))}</div>` : ""}
 </div>
 <p style="font-size:12px;color:#999;text-align:center">${kacir(MAGAZA_ADI)} · Bu e-postayı mağazadaki işlemin nedeniyle aldın.</p>
 </div></body></html>`
@@ -87,7 +97,7 @@ export function epostaOlustur<S extends Sablon>(sablon: S, v: SablonVerisi[S]): 
         `Tahmini kargoya veriliş: ${gun(d.tahmini_kargo_tarihi)}. Kargoya verildiğinde DHL takip numarasıyla ayrıca e-posta göndereceğiz.`,
         `Toplam: ${tl(d.toplam)}`,
       ], { yazi: "Siparişimi gör", link: d.link },
-      d.urunler.map((u) => `${u.adet} × ${u.ad}${u.secenek ? ` (${u.secenek})` : ""}`))
+      d.urunler.map((u) => `${u.adet} × ${u.ad}${u.secenek ? ` (${u.secenek})` : ""}`), d.belgeler)
     }
     case "kargoya-verildi": {
       const d = v as SablonVerisi["kargoya-verildi"]
@@ -124,8 +134,10 @@ function iadeEpostasi(sablon: Sablon, d: IadeVerisi): Eposta {
   switch (sablon) {
     case "iade-alindi":
       return kur(`${d.talep_no} ${ne} talebin alındı`, d.ad, [
-        `${bas} bize ulaştı. Talebini inceleyip en kısa sürede sonucu e-postayla bildireceğiz.`,
-        "Onaylanmadan ürünü kargoya verme; gönderim bilgisini onay e-postasında paylaşacağız.",
+        d.tur === "iade" ? `Cayma bildirimin bize ulaştı. Bildirim numaran ${d.talep_no}.`
+          : `${bas} bize ulaştı. Talebini inceleyip en kısa sürede sonucu e-postayla bildireceğiz.`,
+        d.tur === "iade" ? "Gönderim bilgisi veya ücretsiz adres alımı için mağazayla iletişime geçebilirsin."
+          : "Gönderim bilgisini onay e-postasında paylaşacağız.",
       ], dugme, liste)
     case "iade-onaylandi": {
       const g = d.gonderim
@@ -150,7 +162,8 @@ function iadeEpostasi(sablon: Sablon, d: IadeVerisi): Eposta {
       ], dugme, liste)
     case "iade-tamamlandi":
       return kur(`${d.talep_no} ${ne} talebin tamamlandı`, d.ad, d.tur === "iade" ? [
-        `${bas} tamamlandı. ${tl(Number(d.iade_tutari ?? 0))} ödediğin karta iade edildi.`,
+        Number(d.iade_tutari) > 0 ? `${bas} tamamlandı. ${tl(Number(d.iade_tutari))} ödediğin karta iade edildi.`
+          : `${bas} tamamlandı. Bu sipariş için karttan tahsil edilen bir tutar bulunmuyor.`,
         ...(d.kismi_sebep ? [`Ödediğin tutarın bir kısmı iade edildi. Sebep: ${d.kismi_sebep}`] : []),
         "İadenin hesabına yansıması bankana göre birkaç iş günü sürebilir.",
       ] : [

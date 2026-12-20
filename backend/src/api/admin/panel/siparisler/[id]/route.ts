@@ -3,6 +3,7 @@ import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/frame
 import { cancelOrderWorkflow } from "@medusajs/medusa/core-flows"
 import { asama, dhlTakipLinki, siparisDetayi, siparisleriGetir } from "../../../../../lib/panel"
 import { epostaGonder, vitrinUrl } from "../../../../../lib/eposta"
+import { kargoOncesiTamCayma } from "../../../../../lib/iade"
 
 async function getir(req: MedusaRequest) {
   const [o] = await siparisleriGetir(req.scope, { id: req.params.id })
@@ -46,6 +47,9 @@ export async function POST(req: MedusaRequest<Govde>, res: MedusaResponse) {
     } else if (islem === "onayla") {
       Object.assign(panel, { asama: "hazirlaniyor", onay_tarihi: simdi })
     } else if (islem === "kargola") {
+      if (await kargoOncesiTamCayma(req.scope, o)) {
+        throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Siparişin tamamı için cayma bildirimi var. İadeler ekranından bildirimi işleme al.")
+      }
       const no = String(takip_no ?? "").trim()
       if (!/^[A-Za-z0-9-]{6,40}$/.test(no)) throw new MedusaError(MedusaError.Types.INVALID_DATA, "DHL takip numarasını kontrol et (6-40 harf/rakam)")
       Object.assign(panel, { asama: "kargoda", takip_no: no, kargo_tarihi: panel.kargo_tarihi ?? simdi })

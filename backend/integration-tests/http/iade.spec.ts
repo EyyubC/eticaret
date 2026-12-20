@@ -67,7 +67,7 @@ medusaIntegrationTestRunner({
       const yanlis = await hata(api.post("/store/iadeler/siparis", { no: display_id, eposta: "baska@ornek.test" }, o.h))
       expect(yanlis?.status).toBe(404)
       const once = (await api.post("/store/iadeler/siparis", { no: display_id, eposta: "M@ornek.test" }, o.h)).data
-      expect(once.siparis).toMatchObject({ talep_acilabilir: false, neden: "teslim_edilmedi" })
+      expect(once.siparis).toMatchObject({ talep_acilabilir: true, degisim_acilabilir: false, neden: null })
       const [kalem] = once.siparis.kalemler
       const govde = { no: display_id, eposta: "m@ornek.test", tur: "degisim", sebep: "kucuk", kalemler: [{ item_id: kalem.item_id, yeni_numara: "39" }] }
       expect((await hata(api.post("/store/iadeler", govde, o.h)))?.data).toMatchObject({ kod: "iade", alanlar: { no: "teslim_edilmedi" } })
@@ -123,7 +123,9 @@ medusaIntegrationTestRunner({
       const b = await uye("b@ornek.test")
       const id = await uyeSiparisi(a, "a@ornek.test")
       const { display_id, items: [kalem], total } = await no(id)
-      expect((await api.get("/store/hesap/iadeler", a)).data).toMatchObject({ talepler: [], siparisler: [] })
+      expect((await api.get("/store/hesap/iadeler", a)).data).toMatchObject({
+        talepler: [], siparisler: [{ no: display_id, talep_acilabilir: true, degisim_acilabilir: false }],
+      })
       await teslimEt(id)
       expect((await api.get("/store/hesap/iadeler", a)).data.siparisler).toEqual([expect.objectContaining({ no: display_id })])
       expect((await api.get("/store/hesap/iadeler", b)).data.siparisler).toEqual([])
@@ -165,6 +167,23 @@ medusaIntegrationTestRunner({
       expect((await hata(api.post("/store/iadeler", govde, a)))?.data.alanlar).toEqual({ "kalemler.0.adet": "talep_var" })
     })
 
+    it("cayma bildirimi teslimden önce sebepsiz kaydedilir ve tam siparişin gönderimini durdurur", async () => {
+      const a = await uye("cayma@ornek.test")
+      const id = await uyeSiparisi(a, "cayma@ornek.test")
+      const { display_id, items: [kalem] } = await no(id)
+      const g = { no: display_id, tur: "iade", kalemler: [{ item_id: kalem.id }] }
+      const { data: { talep } } = await api.post("/store/iadeler", g, a)
+      expect(talep).toMatchObject({ durum: "bekliyor", sebep: null, sebep_adi: null, tarih: expect.any(String) })
+      expect((await eposta("cayma@ornek.test", "iade-alindi")).data).toMatchObject({ talep_no: talep.no })
+      const kargo = await hata(api.post(`/admin/panel/siparisler/${id}`, { islem: "kargola", takip_no: "DHL123456" }, yonetici))
+      expect(kargo?.data.message).toContain("cayma bildirimi")
+      const d = (await api.get(`/admin/panel/iadeler/${talep.id}`, yonetici)).data.talep
+      expect(d).toMatchObject({ teslimden_once: true, caymada_iptal: true })
+      const result = (await islem(talep.id, { islem: "caymada_iptal" })).data.talep
+      expect(result).toMatchObject({ durum: "tamamlandi" })
+      expect((await api.get(`/admin/panel/siparisler/${id}`, yonetici)).data.siparis.asama).toBe("iptal")
+    })
+
     it("ürün reddi fotoğraf ister ve ürünü geri yollar; süre ve ayarlar", async () => {
       const id = await misafirSiparis("r@ornek.test")
       const { display_id, items: [kalem] } = await no(id)
@@ -175,7 +194,7 @@ medusaIntegrationTestRunner({
       expect((await hata(api.post("/admin/panel/iade-ayarlari", { sure_gun: 13 }, yonetici)))?.status).toBe(400)
       expect((await hata(api.post("/admin/panel/iade-ayarlari", { iade_kargo: "yarisi" }, yonetici)))?.status).toBe(400)
       const ay = (await api.post("/admin/panel/iade-ayarlari", { sure_gun: 30, iade_kargo: "musteri", adres: "Deneme Mah. Depo Sok. No:1", gonderim_notu: "DHL iade kodu: 123" }, yonetici)).data
-      expect(ay.ayarlar).toMatchObject({ sure_gun: 30, iade_kargo: "musteri", degisim_kargo: "magaza" })
+      expect(ay.ayarlar).toMatchObject({ sure_gun: 30, iade_kargo: "magaza", degisim_kargo: "magaza" })
       expect((await api.get("/admin/panel/iade-ayarlari", yonetici)).data.ayarlar.sure_gun).toBe(30)
 
       const t = (await api.post("/store/iadeler", govde, o.h)).data.talep

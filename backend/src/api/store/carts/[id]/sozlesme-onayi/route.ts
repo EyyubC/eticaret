@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { updateCartWorkflow } from "@medusajs/medusa/core-flows"
 import { istemciIp } from "../../../../../lib/paytr"
-import { ONAY_BELGELERI, onayKaydi } from "../../../../../lib/sozlesme"
+import { ONAY_BELGELERI, onayKaydi, sozlesmeKopyalari } from "../../../../../lib/sozlesme"
 import { YASAL_SURUM } from "../../../../../lib/yasal"
 
 // POST /store/carts/:id/sozlesme-onayi { belgeler: ["on-bilgilendirme", "mesafeli-satis"], surum }
@@ -23,8 +23,10 @@ export async function POST(req: MedusaRequest<{ belgeler?: string[]; surum?: str
   if (!cart) throw new MedusaError(MedusaError.Types.NOT_FOUND, `Sepet bulunamadı: ${req.params.id}`)
   if (cart.completed_at) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Sepet tamamlanmış")
   const kayit = onayKaydi(Number(cart.total), istemciIp(req.headers as any, req.ip ?? req.socket?.remoteAddress) || null)
+  const kopyalar = await sozlesmeKopyalari(req.scope, query, cart.id)
+  if (kopyalar.length !== ONAY_BELGELERI.length) throw new MedusaError(MedusaError.Types.UNEXPECTED_STATE, "Sipariş belgeleri hazırlanamadı")
   await updateCartWorkflow(req.scope).run({
-    input: { id: cart.id, metadata: { ...((cart as any).metadata ?? {}), sozlesme_onayi: kayit } },
+    input: { id: cart.id, metadata: { ...((cart as any).metadata ?? {}), sozlesme_onayi: { ...kayit, kopyalar } } },
   })
   res.json({ sozlesme_onayi: kayit })
 }

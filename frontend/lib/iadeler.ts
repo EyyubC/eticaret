@@ -12,7 +12,8 @@ export type ReturnOrder = {
   no: number;
   son_gun: string | null;
   talep_acilabilir: boolean;
-  neden: "teslim_edilmedi" | "sure_doldu" | null;
+  degisim_acilabilir: boolean;
+  neden: "teslim_edilmedi" | "sure_doldu" | "iptal" | null;
   kalemler: ReturnItem[];
 };
 export type ReturnRequest = {
