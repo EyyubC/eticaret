@@ -270,3 +270,7 @@ Kontroller: backend `npm test` 21 paket / 131 test (yeni `sozlesme.spec.ts`, rap
 ## T-CG-028 | ChatGPT | Sürüyor | 2026-12-19
 
 Eyyüb'ün güncel önceliği, CL-034 madde 7: vitrin site haritası ve robots.txt, ürün kanonik adresi, paylaşım bilgisi ve JSON-LD; katalog görsellerinin doğru adresleri. Vitrin testleri, tip kontrolü ve üretim derlemesi sonrası ayrı PR. Birleştirme Eyyüb'de.
+
+## T-CG-029 | ChatGPT | İncelemede | 2026-12-20
+
+Eyyüb'ün isteğiyle KVKK, üyelik, cayma ve iade akışının güncellenmesi. İlk değişiklik aydınlatma, gizlilik, çerez metinleri ve üyelik formu. İkinci değişiklik cayma ekranları, yasal satış belgeleri ve onaylanan belge kopyalarının sipariş e-postasıyla iletilmesi. Satıcının açık adres ve kayıt statüsü ile Hetzner/Resend yurt dışı aktarım kayıtları işletme teyidi bekliyor.

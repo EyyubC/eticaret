@@ -149,8 +149,9 @@ export const BELGELER: Belge[] = [
         "Kampanya ve tanıtım iletileri yalnız ayrıca verilen açık rıza ve ticari ileti onayı ile gönderilir; onay her zaman geri alınabilir.",
       ] },
       { baslik: "Aktarım", metin: [
-        "Veriler yalnız yukarıdaki amaçlar için gerekli olduğu kadar şu alıcılara aktarılır: kargo şirketi ({{kargo_firmasi}}), ödeme kuruluşu, e-fatura ve muhasebe hizmeti sağlayıcıları, e-posta gönderim ve barındırma (sunucu) hizmeti sağlayıcıları, kanunen yetkili kamu kurum ve kuruluşları.",
-        "Yurt dışına aktarım: Sitemizin sunucusu Almanya'da bulunan Hetzner Online GmbH veri merkezinde barındırılır. Sipariş ve üyelik bilgileriniz bu sunucuda saklanır. Bu aktarım KVKK md. 9/4 uyarınca Kişisel Verileri Koruma Kurulunca ilan edilen standart sözleşme imzalanarak ve Kuruma bildirilerek yapılır. E-posta gönderim hizmeti için yurt dışında bulunan bir sağlayıcı kullanılırsa aynı güvencelerle aktarım yapılır ve bu metin güncellenir.",
+        "Teslimat ve geri gönderim için kargo şirketine ({{kargo_firmasi}}), ödeme ve para iadesi için ödeme kuruluşuna, fatura ve muhasebe yükümlülükleri için ilgili hizmet sağlayıcılarına, kanuni talepler için yetkili kamu kurum ve kuruluşlarına, ilgili iş için gerekli veriler aktarılır.",
+        "Yurt dışı barındırma: Sitemiz Almanya'daki Hetzner Online GmbH veri merkezinde çalışır. Sipariş ve üyelik verileri, mağaza sitesini çalıştırmak ve kayıtları saklamak için bu sunucuda işlenir.",
+        "Yurt dışı e-posta gönderimi: Üyelik doğrulama, şifre yenileme, sipariş, kargo, iade ve değişim e-postalarını iletmek ve gönderimi takip etmek için alıcı e-posta adresi, iletinin içeriği ve gönderim kayıtları Resend tarafından ABD'de işlenir.",
       ] },
       { baslik: "Toplama yöntemi", metin: ["Veriler internet sitesindeki formlar, üyelik ve sipariş adımları, iletişim kanalları ve çerezler aracılığıyla elektronik ortamda toplanır."] },
       { baslik: "Saklama süreleri", metin: [
@@ -159,7 +160,7 @@ export const BELGELER: Belge[] = [
       ] },
       { baslik: "Haklarınız", metin: [
         "KVKK md. 11 uyarınca; verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, işleme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik/yanlış işlenmişse düzeltilmesini, şartları oluşmuşsa silinmesini veya yok edilmesini ve bunların aktarılan kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhinize çıkan sonuca itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsiniz.",
-        "Başvurularınızı {{adres}} adresine yazılı olarak, {{kep}} KEP adresine veya sistemimizde kayıtlı e-posta adresinizden {{eposta}} adresine iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz sonuçlandırılır.",
+        "Başvurularınızı {{adres}} adresine yazılı olarak, {{kep}} KEP adresine veya sistemimizde kayıtlı e-posta adresinizden {{eposta}} adresine iletebilirsiniz. Güvenli elektronik imza veya mobil imzayla da başvurabilirsiniz. Başvurular, talebin niteliğine göre en kısa sürede ve en geç 30 gün içinde ücretsiz sonuçlandırılır.",
       ] },
     ],
   },
@@ -192,8 +193,11 @@ export const BELGELER: Belge[] = [
     ozet: "Sitede kullanılan çerezler ve tarayıcı kayıtları.",
     bolumler: [
       { baslik: "Çerez nedir?", metin: ["Çerezler, siteyi ziyaret ettiğinizde tarayıcınıza kaydedilen küçük dosyalardır. Benzer şekilde tarayıcının yerel depolama alanı da kullanılabilir."] },
-      { baslik: "Kullandığımız çerezler", metin: [
-        "Zorunlu çerezler: sepetinizin, üyelik oturumunuzun ve favorilerinizin hatırlanması, ödeme adımlarının güvenli çalışması için kullanılır. Bu çerezler olmadan site çalışmaz; KVKK md. 5/2-c ve 5/2-f kapsamında onay gerektirmez.",
+      { baslik: "Çerezler ve yerel kayıtlar", metin: [
+        "ww-session — Birinci taraf oturum çerezi. Hesabınıza giriş yaptıktan sonra oturumunuzu sürdürür. Oturum çerezidir ve çıkış yaptığınızda silinir.",
+        "walk-women:magaza:v1 — Birinci taraf yerel depolama kaydı. Sepetinizi ve misafir favorilerinizi aynı tarayıcıda hatırlar. Otomatik sona erme süresi yoktur, site verilerini temizleyerek silebilirsiniz.",
+        "walk-women:recent:v1 — Birinci taraf yerel depolama kaydı. Son baktığınız ürünleri bu tarayıcıda gösterir. Otomatik sona erme süresi yoktur. Son bakılanlar bölümünden veya tarayıcı ayarlarından silebilirsiniz.",
+        "ww-session-change — Birinci taraf yerel depolama kaydı. Giriş ve çıkış değişikliğini açık sekmelere bildirir. Otomatik sona erme süresi yoktur, site verilerini temizleyerek silebilirsiniz.",
         "Şu anda analiz (ziyaret istatistiği) veya reklam/pazarlama çerezi kullanılmamaktadır. İleride kullanılırsa siteye ilk girişte açık rızanız istenecek ve bu metin güncellenecektir.",
       ] },
       { baslik: "Çerezleri yönetme", metin: ["Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Zorunlu çerezleri engellerseniz sepet ve üyelik işlemleri çalışmayabilir."] },
@@ -228,7 +232,7 @@ export const BELGELER: Belge[] = [
         "Sipariş onayı, kargo bilgisi, iade ve üyelik doğrulama e-postaları işlemin gereği olarak gönderilir.",
         "Kampanya ve tanıtım e-postası veya SMS'i yalnız ayrıca onay verirseniz gönderilir (6563 sayılı Kanun). Onayınızı her iletideki bağlantıdan veya {{eposta}} adresine yazarak geri alabilirsiniz.",
       ] },
-      { baslik: "Çerezler", metin: ["Sitede yalnız sepet, oturum ve favoriler için zorunlu çerezler ve tarayıcı kayıtları kullanılır. Ayrıntılar Çerez Politikasındadır."] },
+      { baslik: "Çerezler", metin: ["Oturum çerezi ve vitrin işlevlerinde kullanılan yerel tarayıcı kayıtlarının ayrıntıları Çerez Politikasındadır."] },
       { baslik: "18 yaş altı", metin: ["Sitemizden alışveriş ve üyelik 18 yaşını doldurmuş kişilere yöneliktir."] },
       { baslik: "Başka sitelere bağlantılar", metin: ["Sitemizden bağlantı verilen başka sitelerin (ör. kargo takip sayfası) gizlilik uygulamalarından o siteler sorumludur."] },
       { baslik: "Değişiklikler ve iletişim", metin: [
@@ -339,7 +343,9 @@ export async function belgeOlustur(container: any, kod: string, siparis?: Record
   })
   const bolumler = belge.bolumler.map((b) => ({
     baslik: b.baslik,
-    metin: b.metin.map(doldur).filter((m) => m.trim() !== ""),
+    metin: b.metin.filter((m) => (m !== "MERSİS no: {{mersis_no}}" || sirket.mersis_no) &&
+      (m !== "Ticaret sicil no / oda kaydı: {{ticaret_sicil}}" || sirket.ticaret_sicil))
+      .map(doldur).filter((m) => m.trim() !== ""),
   }))
   return {
     kod: belge.kod, baslik: belge.baslik, ozet: belge.ozet, surum: YASAL_SURUM, taslak: true, avukat_notu: AVUKAT_NOTU,

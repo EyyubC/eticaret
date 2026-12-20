@@ -153,8 +153,12 @@ export default function Account({ initial = "giris" }: { initial?: Mode }) {
           {!link && <label>E-posta<input type="email" name="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>}
           {mode !== "dogrula" && mode !== "unuttum" && <label>{mode === "giris" ? "Şifre" : "Şifre (en az 8 karakter)"}
             <input type="password" name="sifre" required minLength={mode === "giris" ? 1 : 8} autoComplete={mode === "giris" ? "current-password" : "new-password"} /></label>}
-          {mode === "kayit" && <label className={styles.check}><input type="checkbox" name="kvkk" required />
-            <span><a className="under" href="/yasal/uyelik-sozlesmesi" target="_blank" rel="noopener">Üyelik Sözleşmesi</a>’ni okudum, kabul ediyorum. <a className="under" href="/yasal/kvkk-aydinlatma" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’ni okudum.</span></label>}
+          {mode === "kayit" && <>
+            <p className="hint">Kişisel verilerin nasıl işlendiğini <a className="under" href="/yasal/kvkk-aydinlatma" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>’nden öğrenebilirsin.</p>
+            <label className={styles.check}><input type="checkbox" name="kvkk" required />
+              <span><a className="under" href="/yasal/uyelik-sozlesmesi" target="_blank" rel="noopener">Üyelik Sözleşmesi</a>’ni okudum, kabul ediyorum.</span>
+            </label>
+          </>}
           {mode === "dogrula" && <p>Bu adresle verdiğin misafir siparişleri hesabına eklenecek.</p>}
           <button disabled={busy || (link && !key)} className="primary">{mode === "unuttum" ? "Yenileme bağlantısı gönder" : titles[mode]}</button>
         </form>
