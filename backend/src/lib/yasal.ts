@@ -343,7 +343,9 @@ export async function belgeOlustur(container: any, kod: string, siparis?: Record
   })
   const bolumler = belge.bolumler.map((b) => ({
     baslik: b.baslik,
-    metin: b.metin.map(doldur).filter((m) => m.trim() !== ""),
+    metin: b.metin.filter((m) => (m !== "MERSİS no: {{mersis_no}}" || sirket.mersis_no) &&
+      (m !== "Ticaret sicil no / oda kaydı: {{ticaret_sicil}}" || sirket.ticaret_sicil))
+      .map(doldur).filter((m) => m.trim() !== ""),
   }))
   return {
     kod: belge.kod, baslik: belge.baslik, ozet: belge.ozet, surum: YASAL_SURUM, taslak: true, avukat_notu: AVUKAT_NOTU,
