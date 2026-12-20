@@ -1,4 +1,4 @@
-import { YASAL_SURUM } from "./yasal"
+import { belgeOlustur, sepetDegerleri, YASAL_SURUM } from "./yasal"
 
 // Ön bilgilendirme formu ve mesafeli satış sözleşmesi onayının sunucu kaydı (T-CL-026).
 // Onay sepetin metadata.sozlesme_onayi alanına yazılır; Medusa sipariş oluşurken sepet metadata'sını siparişe
@@ -7,7 +7,17 @@ import { YASAL_SURUM } from "./yasal"
 
 export const ONAY_BELGELERI = ["on-bilgilendirme", "mesafeli-satis"] as const
 
-export type SozlesmeOnayi = { surum: string; belgeler: string[]; zaman: string; ip: string | null; tutar: number }
+export type SozlesmeKopyasi = { baslik: string; bolumler: { baslik: string; metin: string[] }[] }
+export type SozlesmeOnayi = {
+  surum: string; belgeler: string[]; zaman: string; ip: string | null; tutar: number; kopyalar?: SozlesmeKopyasi[]
+}
+
+export async function sozlesmeKopyalari(container: any, query: any, sepetId: string): Promise<SozlesmeKopyasi[]> {
+  const sepet = await sepetDegerleri(query, sepetId)
+  if (!sepet) return []
+  const belgeler = await Promise.all(ONAY_BELGELERI.map((kod) => belgeOlustur(container, kod, sepet, false)))
+  return belgeler.flatMap((b) => b ? [{ baslik: b.baslik, bolumler: b.bolumler }] : [])
+}
 
 export function onayKaydi(tutar: number, ip: string | null, simdi = new Date()): SozlesmeOnayi {
   return { surum: YASAL_SURUM, belgeler: [...ONAY_BELGELERI], zaman: simdi.toISOString(), ip, tutar: Number(tutar) }

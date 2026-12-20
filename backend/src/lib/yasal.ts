@@ -9,7 +9,7 @@ import { KARGO_TL, KARGOYA_VERILIS_IS_GUNU } from "./katalog-verisi"
 // doldurulur; boş alanlar metinde [Şirket unvanı] gibi köşeli parantezle görünür.
 // İade süresi ve kargo bilgisi iade ayarlarından ve katalog ayarlarından okunur; ayar değişince metin de değişir.
 
-export const YASAL_SURUM = "taslak-2026-12"
+export const YASAL_SURUM = "taslak-2026-12-20"
 export const AVUKAT_NOTU = "Bu metin taslaktır. Yayına almadan önce bir avukata kontrol ettirin."
 
 export const SIRKET_ALANLARI = [
@@ -78,17 +78,17 @@ const SIPARIS = [
 ]
 
 const CAYMA = [
-  "Alıcı, ürünü teslim aldığı günden başlayarak {{iade_gun}} gün içinde hiçbir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayma hakkına sahiptir. Birden fazla ürün ayrı ayrı teslim edildiyse süre son ürünün teslim alındığı gün başlar.",
-  "Cayma bildirimi; sitedeki “Siparişlerim” ya da “Sipariş takip” sayfasından iade talebi açılarak veya {{eposta}} adresine yazılı olarak yapılabilir. Süre içinde gönderilen bildirim yeterlidir.",
-  "Alıcı, cayma bildiriminden itibaren 10 gün içinde ürünü satıcıya geri gönderir. Satıcının anlaşmalı kargo şirketi ({{kargo_firmasi}}) ile yapılan iade gönderisinin ücreti satıcıya aittir.",
-  "Satıcı, cayma bildiriminin kendisine ulaştığı tarihten itibaren en geç 14 gün içinde, teslimat ücreti dahil tahsil ettiği tüm bedeli alıcının ödeme yaptığı araçla, alıcıya masraf çıkarmadan iade eder.",
-  "Ürünün, işleyişine ve kullanım talimatına uygun denenmesi dışında kullanılmasından doğan değer kaybından alıcı sorumludur. Bu durumda satıcı değer kaybını gerekçesiyle birlikte alıcıya bildirir ve iade bedelinden düşebilir.",
+  "Alıcı sözleşmenin kurulmasından itibaren ve ürünü teslim aldıktan sonra {{iade_gun}} gün içinde gerekçe göstermeden ve cezai şart ödemeden cayabilir. Tek siparişteki ürünler ayrı ayrı teslim edilirse süre son ürün teslim edildiğinde başlar.",
+  "Cayma kararını “Hesabım → İadelerim” veya misafirler için “Sipariş takibi” ekranından, {{eposta}} adresine e-postayla ya da satıcının tebligat adresine yazılı olarak bildirebilirsiniz. Süre içinde bildirim göndermeniz yeterlidir. Örnek beyan: … numaralı siparişimdeki … ürününe ilişkin sözleşmeden cayma hakkımı kullanıyorum. Ad soyad: …, adres: …, sipariş veya teslim tarihi: …, bildirim tarihi: …. Yazılı başvuruda imzanızı ekleyebilirsiniz.",
+  "Satıcı ürünü kendisi almayı teklif etmediyse, alıcı cayma bildirimini gönderdiği tarihten itibaren 14 gün içinde ürünü geri gönderir. {{kargo_firmasi}} ile yapılan iade gönderisini satıcı karşılar. Bulunduğunuz yerde bu taşıyıcının şubesi yoksa satıcı, ürünü ek ücret almadan adresinizden aldırır.",
+  "Teslimattan önce cayılırsa geri ödeme süresi, bildirimin satıcıya ulaştığı gün başlar. Teslimattan sonra, ürün {{kargo_firmasi}}'ye teslim edildiğinde veya başka bir taşıyıcı kullanılmışsa ürün satıcıya ulaştığında başlar. Satıcı en geç 14 gün içinde, varsa teslimat masrafları da dahil olmak üzere tahsil ettiği ödemeleri, alıcının kullandığı ödeme aracına uygun şekilde, tek seferde ve masrafsız iade eder.",
+  "Alıcı, cayma süresi içinde ürünü işleyişine, teknik özelliklerine ve kullanım talimatlarına uygun denediğinde oluşan değişiklik ve bozulmalardan sorumlu tutulmaz.",
   "Alıcının isteğine veya kişisel ihtiyaçlarına göre özel olarak hazırlanan ürünlerde (ör. ölçüye göre üretim) cayma hakkı kullanılamaz. Sitedeki standart numaralı ürünler bu kapsamda değildir.",
 ]
 
 const SIKAYET = [
   "Şikâyet ve itirazlar için önce satıcıya {{telefon}} ve {{eposta}} üzerinden başvurulabilir.",
-  "Uyuşmazlıklarda, Ticaret Bakanlığınca her yıl belirlenen parasal sınırlar içinde alıcının yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetine, bu sınırların üzerinde Tüketici Mahkemesine başvurulabilir. Başvurular e-Devlet üzerinden TÜBİS ile de yapılabilir.",
+  "Alıcı, yıllık parasal sınır içinde yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyetine başvurabilir. Başvuru e-Devlet üzerinden TÜBİS ile de yapılabilir. Mahkemeye taşınacak uyuşmazlıklarda, 6502 sayılı Kanunun 73/A maddesindeki dava şartı arabuluculuk hükümleri ve istisnaları uygulanır.",
 ]
 
 export const BELGELER: Belge[] = [
@@ -120,7 +120,7 @@ export const BELGELER: Belge[] = [
       { baslik: "Madde 3 – Ürünler, fiyat ve ödeme", metin: [...SIPARIS, "Sipariş tarihi: {{siparis_tarihi}}", "Ödeme kart ile peşin alınır. Taksitli ödemede bankanın uyguladığı koşullar geçerlidir."] },
       { baslik: "Madde 4 – Teslimat", metin: [
         "Ürün, alıcının bildirdiği teslimat adresine {{kargo_firmasi}} ile gönderilir. Tahmini kargoya veriliş süresi {{kargoya_verilis}} iş günüdür; teslim süresi 30 günü geçemez.",
-        "Satıcı, siparişi yerine getiremeyeceğini anlarsa bunu süre dolmadan alıcıya bildirir ve tahsil edilen tutarı bildirimden itibaren en geç 14 gün içinde iade eder.",
+        "Siparişin ifası imkânsızlaşırsa satıcı, durumu öğrendiği tarihten itibaren üç gün içinde yazılı olarak veya kalıcı veri saklayıcısıyla alıcıya bildirir. Teslimat masrafları dahil tahsil ettiği ödemeleri bildirim tarihinden itibaren en geç 14 gün içinde iade eder.",
         "Teslim anında pakette hasar varsa alıcının kargo görevlisine tutanak tutturması önerilir.",
       ] },
       { baslik: "Madde 5 – Cayma hakkı", metin: CAYMA },
@@ -169,19 +169,19 @@ export const BELGELER: Belge[] = [
     baslik: "İade ve Değişim Koşulları",
     ozet: "Müşteriye sade dille iade ve numara değişimi kuralları.",
     bolumler: [
-      { baslik: "Süre", metin: ["Ürünü teslim aldığınız günden itibaren {{iade_gun}} gün içinde iade veya numara değişimi talebi açabilirsiniz."] },
+      { baslik: "Cayma ve numara değişimi", metin: ["Sipariş verildikten sonra ve ürünü teslim aldığınız tarihten itibaren {{iade_gun}} gün içinde gerekçe vermeden cayma bildirimi gönderebilirsiniz. Numara değişimini teslimden itibaren {{iade_gun}} gün içinde talep edebilirsiniz."] },
       { baslik: "Nasıl yapılır?", metin: [
-        "Üyeyseniz “Hesabım → Siparişlerim”, değilseniz “Sipariş takip” sayfasından siparişinizi bulup “İade / değişim talebi” düğmesine basın. Ürünü, sebebi ve varsa açıklamanızı seçin.",
-        "Talebiniz onaylanınca size gönderim bilgisi e-posta ile gelir. Ürünü kutusu ve aksesuarlarıyla birlikte {{kargo_firmasi}} ile gönderin. {{iade_adresi}}",
+        "Cayma bildiriminizi {{eposta}} adresine e-postayla veya satıcının tebligat adresine yazılı olarak iletebilirsiniz. Bildirimin ardından ürünü 14 gün içinde geri gönderin. Gönderim bilgileri veya şubesiz bölgelerde ücretsiz adres alımı için mağazaya ulaşın. {{iade_adresi}}",
+        "Numara değişimi için “Hesabım → İadelerim” veya misafirler için “Sipariş takibi” ekranını kullanın. Numara değişimi onaylandığında gönderim bilgisi e-postayla gelir.",
         "{{gonderim_notu}}",
       ] },
       { baslik: "Kargo ücreti", metin: [
-        "İade gönderisinin kargo ücreti: {{iade_kargo}}. Numara değişiminde kargo ücreti: {{degisim_kargo}}.",
+        "Cayma kapsamında {{kargo_firmasi}} ile geri gönderim ücretsizdir. Bulunduğunuz yerde bu taşıyıcının şubesi yoksa ürünü mağaza ek ücret almadan adresinizden aldırır. Numara değişiminde kargo ücreti {{degisim_kargo}}.",
         "Ürün kusurlu ya da siparişinizden farklı geldiyse tüm kargo ücretleri mağazaya aittir.",
       ] },
       { baslik: "Para iadesi", metin: [
-        "Ürün mağazaya ulaşıp kontrol edildikten sonra ödemeniz, ödemeyi yaptığınız karta en geç 14 gün içinde iade edilir. Paranın hesabınıza geçme süresi bankanıza bağlıdır.",
-        "Ürün denemenin ötesinde kullanılmışsa (taban aşınması, kir, hasar) değer kaybı fotoğrafla birlikte size bildirilir ve kısmi iade yapılabilir. Kullanımı nedeniyle iadesi kabul edilemeyen ürün aynı kargo ile size geri gönderilir.",
+        "Teslimattan önce caydıysanız para iadesi bildirimin mağazaya ulaştığı tarihten itibaren en geç 14 gün içinde yapılır. Teslimattan sonra süre ürünü {{kargo_firmasi}}'ye verdiğiniz gün, başka bir taşıyıcı seçtiyseniz ürünün mağazaya ulaştığı gün başlar.",
+        "İade, alışverişte kullanılan ödeme aracına uygun şekilde, tek seferde ve masrafsız yapılır.",
         "Ayakkabıları temiz ve halı gibi yumuşak bir zeminde denemenizi öneririz.",
       ] },
       { baslik: "Numara değişimi", metin: ["Değişim istediğiniz numara mevcutsa ürün size ulaştığında yeni numara kargoya verilir. İstediğiniz numara yoksa para iadesi yapılır."] },
@@ -313,7 +313,7 @@ export async function sepetDegerleri(query: any, cartId: string) {
   }
 }
 
-export async function belgeOlustur(container: any, kod: string, siparis?: Record<string, string | null> | null) {
+export async function belgeOlustur(container: any, kod: string, siparis?: Record<string, string | null> | null, aliciGoster = true) {
   const belge = BELGELER.find((b) => b.kod === kod)
   if (!belge) return null
   const sirket = await sirketOku(container)
@@ -326,7 +326,6 @@ export async function belgeOlustur(container: any, kod: string, siparis?: Record
     kargo_firmasi: "DHL",
     kargoya_verilis: String(KARGOYA_VERILIS_IS_GUNU),
     iade_gun: String(iade.sure_gun),
-    iade_kargo: ODEYEN[iade.iade_kargo],
     degisim_kargo: ODEYEN[iade.degisim_kargo],
     iade_adresi: iade.adres ? `Gönderim adresi: ${iade.adres}` : "",
     gonderim_notu: iade.gonderim_notu ?? "",
@@ -343,10 +342,11 @@ export async function belgeOlustur(container: any, kod: string, siparis?: Record
   })
   const bolumler = belge.bolumler.map((b) => ({
     baslik: b.baslik,
-    metin: b.metin.filter((m) => (m !== "MERSİS no: {{mersis_no}}" || sirket.mersis_no) &&
+    metin: b.metin.filter((m) => (aliciGoster || (m !== "ALICI" && !ALICI.includes(m))) &&
+      (m !== "MERSİS no: {{mersis_no}}" || sirket.mersis_no) &&
       (m !== "Ticaret sicil no / oda kaydı: {{ticaret_sicil}}" || sirket.ticaret_sicil))
       .map(doldur).filter((m) => m.trim() !== ""),
-  }))
+  })).filter((bolum) => bolum.metin.length > 0)
   return {
     kod: belge.kod, baslik: belge.baslik, ozet: belge.ozet, surum: YASAL_SURUM, taslak: true, avukat_notu: AVUKAT_NOTU,
     eksik_bilgiler: [...eksik], bolumler,

@@ -6,7 +6,7 @@ import { createReturn, findReturnOrder, returnError, returnPhoto, type ReturnAcc
 import { money } from "../lib/shop";
 import styles from "./returns.module.css";
 
-const kinds = { iade: "Para iadesi", degisim: "Numara değişimi" };
+const kinds = { iade: "Cayma ve para iadesi", degisim: "Numara değişimi" };
 const steps = [
   ["bekliyor", "Talep alındı"], ["onaylandi", "Onaylandı"], ["ulasti", "Ürün ulaştı"], ["tamamlandi", "Tamamlandı"],
 ] as const;
@@ -64,14 +64,16 @@ export function OrderReturns({ access, includeHistory = false, onCreated }: {
     {!lookup && !error && <p role="status">Sipariş bilgileri yükleniyor…</p>}
     {error && <div><p className="warning" role="alert">{error}</p>
       <button className="under" type="button" onClick={() => { setError(""); setRevision(n => n + 1); }}>Tekrar dene</button></div>}
-    {created && <p role="status">Talebin alındı. Talep numaran {created.no}.</p>}
+    {created && <p role="status">{created.tur === "iade" ? "Cayma bildirimin alındı." : "Talebin alındı."} Numaran {created.no}.</p>}
     {lookup && !created && (lookup.siparis.talep_acilabilir && items.length > 0
       ? <ReturnForm items={items} access={access} rules={lookup.kurallar}
-        deadline={lookup.siparis.son_gun} onCreated={result => {
+        deadline={lookup.siparis.son_gun} exchangeAllowed={lookup.siparis.degisim_acilabilir ?? !!lookup.siparis.son_gun}
+        onCreated={result => {
           setCreated(result);
           onCreated?.();
         }} />
       : <p>{lookup.siparis.neden === "teslim_edilmedi" ? "Sipariş durumun Teslim edildi olarak güncellendiğinde buradan talep açabilirsin."
+        : lookup.siparis.neden === "iptal" ? "Bu sipariş iptal edildi."
         : lookup.siparis.neden === "sure_doldu" ? "Bu siparişin iade ve değişim süresi doldu."
           : !lookup.siparis.son_gun ? <>Siparişin teslim tarihi bulunamadı. <a className="under" href="/iletisim">Mağazadan yardım al</a>.</>
           : "Bu siparişte talep açılabilecek ürün kalmadı."}</p>)}
@@ -79,9 +81,9 @@ export function OrderReturns({ access, includeHistory = false, onCreated }: {
   </section>;
 }
 
-function ReturnForm({ access, items, rules, deadline, onCreated }: {
+function ReturnForm({ access, items, rules, deadline, exchangeAllowed, onCreated }: {
   access: ReturnAccess; items: ReturnLookup["siparis"]["kalemler"]; rules: ReturnLookup["kurallar"];
-  deadline: string | null; onCreated: (request: ReturnRequest) => void;
+  deadline: string | null; exchangeAllowed: boolean; onCreated: (request: ReturnRequest) => void;
 }) {
   const [kind, setKind] = useState<ReturnKind>("iade");
   const [reason, setReason] = useState("");
@@ -128,16 +130,19 @@ function ReturnForm({ access, items, rules, deadline, onCreated }: {
       <label>Talep türü
         <select value={kind} onChange={e => {
           setKind(e.target.value === "degisim" ? "degisim" : "iade");
+          setReason("");
           setSelection({});
         }}>
-          <option value="iade">{kinds.iade}</option><option value="degisim">{kinds.degisim}</option>
+          <option value="iade">{kinds.iade}</option>
+          {exchangeAllowed && <option value="degisim">{kinds.degisim}</option>}
         </select>
       </label>
-      <label>Sebep<select required value={reason} onChange={e => setReason(e.target.value)}>
-        <option value="">Sebep seç</option>
+      {!exchangeAllowed && <p className="hint">Numara değişimi sipariş teslim edildiğinde açılır.</p>}
+      <label>Sebep {kind === "iade" && "(isteğe bağlı)"}<select required={kind === "degisim"} value={reason} onChange={e => setReason(e.target.value)}>
+        <option value="">{kind === "iade" ? "Sebep belirtmek istemiyorum" : "Sebep seç"}</option>
         {rules.sebepler.map(option => <option key={option.kod} value={option.kod}>{option.ad}</option>)}
       </select></label>
-      <p className="hint">Geri gönderim ücretini {rules.kargo_ucreti[kind] === "magaza" || reason === "kusurlu" || reason === "yanlis"
+      <p className="hint">Geri gönderim ücretini {kind === "iade" || rules.kargo_ucreti[kind] === "magaza" || reason === "kusurlu" || reason === "yanlis"
         ? "mağaza karşılar" : "sen karşılarsın"}.</p>
     </fieldset>
     {items.map(item => {
@@ -168,6 +173,6 @@ function ReturnForm({ access, items, rules, deadline, onCreated }: {
         <input type="file" name="fotograflar" accept="image/jpeg,image/png,image/webp" multiple /></label>
     </fieldset>
     {error && <p className="warning" role="alert">{error}</p>}
-    <button className="primary" disabled={busy}>{busy ? "Talep gönderiliyor…" : "Talebi gönder"}</button>
+    <button className="primary" disabled={busy}>{busy ? "Gönderiliyor…" : kind === "iade" ? "Cayma bildirimini gönder" : "Talebi gönder"}</button>
   </form>;
 }

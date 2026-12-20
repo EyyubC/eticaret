@@ -15,7 +15,7 @@ export const IadeTalebi = model.define("iade_talebi", {
   durum: model.enum(["bekliyor", "onaylandi", "ulasti", "tamamlandi", "reddedildi"]).default("bekliyor"),
   // [{ item_id, product_id, handle, ad, numara, adet, birim_tutar, variant_id, yeni_numara?, yeni_variant_id? }]
   kalemler: model.json(),
-  sebep: model.enum(["kucuk", "buyuk", "begenmedim", "kusurlu", "yanlis", "diger"]),
+  sebep: model.enum(["kucuk", "buyuk", "begenmedim", "kusurlu", "yanlis", "diger"]).nullable(),
   aciklama: model.text().nullable(),
   musteri_fotograflari: model.json().nullable(), // string[] (/static adresleri)
   magaza_fotograflari: model.json().nullable(), // string[] ürün gelince mağazanın çektikleri

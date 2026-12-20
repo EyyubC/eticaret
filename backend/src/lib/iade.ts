@@ -1,5 +1,5 @@
 import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
-import { refundPaymentWorkflow, updateInventoryLevelsWorkflow } from "@medusajs/medusa/core-flows"
+import { cancelOrderWorkflow, refundPaymentWorkflow, updateInventoryLevelsWorkflow } from "@medusajs/medusa/core-flows"
 import { asama, dhlTakipLinki } from "./panel"
 import { urunleriGetir } from "./panel-urun"
 import { fotograflariKaydet } from "./urun-ekle"
@@ -9,7 +9,7 @@ import { IADE } from "../modules/iade"
 // İade ve numara değişimi talebi (T-CL-016). Taslak: https://claude.ai/artifact/K1gmNR2J44fRp1MeonSXc3
 // Sözleşme: collaboration/INBOX_CHATGPT.md (CL-033).
 //
-// - Talep yalnız panelde "Teslim edildi" işaretlenmiş sipariş için ve teslimden itibaren `sure_gun` gün içinde açılır.
+// - Cayma teslimattan önce de bildirilebilir. Numara değişimi teslimden sonra açılır.
 // - Üye kendi siparişi için girişle, misafir sipariş no + e-postayla açar (sipariş takip sayfasıyla aynı doğrulama).
 // - Para iadesi ödeme sağlayıcısından bağımsızdır: Medusa'nın ödeme iadesi akışı, siparişi ödeyen sağlayıcıya iletir.
 //   Yerelde ödeme benzetimi olduğu için gerçek para hareket etmez.
@@ -56,7 +56,7 @@ async function magaza(container: any) {
 
 export async function ayarlariOku(container: any): Promise<Ayarlar> {
   const s = await magaza(container)
-  return { ...VARSAYILAN_AYARLAR, ...(s?.metadata?.iade_ayarlari ?? {}) }
+  return { ...VARSAYILAN_AYARLAR, ...(s?.metadata?.iade_ayarlari ?? {}), iade_kargo: "magaza" }
 }
 
 export async function ayarlariYaz(container: any, g: Partial<Record<keyof Ayarlar, unknown>>) {
@@ -67,10 +67,12 @@ export async function ayarlariYaz(container: any, g: Partial<Record<keyof Ayarla
     if (!Number.isInteger(n) || n < YASAL_EN_AZ_GUN || n > 365) throw gecersiz(`İade süresi ${YASAL_EN_AZ_GUN}-365 gün olmalı (yasal alt sınır ${YASAL_EN_AZ_GUN} gün)`)
     yeni.sure_gun = n
   }
-  for (const a of ["degisim_kargo", "iade_kargo"] as const) {
-    if (g[a] === undefined) continue
-    if (g[a] !== "magaza" && g[a] !== "musteri") throw gecersiz("Kargo ücretini ödeyen mağaza ya da müşteri olmalı")
-    yeni[a] = g[a] as Ayarlar[typeof a]
+  if (g.degisim_kargo !== undefined) {
+    if (g.degisim_kargo !== "magaza" && g.degisim_kargo !== "musteri") throw gecersiz("Kargo ücretini ödeyen mağaza ya da müşteri olmalı")
+    yeni.degisim_kargo = g.degisim_kargo
+  }
+  if (g.iade_kargo !== undefined && g.iade_kargo !== "magaza" && g.iade_kargo !== "musteri") {
+    throw gecersiz("Kargo ücretini ödeyen mağaza ya da müşteri olmalı")
   }
   for (const a of ["adres", "gonderim_notu"] as const) {
     if (g[a] === undefined) continue
@@ -84,8 +86,8 @@ export async function ayarlariYaz(container: any, g: Partial<Record<keyof Ayarla
 }
 
 // Kusurlu ya da yanlış ürün geldiyse geri kargo her zaman mağazadan.
-export const kargoOdeyen = (t: { tur: Tur; sebep: Sebep }, a: Ayarlar) =>
-  t.sebep === "kusurlu" || t.sebep === "yanlis" ? "magaza" : t.tur === "degisim" ? a.degisim_kargo : a.iade_kargo
+export const kargoOdeyen = (t: { tur: Tur; sebep: Sebep | null }, a: Ayarlar) =>
+  t.tur === "iade" || t.sebep === "kusurlu" || t.sebep === "yanlis" ? "magaza" : a.degisim_kargo
 
 // ---- Sipariş ----
 
@@ -118,6 +120,10 @@ export async function siparisDogrula(container: any, g: { no?: unknown; eposta?:
 }
 
 const teslimTarihi = (o: any) => (o.metadata?.panel?.teslim_tarihi as string | undefined) ?? null
+const teslimdenOnce = (o: any) => ["yeni", "hazirlaniyor", "kargoda"].includes(asama(o))
+const kargolanmadi = (o: any) => ["yeni", "hazirlaniyor"].includes(asama(o))
+const tumKalemler = (o: any, t: any) => (o.items ?? []).length > 0 && o.items.every((i: any) =>
+  (t.kalemler ?? []).some((k: any) => k.item_id === i.id && Number(k.adet) === Number(i.quantity)))
 const sonGun = (o: any, a: Ayarlar) => {
   const t = teslimTarihi(o)
   return t ? new Date(+new Date(t) + a.sure_gun * 86400_000) : null
@@ -146,8 +152,9 @@ export async function siparisGorunumu(container: any, o: any, a: Ayarlar, simdi 
   return {
     siparis: {
       no: o.display_id, teslim_tarihi: teslimTarihi(o), son_gun: son?.toISOString() ?? null,
-      talep_acilabilir: teslim && !!son && simdi <= son,
-      neden: !teslim ? "teslim_edilmedi" : son && simdi > son ? "sure_doldu" : null,
+      talep_acilabilir: teslimdenOnce(o) || (teslim && !!son && simdi <= son),
+      degisim_acilabilir: teslim && !!son && simdi <= son,
+      neden: asama(o) === "iptal" ? "iptal" : son && simdi > son ? "sure_doldu" : null,
       kalemler: (o.items ?? []).map((i: any) => {
         const numara = numaraAl(i.variant_title)
         return {
@@ -170,7 +177,7 @@ export function musteriGorunumu(t: any, a: Ayarlar) {
   return {
     id: t.id, no: talepNo(t.no), siparis_no: t.siparis_no, tur: t.tur as Tur, durum: t.durum as Durum,
     kalemler: (t.kalemler ?? []).map((k: any) => ({ ad: k.ad, handle: k.handle, gorsel: k.gorsel ?? null, numara: k.numara, adet: k.adet, yeni_numara: k.yeni_numara ?? null })),
-    sebep: t.sebep as Sebep, sebep_adi: SEBEPLER[t.sebep as Sebep], aciklama: t.aciklama ?? null,
+    sebep: (t.sebep ?? null) as Sebep | null, sebep_adi: SEBEPLER[t.sebep as Sebep] ?? null, aciklama: t.aciklama ?? null,
     fotograflar: t.musteri_fotograflari ?? [],
     tarih: t.created_at, onay_tarihi: t.onay_tarihi ?? null, ulasti_tarihi: t.ulasti_tarihi ?? null, sonuc_tarihi: t.sonuc_tarihi ?? null,
     // Onaylanınca müşterinin ürünü nasıl göndereceği.
@@ -189,7 +196,7 @@ export function musteriGorunumu(t: any, a: Ayarlar) {
 export function panelOzeti(t: any) {
   return {
     id: t.id, no: talepNo(t.no), siparis_id: t.siparis_id, siparis_no: t.siparis_no, tur: t.tur, durum: t.durum,
-    ad: t.ad, eposta: t.eposta, tarih: t.created_at, sebep: t.sebep, sebep_adi: SEBEPLER[t.sebep as Sebep],
+    ad: t.ad, eposta: t.eposta, tarih: t.created_at, sebep: t.sebep ?? null, sebep_adi: SEBEPLER[t.sebep as Sebep] ?? null,
     kalemler: (t.kalemler ?? []).map((k: any) => ({ ad: k.ad, handle: k.handle, gorsel: k.gorsel ?? null, numara: k.numara, adet: k.adet, yeni_numara: k.yeni_numara ?? null, birim_tutar: k.birim_tutar })),
     toplam: yuvarla((t.kalemler ?? []).reduce((s: number, k: any) => s + k.birim_tutar * k.adet, 0)),
   }
@@ -232,7 +239,9 @@ export async function panelDetayi(container: any, t: any) {
     kismi_sebep: t.kismi_sebep ?? null, red_asamasi: t.red_asamasi ?? null, red_sebebi: t.red_sebebi ?? null,
     takip_no: t.takip_no ?? null, takip_linki: t.takip_no ? dhlTakipLinki(t.takip_no) : null,
     onay_tarihi: t.onay_tarihi ?? null, ulasti_tarihi: t.ulasti_tarihi ?? null, sonuc_tarihi: t.sonuc_tarihi ?? null,
-    siparis: o ? { no: o.display_id, teslim_tarihi: teslimTarihi(o), son_gun: sonGun(o, a)?.toISOString() ?? null } : null,
+    siparis: o ? { no: o.display_id, asama: asama(o), teslim_tarihi: teslimTarihi(o), son_gun: sonGun(o, a)?.toISOString() ?? null } : null,
+    teslimden_once: !!o && (!teslimTarihi(o) || +new Date(t.created_at) < +new Date(teslimTarihi(o)!)),
+    caymada_iptal: !!o && t.tur === "iade" && tumKalemler(o, t) && (kargolanmadi(o) || asama(o) === "iptal"),
     kargo_ucreti: kargoOdeyen(t, a),
     odeme: { odenen, iade_edilen: iadeEdilen, iade_edilebilir: yuvarla(Math.max(0, odenen - iadeEdilen)), onerilen: yuvarla(Math.min(onerilen, Math.max(0, odenen - iadeEdilen))) },
   }
@@ -254,13 +263,13 @@ type TalepGovdesi = {
 }
 
 export async function talepAc(container: any, g: TalepGovdesi, musteriId?: string) {
-  const o = await siparisDogrula(container, g, musteriId)
+  const dogrulanan = await siparisDogrula(container, g, musteriId)
   const a = await ayarlariOku(container)
   const alanlar: Record<string, string> = {}
   const tur = g.tur === "iade" || g.tur === "degisim" ? (g.tur as Tur) : null
   if (!tur) alanlar.tur = "gecersiz"
-  const sebep = typeof g.sebep === "string" && g.sebep in SEBEPLER ? (g.sebep as Sebep) : null
-  if (!sebep) alanlar.sebep = "gecersiz"
+  const sebep = typeof g.sebep === "string" && Object.prototype.hasOwnProperty.call(SEBEPLER, g.sebep) ? (g.sebep as Sebep) : null
+  if (!sebep && (tur === "degisim" || (g.sebep != null && g.sebep !== ""))) alanlar.sebep = "gecersiz"
   const aciklama = g.aciklama === undefined || g.aciklama === null ? "" : String(g.aciklama).replace(/\s+/g, " ").trim()
   if (aciklama.length > ACIKLAMA_EN_COK) alanlar.aciklama = "uzun"
   if (sebep === "diger" && aciklama.length < 5) alanlar.aciklama = "zorunlu"
@@ -270,12 +279,14 @@ export async function talepAc(container: any, g: TalepGovdesi, musteriId?: strin
   if (Object.keys(alanlar).length) throw new IadeHatasi("Talep bilgilerinde eksik veya hatalı alan var", alanlar)
 
   const locking: any = container.resolve(Modules.LOCKING)
-  const talep = await locking.execute(`iade:${o.id}`, async () => {
+  const talep = await locking.execute(`panel-siparis:${dogrulanan.id}`, async () => {
+    const [o] = await siparisGetir(container, { id: dogrulanan.id })
     const gorunum = await siparisGorunumu(container, o, a)
     if (!gorunum.siparis.talep_acilabilir) {
-      throw new IadeHatasi(gorunum.siparis.neden === "sure_doldu"
-        ? `İade ve değişim süresi (${a.sure_gun} gün) doldu`
-        : "İade ve değişim talebi sipariş teslim edildikten sonra açılabilir", { no: gorunum.siparis.neden ?? "uygun_degil" })
+      throw new IadeHatasi("Bu sipariş için talep açılamıyor", { no: gorunum.siparis.neden ?? "uygun_degil" })
+    }
+    if (tur === "degisim" && !gorunum.siparis.degisim_acilabilir) {
+      throw new IadeHatasi("Numara değişimi sipariş teslim edildikten sonra açılabilir", { no: "teslim_edilmedi" })
     }
     const urunIdler = [...new Set((o.items ?? []).map((i: any) => i.product_id).filter(Boolean))] as string[]
     const urunler = urunIdler.length ? await urunleriGetir(container, { id: urunIdler }) : []
@@ -315,9 +326,12 @@ export async function talepAc(container: any, g: TalepGovdesi, musteriId?: strin
 // GET /store/hesap/iadeler — üyenin talepleri ve talep açabileceği (teslim edilmiş, süresi dolmamış) siparişleri.
 export async function hesapIadeleri(container: any, musteriId: string) {
   const a = await ayarlariOku(container)
-  const siparisler = (await siparisGetir(container, { customer_id: musteriId })).filter((o) => asama(o) === "teslim")
+  const siparisler = await siparisGetir(container, { customer_id: musteriId })
   const simdi = new Date()
-  const uygun = siparisler.filter((o) => { const s = sonGun(o, a); return s && simdi <= s })
+  const uygun = siparisler.filter((o) => {
+    const s = sonGun(o, a)
+    return teslimdenOnce(o) || (asama(o) === "teslim" && s && simdi <= s)
+  })
   const talepler: any[] = await servis(container).listIadeTalebis({ musteri_id: musteriId }, { order: { created_at: "DESC" }, take: 200 })
   const gorunumler: any[] = []
   for (const o of uygun) {
@@ -355,8 +369,14 @@ const fotografListesi = (v: unknown) => {
 const IZINLI: Record<string, Durum[]> = {
   onayla: ["bekliyor"], reddet: ["bekliyor"], ulasti: ["onaylandi"],
   para_iadesi: ["ulasti"], degisim_kargola: ["ulasti"], geri_gonder: ["ulasti"],
+  caymada_iptal: ["bekliyor", "onaylandi"],
 }
 
+export async function kargoOncesiTamCayma(container: any, siparis: any) {
+  if (!kargolanmadi(siparis)) return false
+  const talepler: any[] = await servis(container).listIadeTalebis({ siparis_id: siparis.id, tur: "iade", durum: ["bekliyor", "onaylandi"] })
+  return talepler.some((talep) => tumKalemler(siparis, talep))
+}
 async function stokDegistir(container: any, variantId: string, fark: number) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const { data: [v] } = await query.graph({ entity: "product_variant", fields: ["sku", "manage_inventory"], filters: { id: variantId } })
@@ -381,7 +401,22 @@ export async function panelIslem(container: any, id: string, g: PanelGovdesi, ya
     if (!IZINLI[islem].includes(t.durum)) throw izinYok(`Talep "${t.durum}" durumundayken bu işlem yapılamaz`)
     const simdi = new Date()
     const g2: Record<string, unknown> = { id: t.id }
-    if (islem === "onayla") {
+    if (islem === "caymada_iptal") {
+      const iade = await locking.execute(`panel-siparis:${t.siparis_id}`, async () => {
+        const [o] = await siparisGetir(container, { id: t.siparis_id })
+        if (!o || t.tur !== "iade" || !tumKalemler(o, t) || (!kargolanmadi(o) && asama(o) !== "iptal")) {
+          throw izinYok("Bu bildirim üzerinden siparişin tamamı iptal edilemiyor")
+        }
+        if (kargolanmadi(o)) {
+          await cancelOrderWorkflow(container).run({ input: { order_id: o.id, no_notification: true } })
+        }
+        const [iptal] = await siparisGetir(container, { id: t.siparis_id })
+        return yuvarla((iptal?.payment_collections ?? []).flatMap((c: any) => c.payments ?? [])
+          .flatMap((p: any) => p.refunds ?? []).reduce((s: number, r: any) => s + Number(r.amount), 0))
+      }, { timeout: 30 })
+      Object.assign(g2, { durum: "tamamlandi", iade_tutari: iade, sonuc_tarihi: simdi })
+      eposta = "iade-tamamlandi"
+    } else if (islem === "onayla") {
       Object.assign(g2, { durum: "onaylandi", onay_tarihi: simdi }); eposta = "iade-onaylandi"
     } else if (islem === "reddet") {
       Object.assign(g2, { durum: "reddedildi", red_asamasi: "talep", red_sebebi: sebepDogrula(g.sebep, "Red sebebi"), sonuc_tarihi: simdi })

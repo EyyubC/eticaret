@@ -29,6 +29,8 @@ medusaIntegrationTestRunner({
       expect(metin(b)).toContain("Unvan: [Şirket unvanı]")
       expect(b.eksik_bilgiler).toContain("Şirket unvanı")
       expect(metin(b)).toContain("14 gün")
+      expect(metin(b)).not.toContain("10 gün içinde ürünü")
+      expect(metin(b)).toContain("dava şartı arabuluculuk")
       expect(metin(b)).toContain("DHL")
 
       expect((await hata(api.get("/admin/panel/sirket-bilgileri")))?.status).toBe(401)
@@ -39,6 +41,7 @@ medusaIntegrationTestRunner({
       expect(metin(b)).toContain("[KEP adresi]") // isteğe bağlı alan boş kaldı
       expect(b.eksik_bilgiler).toEqual(["KEP adresi"])
       expect(metin(b)).toContain("Hetzner")
+      expect(metin(b)).toContain("Resend")
       expect((await api.get("/store/yasal", o.h)).data.satici.unvan).toBe("Deneme Ayakkabı Ltd. Şti.")
       expect(metin((await api.get("/store/yasal/gizlilik-politikasi", o.h)).data)).toContain("Deneme Ayakkabı Ltd. Şti.")
       // iade ayarı değişince metin de değişir

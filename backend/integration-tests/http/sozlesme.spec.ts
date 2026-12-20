@@ -1,7 +1,8 @@
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { epostaOlustur, type SablonVerisi } from "../../src/lib/eposta"
 import { YASAL_SURUM } from "../../src/lib/yasal"
-import { Ortam, ekle, hata, ortamKur, sepetAc, siparisler, sozlesmeOnayla, varyant } from "./yardimci"
+import { Ortam, bekleyin, ekle, hata, ortamKur, sepetAc, siparisler, sozlesmeOnayla, varyant } from "./yardimci"
 
 jest.setTimeout(120 * 1000)
 
@@ -47,6 +48,18 @@ medusaIntegrationTestRunner({
       const { data: [siparis] } = await query.graph({ entity: "order", fields: ["metadata", "total"], filters: { id } })
       expect(siparis.metadata.sozlesme_onayi).toMatchObject({ surum: YASAL_SURUM, zaman: data.sozlesme_onayi.zaman })
       expect(Number(siparis.metadata.sozlesme_onayi.tutar)).toBe(Number(siparis.total))
+      const kopyalar = siparis.metadata.sozlesme_onayi.kopyalar
+      expect(kopyalar.map((b: any) => b.baslik)).toEqual(["Ön Bilgilendirme Formu", "Mesafeli Satış Sözleşmesi"])
+      expect(JSON.stringify(kopyalar)).not.toContain("Deneme Müşteri")
+      const bildirim = c.resolve(Modules.NOTIFICATION)
+      const gidenBildirimler = (): Promise<{ data: SablonVerisi["siparis-alindi"] }[]> =>
+        bildirim.listNotifications({ template: "siparis-alindi" })
+      const [giden] = await bekleyin(gidenBildirimler, (liste) => liste.length > 0)
+      expect(giden.data.belgeler?.kopyalar).toEqual(kopyalar)
+      const eposta = epostaOlustur("siparis-alindi", giden.data)
+      expect(eposta.metin).toContain("Mesafeli Satış Sözleşmesi")
+      expect(eposta.metin).not.toContain("Teslimat adresi:")
+      expect(eposta.html).toContain("Ön Bilgilendirme Formu")
     })
 
     it("onaydan sonra sepet değişirse yeniden onay gerekir; müşteri onay kaydını kendisi yazamaz", async () => {
