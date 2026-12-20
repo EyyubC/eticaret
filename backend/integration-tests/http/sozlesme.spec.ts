@@ -58,7 +58,7 @@ medusaIntegrationTestRunner({
       expect(giden.data.belgeler?.kopyalar).toEqual(kopyalar)
       const eposta = epostaOlustur("siparis-alindi", giden.data)
       expect(eposta.metin).toContain("Mesafeli Satış Sözleşmesi")
-      expect(eposta.metin).toContain("Deneme Müşteri")
+      expect(eposta.metin).not.toContain("Teslimat adresi:")
       expect(eposta.html).toContain("Ön Bilgilendirme Formu")
     })
 

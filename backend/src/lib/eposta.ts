@@ -18,7 +18,7 @@ export type SablonVerisi = {
   "sifre-sifirla": { link: string }
   "siparis-alindi": {
     ad?: string | null; no: number; urunler: Urun[]; toplam: number; tahmini_kargo_tarihi: string; link: string
-    belgeler?: { surum: string; alici: string[]; kopyalar: SozlesmeKopyasi[] }
+    belgeler?: { surum: string; kopyalar: SozlesmeKopyasi[] }
   }
   "kargoya-verildi": { ad?: string | null; no: number; takip_no: string; takip_link: string; link: string }
   "teslim-edildi": { ad?: string | null; no: number; uye: boolean; link: string }
@@ -49,7 +49,7 @@ const selam = (ad?: string | null) => (ad ? `Merhaba ${ad},` : "Merhaba,")
 function kur(konu: string, ad: string | null | undefined, paragraflar: string[], dugme?: { yazi: string; link: string }, liste?: string[],
   belgeler?: SablonVerisi["siparis-alindi"]["belgeler"]): Eposta {
   const belgeMetni = belgeler ? [
-    `Sipariş belgeleri · Sürüm ${belgeler.surum}`, "", ...belgeler.alici, "",
+    `Sipariş belgeleri · Sürüm ${belgeler.surum}`, "",
     ...belgeler.kopyalar.flatMap((belge) => [belge.baslik, ...belge.bolumler.flatMap((b) => [b.baslik, ...b.metin, ""])]),
   ] : []
   const metin = [selam(ad), "", ...paragraflar.flatMap((p) => [p, ""]),
